@@ -1,21 +1,37 @@
 {
-  "_leia": "Preço é SUGESTÃO montada em cima do mercado (07-pesquisa-de-mercado.md). Só publicar depois do dono confirmar. Mostrar sempre como \"a partir de\".",
+  "_leia": "Preço de partida sugerido pela pesquisa de mercado de 24/12/2026, publicado a pedido do dono. Ele ainda vai conferir com o custo dele. Mostrar sempre como \"a partir de\". Ordem que não muda: Toy Art, depois Caricatura, depois Realista.",
   "moeda": "BRL",
   "status": "a_confirmar",
   "estilos": [
     {
-      "id": "cabecao",
-      "nome": "Cabeção",
+      "id": "toyart",
+      "nome": "Toy Art",
       "principal": true,
-      "descricao": "Cabeça grande, corpinho pequeno, com o jeito da pessoa.",
+      "descricao": "Cabeça grande, corpo pequeno e olho redondo, cara de colecionável.",
       "altura_cm": 12,
       "altura_status": "a_confirmar",
       "altura_sem_base": true,
       "uma_pessoa": 199,
       "segunda_pessoa": 150,
       "pessoa_extra": 100,
-      "so_pet": 179,
+      "so_pet": 199,
       "pet_junto": 80,
+      "max_pessoas": 4,
+      "max_pets": 3
+    },
+    {
+      "id": "caricatura",
+      "nome": "Caricatura",
+      "principal": false,
+      "descricao": "Traços exagerados com carinho, sorriso e o jeito da pessoa.",
+      "altura_cm": 12,
+      "altura_status": "a_confirmar",
+      "altura_sem_base": true,
+      "uma_pessoa": 249,
+      "segunda_pessoa": 200,
+      "pessoa_extra": 150,
+      "so_pet": 249,
+      "pet_junto": 100,
       "max_pessoas": 4,
       "max_pets": 3
     },
@@ -62,7 +78,7 @@
       "nome": "Só o pet",
       "pessoas": 0,
       "pets": 1,
-      "so_no_estilo": "cabecao"
+      "so_no_estilo": "toyart ou caricatura"
     },
     {
       "id": "pessoa_pet",
@@ -73,7 +89,7 @@
   ],
   "regras": [
     "Os botões prontos só preenchem os contadores. A pessoa pode mudar pessoas e pets como quiser.",
-    "Só pet existe no cabeção. No realista, o pet entra junto com pelo menos uma pessoa.",
+    "Só pet existe no Toy Art e na caricatura. No realista, o pet entra junto com pelo menos uma pessoa.",
     "Mais de um pet sem pessoa: so_pet + pet_junto por pet a mais.",
     "Acima do máximo, o preço vira \"sob orçamento\" e o botão do WhatsApp continua funcionando.",
     "Nome na base é grátis e opcional. Até 24 letras."

@@ -2,24 +2,32 @@
   "_leia": "{{campo}} é preenchido com loja.json e produtos.json. Se o dado estiver null, a pergunta não vai ao ar.",
   "perguntas": [
     {
-      "p": "A prévia é grátis mesmo?",
-      "r": "Sim. Você manda a foto, a gente faz a prévia e te mostra no WhatsApp. Você só paga se gostar e quiser fazer o boneco."
+      "p": "Como eu peço um orçamento?",
+      "r": "Chama no WhatsApp, manda a foto e diz qual modelo você quer. A gente responde com o valor e o prazo na conversa."
     },
     {
-      "p": "O que é a prévia?",
-      "r": "É uma imagem de como o seu boneco vai ficar. Serve para você ver o rosto, a roupa e a base antes de decidir."
-    },
-    {
-      "p": "Posso mandar a foto a qualquer hora?",
-      "r": "Pode. Manda de dia ou de noite. A resposta chega no horário de atendimento."
+      "p": "Eu vejo como fica antes de pagar?",
+      "r": "Vê. A gente te mostra a prévia do boneco no WhatsApp, sem cobrar por isso. Só entra em produção depois que você aprova."
     },
     {
       "p": "Que foto eu mando?",
       "r": "Uma foto nítida, de frente, com o rosto bem iluminado. Se tiver, manda também uma de lado e uma de corpo inteiro com a roupa que você quer."
     },
     {
-      "p": "Qual a diferença entre o cabeção e o realista?",
-      "r": "O cabeção tem a cabeça grande e o corpo pequeno. O realista tem a proporção de uma pessoa de verdade, em pé, a partir de 20 cm de boneco, sem contar a base."
+      "p": "Qual a diferença entre os modelos?",
+      "r": "O Toy Art tem a cabeça grande, o corpo pequeno e o olho redondo e preto. A caricatura exagera os traços e mantém o sorriso. O realista tem a proporção de uma pessoa de verdade, a partir de 20 cm, sem contar a base."
+    },
+    {
+      "p": "É um Funko?",
+      "r": "Não. É um boneco original da a.figura, feito da sua foto. A a.figura não tem vínculo com a Funko."
+    },
+    {
+      "p": "De que material é feito?",
+      "r": "O boneco é impresso em 3D, em PLA ou PETG de alta qualidade. Depois é lixado, preparado e pintado à mão."
+    },
+    {
+      "p": "Posso pedir ajuste na prévia?",
+      "r": "Pode. Se o cabelo, a roupa ou a expressão não estiver do jeito da pessoa, é só falar antes de aprovar."
     },
     {
       "p": "Por que o realista começa em 20 cm?",
@@ -27,7 +35,7 @@
     },
     {
       "p": "Dá para colocar meu cachorro ou meu gato junto?",
-      "r": "Dá. Pode ser você e o pet, a família e o pet, ou só o pet no estilo cabeção."
+      "r": "Dá. Pode ser você e o pet, a família e o pet, ou só o pet, em Toy Art ou caricatura."
     },
     {
       "p": "Dá para fazer casal e família na mesma base?",
@@ -39,7 +47,7 @@
     },
     {
       "p": "Quanto custa?",
-      "r": "O cabeção de uma pessoa sai a partir de {{preco_cabecao}} e o realista a partir de {{preco_realista}}. O valor muda com o tamanho, a quantidade de pessoas e os pets. Você recebe o valor fechado junto com a prévia."
+      "r": "O Toy Art de uma pessoa sai a partir de {{preco_toyart}}, a caricatura a partir de {{preco_caricatura}} e o realista a partir de {{preco_realista}}. O valor muda com o tamanho, a quantidade de pessoas e os pets."
     },
     {
       "p": "Quanto tempo leva?",
@@ -47,15 +55,15 @@
     },
     {
       "p": "Fica igual à pessoa?",
-      "r": "A gente busca o jeito da pessoa: cabelo, barba, óculos, roupa e expressão. É uma peça feita à mão, não uma cópia da foto. Por isso você vê a prévia antes."
-    },
-    {
-      "p": "É um Funko?",
-      "r": "Não. É um boneco cabeçudo original da a.figura, feito da sua foto. A a.figura não tem vínculo com a Funko."
+      "r": "A gente busca o jeito da pessoa: cabelo, barba, óculos, roupa e acessórios. É uma peça feita à mão, não uma cópia da foto. Por isso você vê a prévia antes."
     },
     {
       "p": "Posso fazer de presente surpresa?",
       "r": "Pode. Conta no WhatsApp que é surpresa e para quando você precisa."
+    },
+    {
+      "p": "E se chegar quebrado?",
+      "r": "Manda uma foto da peça e da caixa no WhatsApp. A gente compara com a prévia que você aprovou e resolve com você."
     },
     {
       "p": "O que vocês fazem com a minha foto?",

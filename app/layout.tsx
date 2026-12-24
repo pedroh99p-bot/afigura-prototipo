@@ -4,12 +4,12 @@ import './globals.css';
 import { Passagem } from '@/componentes/Passagem';
 import { Barra, Topo } from '@/componentes/Topo';
 import { Rodape } from '@/componentes/Rodape';
-import { EMPRESA, PRONTO, WHATS_CURTO } from '@/lib/dados';
+import { EMPRESA, ENDERECO, PRONTO, WHATS, zap } from '@/lib/dados';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(EMPRESA.dominio ? `https://${EMPRESA.dominio}` : 'http://localhost:4310'),
+  metadataBase: new URL(ENDERECO),
   robots: PRONTO ? undefined : { index: false, follow: false },   // endereço de teste fica fora do Google
-  openGraph: { siteName: 'a.figura', locale: 'pt_BR', type: 'website', images: [{ url: '/marca/og-1200x630.png', width: 1200, height: 630 }] },
+  openGraph: { siteName: 'a.figura', locale: 'pt_BR', type: 'website' },
 };
 export const viewport: Viewport = { themeColor: '#5E3A22', viewportFit: 'cover' };
 
@@ -21,6 +21,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
     </head>
     <body><a className="pular" href="#conteudo">Ir para o conteúdo</a>
-      <Passagem><Topo /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={WHATS_CURTO} /><Barra /></Passagem>
+      <Passagem><Topo numero={WHATS} /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /></Passagem>
     </body></html>;
 }

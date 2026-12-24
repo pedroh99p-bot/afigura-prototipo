@@ -12,13 +12,15 @@
     "email": null,
     "precos_confirmados": false,
     "prazo_de_producao_dias_uteis": null,
-    "tamanho_cabecao_cm_confirmado": false
+    "alturas_confirmadas": false,
+    "base_e_filamento_confirmados": false
   },
   "opcional": {
     "instagram": null,
     "cidade_uf": null,
     "horario_de_resposta": null,
     "formas_de_pagamento": null,
-    "frete": null
+    "frete": null,
+    "mostrar_precos": true
   }
 }

@@ -1,54 +1,57 @@
 import { Virada } from '@/componentes/Virada';
 import { Elo } from '@/componentes/Passagem';
-import { Foto } from '@/componentes/Foto';
 import { Perguntas } from '@/componentes/Perguntas';
 import { Fecho } from '@/componentes/Fecho';
 import { Seta } from '@/componentes/Icones';
-import { MOSTRA_PRECO, perguntasPor, PRODUTOS, reais, WHATS_CURTO } from '@/lib/dados';
+import { Faixa, Fileira } from '@/componentes/Fileira';
+import { Modelos } from '@/componentes/Modelos';
+import { Turma } from '@/componentes/Turma';
+import { Processo } from '@/componentes/Processo';
+import { Foto } from '@/componentes/Foto';
+import { MEDIDAS } from '@/lib/modelos';
+import { MOSTRA_PRECO, perguntasPor, WHATS, zap } from '@/lib/dados';
 import { meta } from '@/lib/meta';
 export const metadata = meta('/');
 
-const QUEM = [
-  ['Uma pessoa', 'pessoas=1&pets=0', 'cabecao-davi'], ['Casal', 'pessoas=2&pets=0', 'casal-bia-e-joao'], ['Família', 'pessoas=3&pets=0', 'familia-pintada'],
-  ['Só o pet', 'pessoas=0&pets=1', 'pet-pipoca'], ['Pessoa e pet', 'pessoas=1&pets=1', 'pessoa-e-pet'],
+const OCASIOES: [string, string, string, string[]][] = [
+  ['Casamento', 'Topo de bolo ou lembrança dos noivos.', 'tijolo', ['noiva', 'noivo']], ['Formatura', 'De beca, capelo e canudo na mão.', 'mostarda', ['formanda']],
+  ['Para os avós', 'O presente que vai direto para a estante.', 'oliva', ['ze', 'vovo']], ['Aniversário', 'Do jeito que a pessoa é, até no boné.', 'barro', ['menino', 'lu']],
+  ['Doido por pet', 'Um só ou a matilha inteira.', 'mel', ['caramelo', 'laranja', 'poodle']],
 ];
 export default function Inicio() {
-  const preco = (i: number) => (MOSTRA_PRECO ? <strong className="nota">a partir de {reais(PRODUTOS.estilos[i].uma_pessoa)}</strong> : null);
   return <>
-    <Virada whats={WHATS_CURTO} />
+    <Virada whats={zap('abertura')} />
 
-    <section className="sec"><div className="larg">
-      <div data-surge><h2>Escolha <span className="pincel">o seu</span></h2></div>
-      <div className="duo">
-        <div data-surge><Elo href="/criar?estilo=cabecao" className="cartao"><Foto nome="cabecao-davi" alt="Boneco cabeção de homem com óculos redondos, em base de madeira com o nome Davi" selo={false} /><div className="corpo"><span className="selo topo-direita">Imagem ilustrativa</span><h3>Cabeção</h3><p>Cabeça grande, corpinho pequeno, com o jeito da pessoa.</p>{preco(0)}<span className="seta">Quero o cabeção <Seta /></span></div></Elo></div>
-        <div data-surge style={{ '--i': 1 } as React.CSSProperties}><Elo href="/criar?estilo=realista" className="cartao"><Foto nome="realista-marina" alt="Boneco realista de mulher em pé, com cardigã caramelo, em base de madeira com o nome Marina" selo={false} /><div className="corpo"><span className="selo topo-direita">Imagem ilustrativa</span><h3>Realista</h3><p>Em pé, na proporção de verdade. A partir de 20 cm, sem contar a base.</p>{preco(1)}<span className="seta">Quero o realista <Seta /></span></div></Elo></div>
-      </div></div></section>
+    <div className="folha">
+      <div className="folha-fila"><Fileira turma={['caua', 'lu', 'caramelo', 'ze', 'dandara', 'laranja', 'rafa', 'noiva', 'noivo', 'poodle', 'formanda', 'vovo', 'menino', 'preto', 'shih']} s={64} /></div>
+      <Faixa cor="mel" itens={['Toy Art', 'Caricatura', 'Realista', 'Pet', 'Casal', 'Família']} />
+      <section className="sec" id="modelos"><div className="larg">
+        <div data-surge><h2>Qual vai ser <span className="pincel">o seu?</span></h2><p className="guia">A mesma pessoa em três jeitos, do mais em conta ao mais detalhado.</p></div>
+        <Modelos precos={MOSTRA_PRECO} /><p className="nota ilus">Imagens ilustrativas.</p>
+      </div></section>
+    </div>
 
-    <section className="sec" style={{ paddingTop: 0 }}>
-      <div className="larg" data-surge><h2>Quem vai na base?</h2><p className="guia">Toque em um e veja o boneco montado na hora.</p></div>
-      <div className="fila" data-surge>{QUEM.map(([n, q, img]) => <Elo key={n} href={`/criar?${q}`} className="quem"><Foto nome={img} alt="" selo={false} sizes="260px" /><strong className="t">{n}</strong></Elo>)}</div>
-      <p className="larg nota">Imagens ilustrativas.</p>
+    <section className="sec papel"><Turma numero={WHATS} precos={MOSTRA_PRECO} /></section>
+    <section className="sec escuro"><Processo /></section>
+
+    <section className="ocasioes">
+      <Faixa cor="tijolo" volta itens={['Você aprova antes', 'Impresso em 3D', 'Pintado à mão', 'Nome na base']} />
+      <div className="larg sec"><div data-surge><h2>Presente que <span className="pincel">ninguém esquece</span></h2></div>
+        <div className="motivos">{OCASIOES.map(([t, d, cor, q], i) => <a key={t} href={zap('ocasiões', `Ocasião: ${t}`)} target="_blank" rel="noopener" className={`motivo ${cor}`} data-surge style={{ '--i': i % 3 } as React.CSSProperties}>
+          <div><h3>{t}</h3><p>{d}</p><span className="seta">Pedir orçamento <Seta /></span></div>
+          <div className="motivo-figs" aria-hidden="true">{q.map((n) => <img key={n} src={`/img/m-${n}.webp`} alt="" width={MEDIDAS['t-' + n][0]} height={MEDIDAS['t-' + n][1]} loading="lazy" style={{ '--h': MEDIDAS['t-' + n][1] / 820 } as React.CSSProperties} />)}</div></a>)}</div></div>
+      <div className="prateleiras"><Fileira turma={['dandara', 'noivo', 'menino', 'formanda', 'rafa', 'vovo', 'caua', 'noiva', 'ze', 'lu']} s={58} /><Fileira volta turma={['poodle', 'rafa', 'caramelo', 'lu', 'preto', 'vovo', 'shih', 'caua', 'laranja', 'dandara']} s={52} /></div>
     </section>
 
-    <section className="sec escuro"><div className="larg lado">
-      <div><h2 data-surge>Como funciona</h2>
-        <ol className="passos">
-          {[['Manda a foto', 'A qualquer hora, pelo WhatsApp.'], ['Vê a prévia grátis', 'Se quiser mudar algo, é só falar.'], ['Recebe em casa', 'Impresso, pintado à mão e com o nome na base.']].map(([t, d], i) => <li key={t} data-surge style={{ '--i': i } as React.CSSProperties}><h3>{t}</h3><p>{d}</p></li>)}
-        </ol>
-        <p style={{ marginTop: '2rem' }} data-surge><Elo className="liga" href="/como-funciona">Ver cada etapa</Elo></p></div>
-      <div data-surge><Foto nome="pintando" classe="moldura" alt="Mão pintando a blusa de uma boneca cabeção com um pincel fino, ao lado de potinhos de tinta" /></div>
+    <section className="sec papel"><div className="larg recebe">
+      <div className="recebe-fotos" data-surge><Foto nome="mao" classe="moldura" alt="Mão segurando a boneca Toy Art da Bia pela base preta" /><Foto nome="p-caixa" classe="moldura menor" selo={false} sizes="220px" alt="A mesma boneca entrando na caixa da a.figura" /></div>
+      <div><h2 data-surge>O que chega na sua casa</h2><dl className="ficha">{[['O boneco', 'Impresso em PLA ou PETG de alta qualidade, lixado e pintado à mão.'], ['A base preta', 'Também impressa em 3D, com o nome ou a frase em relevo.'], ['A caixinha', 'A peça vai protegida e já pronta para presentear.']].map(([t, d], i) => <div key={t} data-surge style={{ '--i': i } as React.CSSProperties}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>
     </div></section>
 
-    <section className="sec"><div className="larg">
-      <div data-surge><h2>Quem você ama, <span className="pincel">na estante.</span></h2><p className="guia">A foto de um lado, o boneco do outro.</p></div>
-      <div className="par" style={{ marginTop: '2rem' }}>
-        {[['boneco-de-casal-ao-lado-da-foto', 'Boneco de casal abraçado, em base de madeira, ao lado da foto do casal', '/boneco-casal-personalizado', 'Boneco de casal'], ['boneco-de-cachorro-ao-lado-da-foto', 'Boneco de cachorro caramelo ao lado da foto dele e da coleira', '/boneco-pet-personalizado', 'Boneco do seu pet']].map(([f, a, h, t]) => <div key={f} data-surge><figure><img src={`/img/${f}-678.webp`} srcSet={`/img/${f}-440.webp 440w, /img/${f}-678.webp 678w`} sizes="(min-width: 760px) 45vw, 92vw" width="678" height="678" alt={a} loading="lazy" /><figcaption className="selo">Imagem ilustrativa</figcaption></figure><Elo className="liga" href={h}><span className="seta" style={{ marginTop: '.3rem' }}>{t} <Seta /></span></Elo></div>)}
-      </div></div></section>
-
-    <section className="sec" style={{ paddingTop: 0 }}><div className="larg lado" style={{ alignItems: 'start' }}>
+    <section className="sec"><div className="larg lado" style={{ alignItems: 'start' }}>
       <div data-surge><h2>Ficou com dúvida?</h2><p style={{ marginTop: '1rem' }}><Elo className="liga" href="/perguntas">Ver todas as perguntas</Elo></p></div>
-      <div data-surge><Perguntas lista={perguntasPor('A prévia é grátis', 'Que foto', 'Qual a diferença', 'Dá para colocar meu', 'Fica igual', 'O que vocês fazem')} /></div>
+      <div data-surge><Perguntas lista={perguntasPor('Quanto custa', 'Eu vejo como', 'Fica igual', 'Que foto', 'E se chegar', 'É um Funko')} /></div>
     </div></section>
-    <Fecho />
+    <Fecho onde="fim da página" />
   </>;
 }

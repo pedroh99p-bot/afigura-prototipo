@@ -18,10 +18,10 @@ for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1440, 900]]) {
 console.log(pags.length, 'páginas em 4 tamanhos');
 { // sem JavaScript
   const c = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } }), p = await c.newPage(); await p.goto(U + '/'); await p.screenshot({ path: pasta + '/semjs.png', fullPage: true });
-  if (!(await p.isVisible('h1')) || !(await p.isVisible('.cartao'))) diz('sem JS some conteúdo'); await p.goto(U + '/criar'); if (!(await p.content()).includes('<noscript><p') && !(await p.locator('a[href*="wa.me"]').count())) diz('sem JS não tem WhatsApp'); await c.close(); console.log('sem JavaScript ok');
+  if (!(await p.isVisible('h1')) || !(await p.isVisible('.modelo'))) diz('sem JS some conteúdo'); await p.goto(U + '/criar'); if (!(await p.content()).includes('<noscript><p') && !(await p.locator('a[href*="wa.me"]').count())) diz('sem JS não tem WhatsApp'); await c.close(); console.log('sem JavaScript ok');
 }
 { // movimento reduzido
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); vigia(p); await p.goto(U + '/'); await p.click('.cena .botao'); await p.waitForURL('**/criar'); await p.waitForTimeout(300); if (!(await p.isVisible('text=Qual estilo?'))) diz('movimento reduzido'); await p.close(); console.log('movimento reduzido ok');
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); vigia(p); await p.goto(U + '/'); await p.goto(U + '/criar'); await p.waitForTimeout(300); if (!(await p.isVisible('text=Qual modelo?'))) diz('movimento reduzido'); await p.close(); console.log('movimento reduzido ok');
 }
 { // teclado: chega no botão principal e troca de página
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); vigia(p); await p.goto(U + '/'); await p.waitForTimeout(800); const ordem = [];
@@ -33,7 +33,7 @@ console.log(pags.length, 'páginas em 4 tamanhos');
   const tipo = new Map(); c.on('Network.responseReceived', (e) => tipo.set(e.requestId, e.type)); c.on('Network.loadingFinished', (e) => { peso += e.encodedDataLength; const t = tipo.get(e.requestId); por[t] = (por[t] ?? 0) + e.encodedDataLength; });
   await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p.goto(U + '/'); await p.waitForTimeout(3500);
   console.log('peso inicial:', Math.round(peso / 1024), 'KB', JSON.stringify(Object.fromEntries(Object.entries(por).map(([k, v]) => [k, Math.round(v / 1024)]))));
-  const q = await p.evaluate(() => new Promise((ok) => { const t = []; let a = performance.now(), i = 0; const f = (n) => { t.push(n - a); a = n; scrollTo(0, (i += 14)); i < innerHeight * 3.8 ? requestAnimationFrame(f) : ok(t.slice(2).sort((x, y) => x - y)); }; requestAnimationFrame(f); }));
+  const q = await p.evaluate(() => new Promise((ok) => { const t = []; let a = performance.now(), i = 0; const f = (n) => { t.push(n - a); a = n; scrollTo(0, (i += 14)); i < innerHeight * 3 ? requestAnimationFrame(f) : ok(t.slice(2).sort((x, y) => x - y)); }; requestAnimationFrame(f); }));
   console.log('quadros:', q.length, 'mediana', q[q.length >> 1].toFixed(1), 'ms, p95', q[Math.floor(q.length * .95)].toFixed(1), 'ms, pior', q.at(-1).toFixed(1), 'ms'); await p.close();
 }
 await b.close(); console.log(ruim ? ruim + ' problema(s)' : 'tudo certo'); process.exit(ruim ? 1 : 0);

@@ -1,29 +1,35 @@
-# Gera as imagens leves do site a partir de ../originais: python ferramentas/imagens.py <originais> <public/img>
-import sys, json
+# Gera as imagens leves do site: python ferramentas/imagens.py <originais antigos> <geradas> <public/img>
+import sys, json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-O, S = sys.argv[1], sys.argv[2]
-ab = lambda n: Image.open(f'{O}/{n}.png').convert('RGB')
+O, G, S = sys.argv[1:4]
+abre = lambda pasta, n: Image.open(f'{pasta}/{n}.png').convert('RGB')
+reduz = lambda im, w: im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
 
-FOTOS = {'175422': 'familia-foto', '175926': 'familia-pintada', '180057': 'familia-impressa', '180132': None, '180139': None,
-         '180432': 'casal-bia-e-joao', '180438': 'pet-pipoca', '180646': 'pessoa-e-pet', '180652': 'pintando'}
-FOTOS['180132'], FOTOS['180139'] = 'cabecao-davi', 'realista-marina'
-for n, nome in FOTOS.items():
-    im = ab(n)
+# fotos inteiras
+FOTOS = {'familia-foto': (O, '175422'), 'familia-impressa': (G, 'familia-crua'), 'familia-pintada': (G, 'familia-toy'),
+         **{n: (G, n) for n in ('bia-foto', 'casal-foto', 'pipoca-foto', 'mao', 'p-modelo', 'p-aprova', 'p-impressao', 'p-pintura', 'p-caixa')}}
+for nome, (p, n) in FOTOS.items():
+    im = abre(p, n)
     for w in (480, 600, 900, 1200) if nome.startswith('familia') else (480, 900, 1200):
-        im.resize((w, round(w * im.height / im.width)), Image.LANCZOS).save(f'{S}/{nome}-{w}.webp', quality=78 if w < 1200 else 74, method=6)
+        reduz(im, w).save(f'{S}/{nome}-{w}.webp', quality=78 if w < 1200 else 74, method=6)
+
+# só o rosto e os ombros, para a foto ser lida mesmo pequena no cartão
+for nome, (x, y, w) in {'bia-foto': (.225, .055, .56), 'pipoca-foto': (.17, .12, .66)}.items():
+    im = abre(G, nome); W, H = im.size; c = im.crop((int(x * W), int(y * H), int((x + w) * W), int(y * H + w * W * 1.25)))
+    reduz(c, 480).save(f'{S}/{nome[:-5]}-rosto-480.webp', quality=80, method=6)
 
 def tira_azul(im):
-    a = np.asarray(im).astype(float); fundo = np.median(a[:30].reshape(-1, 3), 0)
+    a = np.asarray(im).astype(float); fundo = np.median(np.concatenate([a[:30].reshape(-1, 3), a[:, :20].reshape(-1, 3), a[:, -20:].reshape(-1, 3)]), 0)
     d = a[..., 2] - np.maximum(a[..., 0], a[..., 1]); cheio = fundo[2] - max(fundo[0], fundo[1])
-    alfa = np.clip(1.06 - d / cheio * 1.12, 0, 1); alfa[d < cheio * .06] = 1
+    alfa = np.clip(1.06 - d / cheio * 1.12, 0, 1); alfa[d < cheio * .06] = 1; alfa = np.clip((alfa - .1) / .86, 0, 1)
     cor = (a - (1 - alfa[..., None]) * fundo) / np.maximum(alfa[..., None], .05)
-    cor[..., 2] = np.minimum(cor[..., 2], np.maximum(cor[..., 0], cor[..., 1]) * 1.0)      # tira o reflexo azul da borda
+    cor[..., 2] = np.minimum(cor[..., 2], np.maximum(cor[..., 0], cor[..., 1]))      # tira o reflexo azul da borda
     return Image.fromarray(np.dstack([np.clip(cor, 0, 255), alfa * 255]).astype('uint8'))
 
 def pecas(im, n):
-    m = np.asarray(im)[..., 3] > 40; r, q = ndimage.label(m); t = ndimage.sum(m, r, range(1, q + 1))
+    m = np.asarray(im)[..., 3] > 90; r, q = ndimage.label(m); t = ndimage.sum(m, r, range(1, q + 1))
     ids = sorted(np.argsort(t)[-n:] + 1, key=lambda i: ndimage.center_of_mass(r == i)[1]); out = []
     for i in ids:
         y, x = ndimage.find_objects((r == i).astype(int))[0]; g = 4
@@ -31,11 +37,22 @@ def pecas(im, n):
         out.append(Image.fromarray(c).crop((max(0, x.start - g), max(0, y.start - g), x.stop + g, y.stop)))
     return out
 
+# figuras recortadas, já com a base preta: r-nome-{480,900}.webp (a medida é a altura)
 med = {}
-for n, nomes, alto in (('180904', ['davi', 'bia', 'vo', 'leo'], 820), ('180912', ['marina', 'caio', 'dalva', 'theo'], 900), ('181040', ['pipoca', 'mel', 'nina'], 520)):
-    ps = pecas(tira_azul(ab(n)), len(nomes)); e = alto / max(p.height for p in ps)
-    for nome, p in zip(nomes, ps):
-        p = p.resize((round(p.width * e), round(p.height * e)), Image.LANCZOS); p.save(f'{S}/b-{nome}.webp', quality=82, method=6); med[nome] = p.size
-b = pecas(tira_azul(ab('181148')), 1)[0]; b = b.resize((1200, round(1200 * b.height / b.width)), Image.LANCZOS); b.save(f'{S}/b-base.webp', quality=84, method=6); med['base'] = b.size
-b.crop((560, 0, 624, 276)).save(f'{S}/b-meio.webp', quality=80, method=6)      # fica por baixo das emendas da base
-print(json.dumps(med))
+for nome, n in (('bia-toyart', 'bia-toy'), ('bia-caricatura', 'bia-caricatura'), ('bia-realista', 'bia-realista'), ('pipoca', 'pipoca-toy'), ('casal', 'casal-toy'), ('rita-e-tom', 'rita-e-tom')):
+    if not os.path.exists(f'{G}/{n}.png'): print('falta', n); continue
+    p = pecas(tira_azul(abre(G, n)), 1)[0]
+    for h in (480, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-{nome}-{h}.webp', quality=82, method=6)
+    med['r-' + nome] = q.size
+
+# elenco sem base, para o montador e para as fileiras
+ELENCO = (((G, 'fila-1'), ['t-caua', 't-lu', 't-ze', 't-dandara', 't-rafa'], 820), ((G, 'fila-2'), ['t-noiva', 't-noivo', 't-formanda', 't-vovo', 't-menino'], 820), ((G, 'fila-pets'), ['t-caramelo', 't-laranja', 't-poodle', 't-preto', 't-shih'], 520),
+          ((O, '180904'), ['davi', 'bia', 'vo', 'leo'], 820), ((O, '180912'), ['marina', 'caio', 'dalva', 'theo'], 900), ((O, '181040'), ['pipoca', 'mel', 'nina'], 520))
+for (p, n), nomes, alto in ELENCO:
+    ps = pecas(tira_azul(abre(p, n)), len(nomes)); e = alto / max(x.height for x in ps)
+    for nome, x in zip(nomes, ps):
+        x = x.resize((round(x.width * e), round(x.height * e)), Image.LANCZOS); x.save(f'{S}/b-{nome}.webp', quality=82, method=6); med[nome] = x.size
+        if nome[:2] == 't-': reduz(x, round(x.width * .42)).save(f'{S}/m-{nome[2:]}.webp', quality=80, method=6)
+b = pecas(tira_azul(abre(G, 'base')), 1)[0]; b = reduz(b, 1200); b.save(f'{S}/b-base.webp', quality=86, method=6); med['base'] = b.size
+b.crop((560, 0, 624, b.height)).save(f'{S}/b-meio.webp', quality=84, method=6)      # fica por baixo das emendas da base
+json.dump(med, open('dados/medidas.json', 'w'), separators=(',', ':'))

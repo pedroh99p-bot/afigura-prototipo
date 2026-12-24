@@ -3,70 +3,77 @@
     "url": "/",
     "menu": "a.figura",
     "title": "Boneco personalizado com a sua foto | a.figura",
-    "description": "Mande uma foto no WhatsApp e receba uma prévia grátis do seu boneco. Cabeção ou realista, com o nome na base. Pessoa, casal, família e pet.",
+    "description": "Toy Art, caricatura, realista ou pet: a sua foto vira um boneco impresso em 3D e pintado à mão. Peça o orçamento no WhatsApp.",
     "h1": "A sua foto vira boneco."
   },
   {
     "url": "/criar",
-    "menu": "Criar",
-    "title": "Monte o seu boneco e peça a prévia grátis | a.figura",
-    "description": "Escolha o estilo, quem vai na base e o nome. Depois mande a foto no WhatsApp e veja a prévia antes de pagar.",
+    "menu": "Montar",
+    "title": "Monte o seu boneco e peça o orçamento | a.figura",
+    "description": "Escolha o modelo, quem vai na base e o nome. O pedido chega pronto no WhatsApp, é só mandar a foto.",
     "h1": "Monte o seu boneco"
   },
   {
-    "url": "/boneco-cabecao-personalizado",
-    "menu": "Cabeção",
-    "title": "Boneco cabeção personalizado com foto | a.figura",
-    "description": "Boneco cabeçudo feito da sua foto, pintado à mão e com o nome na base. Peça a prévia grátis pelo WhatsApp.",
-    "h1": "Boneco cabeção feito da sua foto"
+    "url": "/boneco-toy-art-personalizado",
+    "menu": "Toy Art",
+    "title": "Toy Art personalizado com a sua foto | a.figura",
+    "description": "Cabeça grande, corpo pequeno e olho redondo: um boneco de coleção feito da sua foto, impresso em 3D e pintado à mão.",
+    "h1": "Toy Art feito da sua foto"
+  },
+  {
+    "url": "/boneco-caricatura-personalizado",
+    "menu": "Caricatura",
+    "title": "Boneco caricatura personalizado com foto | a.figura",
+    "description": "Os traços da pessoa exagerados com carinho, em um boneco pintado à mão e com o nome na base. Orçamento no WhatsApp.",
+    "h1": "A caricatura que saiu do papel"
   },
   {
     "url": "/boneco-realista-personalizado",
     "menu": "Realista",
     "title": "Boneco realista personalizado, a partir de 20 cm | a.figura",
-    "description": "Miniatura realista de pessoa em pé, com o rosto pintado, a partir de 20 cm sem contar a base. Prévia grátis pelo WhatsApp.",
+    "description": "Miniatura realista de pessoa em pé, com o rosto pintado, a partir de 20 cm sem contar a base. Orçamento no WhatsApp.",
     "h1": "Boneco realista, com o rosto da pessoa"
+  },
+  {
+    "url": "/boneco-pet-personalizado",
+    "menu": "Pet",
+    "title": "Boneco do seu pet personalizado com foto | a.figura",
+    "description": "Seu cachorro ou gato em boneco, com o nome na base. Sozinho ou junto com você. Orçamento no WhatsApp.",
+    "h1": "O seu pet vira boneco"
   },
   {
     "url": "/boneco-casal-personalizado",
     "menu": "Casal",
     "title": "Boneco de casal personalizado com foto | a.figura",
-    "description": "O casal na mesma base, com os nomes. Para namoro, noivado, casamento e topo de bolo. Veja a prévia grátis antes de pagar.",
+    "description": "O casal na mesma base, com os nomes. Para namoro, noivado, casamento e topo de bolo. Você aprova antes de a gente produzir.",
     "h1": "O casal na mesma base"
   },
   {
     "url": "/boneco-familia-personalizado",
     "menu": "Família",
     "title": "Boneco de família personalizado com foto | a.figura",
-    "description": "Pai, mãe, filhos e o pet juntos, com o nome na base. Mande a foto e veja a prévia grátis antes de decidir.",
+    "description": "Pai, mãe, filhos e o pet juntos, com o nome na base. Mande a foto e receba o orçamento no WhatsApp.",
     "h1": "A família inteira na estante"
   },
   {
-    "url": "/boneco-pet-personalizado",
-    "menu": "Pet",
-    "title": "Boneco do seu pet personalizado com foto | a.figura",
-    "description": "Seu cachorro ou gato em boneco, com o nome na base. Sozinho ou junto com você. Prévia grátis pelo WhatsApp.",
-    "h1": "O seu pet vira boneco"
-  },
-  {
     "url": "/como-funciona",
-    "menu": "Como funciona",
+    "menu": "Como é feito",
     "title": "Como a foto vira boneco: do WhatsApp à sua casa | a.figura",
-    "description": "Você manda a foto, vê a prévia grátis, aprova e a gente imprime, pinta e entrega. Veja cada etapa.",
-    "h1": "Da foto até a sua casa"
+    "description": "Foto, modelo 3D, sua aprovação, impressão, pintura e envio. Veja cada etapa do seu boneco.",
+    "h1": "Da sua foto até a caixa"
   },
   {
     "url": "/precos",
     "menu": "Preços",
     "title": "Quanto custa um boneco personalizado com foto | a.figura",
-    "description": "Veja o preço de cada estilo, com pessoa, casal, família e pet. O valor fechado chega junto com a prévia grátis.",
+    "description": "O que muda no valor do seu boneco: modelo, tamanho, pessoas e pets. O orçamento sai na conversa do WhatsApp.",
     "h1": "Quanto custa"
   },
   {
     "url": "/perguntas",
     "menu": "Perguntas",
     "title": "Perguntas sobre boneco personalizado com foto | a.figura",
-    "description": "Que foto mandar, quanto tempo leva, o que é a prévia, tamanho, pet na base e nome. Respostas curtas.",
+    "description": "Como pedir, que foto mandar, material, tamanho, pet na base e nome. Respostas curtas.",
     "h1": "Perguntas"
   }
 ]
