@@ -1,0 +1,70 @@
+'use client';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { Escolha } from '@/lib/loja.mjs';
+
+// medidas dos recortes em public/img/b-*.webp (saem de ferramentas/imagens.py)
+const MED = { davi: [312, 820], bia: [362, 800], vo: [303, 774], leo: [236, 578], marina: [293, 873], caio: [309, 899], dalva: [307, 846], theo: [296, 900], pipoca: [347, 520], mel: [278, 464], nina: [356, 461] } as const;
+type Nome = keyof typeof MED;
+const TURMA: Record<Escolha['estilo'], Nome[][]> = {
+  cabecao: [[], ['davi'], ['davi', 'bia'], ['davi', 'leo', 'bia'], ['davi', 'leo', 'bia', 'vo']],
+  realista: [[], ['marina'], ['marina', 'caio'], ['marina', 'caio', 'theo'], ['dalva', 'caio', 'marina', 'theo']],
+};
+const PETS: Nome[] = ['pipoca', 'mel', 'nina'];
+const BASE = { alto: 276, topo: 157, ponta: 300 };   // recorte da madeira: altura, altura do tampo, pontas arredondadas
+
+type Peca = { x: number; y: number; w: number; h: number; z: number };
+
+/** Coloca cada boneco na base. Adultos atrás; criança e pets na frente. */
+export function arruma({ estilo, pessoas, pets, nome }: Escolha) {
+  const lugar = new Map<Nome, Peca>(), gente = TURMA[estilo][pessoas], so = pessoas === 0, ep = so ? 1.25 : estilo === 'realista' ? 0.62 : 0.78;
+  let x = 0; const meio: number[] = [];
+  gente.forEach((n, i) => {
+    const [w, h] = MED[n]; if (i) x += (MED[gente[i - 1]][0] + w) * (estilo === 'realista' ? 0.47 : 0.42);
+    meio.push(x); lugar.set(n, { x, y: n === 'leo' ? 34 : 0, w, h, z: n === 'leo' ? 2 : 1 });
+  });
+  const fim = x, u = gente.length - 1;
+  PETS.slice(0, pets).forEach((n, i) => {
+    const w = MED[n][0] * ep, h = MED[n][1] * ep;
+    const px = so ? i * 330 : i === 0 ? fim + MED[gente[u]][0] * 0.42 + w * 0.32 : i === 1 ? -MED[gente[0]][0] * 0.42 - w * 0.32 : u > 0 ? (meio[u] + meio[u - 1]) / 2 : fim + MED[gente[u]][0] * 0.42 + w * 1.2;
+    lugar.set(n, { x: px, y: so ? 14 : 48, w, h, z: 3 });
+  });
+  const ps = [...lugar.values()], esq = Math.min(...ps.map((p) => p.x - p.w / 2)), dir = Math.max(...ps.map((p) => p.x + p.w / 2)), c = (esq + dir) / 2;
+  ps.forEach((p) => { p.x -= c; });
+  const letras = nome.trim().length, base = Math.max(620, dir - esq + 150, letras > 11 ? letras * 31 + 190 : 0);
+  return { lugar, base, alto: Math.max(...ps.map((p) => p.h - p.y)), corpo: Math.min(74, (base - 170) / (Math.max(letras, 1) * 0.66)) };
+}
+
+export function Palco({ escolha, festa, rotulo }: { escolha: Escolha; festa: number; rotulo: string }) {
+  const caixa = useRef<HTMLDivElement>(null), [tam, setTam] = useState<[number, number]>([0, 0]), usados = useRef(new Map<Nome, Peca>());
+  const { lugar, base, alto, corpo } = useMemo(() => arruma(escolha), [escolha]);
+  lugar.forEach((p, n) => usados.current.set(n, p));      // quem sai continua na tela até a animação acabar
+
+  useEffect(() => {
+    const el = caixa.current!, mede = () => setTam([el.clientWidth, el.clientHeight]);
+    mede(); const ro = new ResizeObserver(mede); ro.observe(el);
+    const mexe = (e: PointerEvent) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width - 0.5).toFixed(3))); };
+    const volta = () => el.style.setProperty('--mx', '0');
+    el.addEventListener('pointermove', mexe); el.addEventListener('pointerleave', volta);
+    return () => { ro.disconnect(); el.removeEventListener('pointermove', mexe); el.removeEventListener('pointerleave', volta); };
+  }, []);
+
+  const pula = (el: Element, atraso = 0) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ transform: 'none' }, { transform: 'scale(1.05,.93)', offset: 0.16 }, { transform: 'translateY(-15%) scale(.97,1.04) rotate(-2deg)', offset: 0.46 }, { transform: 'scale(1.06,.92)', offset: 0.74 }, { transform: 'scale(.99,1.02)', offset: 0.88 }, { transform: 'none' }], { duration: 640, delay: atraso, easing: 'ease-in-out' });
+  };
+  useEffect(() => { if (festa) caixa.current!.querySelectorAll('.boneco:not(.fora) > span').forEach((e, i) => pula(e, i * 90)); }, [festa]);
+
+  const cena = alto + BASE.topo * 0.62 + (BASE.alto - BASE.topo) + 60, escala = tam[0] ? Math.min((tam[0] * 0.9) / base, (tam[1] - 46) / cena) : 0;
+  return <div className="criar-palco" ref={caixa} role="img" aria-label={rotulo}>
+    {escala > 0 && <div className="cena-b" style={{ transform: `scale(${escala})`, bottom: Math.max(42, (tam[1] - cena * escala) * 0.42) }}>
+      <div className="base-b" style={{ width: base }}><i /><b className="t" style={{ fontSize: corpo }}>{escolha.nome.trim()}</b></div>
+      {[...usados.current].map(([n, p]) => {
+        const fica = lugar.has(n), src = `url(/img/b-${n}.webp)`;
+        return <div key={n} className={`boneco ${fica ? '' : 'fora'}`} style={{ width: p.w, height: p.h, zIndex: p.z + 2, transform: `translate3d(${p.x - p.w / 2}px, ${p.y}px, 0)`, '--img': src, '--fundo': p.z } as CSSProperties} onClick={(e) => { pula(e.currentTarget.firstElementChild!); }}>
+          <span><i className="cru" /><i className="cor" /></span>
+        </div>;
+      })}
+    </div>}
+    <p className="dica">Imagem ilustrativa</p>
+  </div>;
+}

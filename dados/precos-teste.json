@@ -1,0 +1,125 @@
+{
+  "_leia": "Use como teste automático da conta de preço. null quer dizer sob orçamento ou combinação que não existe.",
+  "casos": [
+    {
+      "estilo": "cabecao",
+      "pessoas": 1,
+      "pets": 0,
+      "a_partir_de": 199
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 2,
+      "pets": 0,
+      "a_partir_de": 349
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 3,
+      "pets": 0,
+      "a_partir_de": 449
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 4,
+      "pets": 0,
+      "a_partir_de": 549
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 1,
+      "pets": 1,
+      "a_partir_de": 279
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 2,
+      "pets": 1,
+      "a_partir_de": 429
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 3,
+      "pets": 1,
+      "a_partir_de": 529
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 0,
+      "pets": 1,
+      "a_partir_de": 179
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 0,
+      "pets": 2,
+      "a_partir_de": 259
+    },
+    {
+      "estilo": "cabecao",
+      "pessoas": 5,
+      "pets": 0,
+      "a_partir_de": null
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 1,
+      "pets": 0,
+      "a_partir_de": 490
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 2,
+      "pets": 0,
+      "a_partir_de": 890
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 3,
+      "pets": 0,
+      "a_partir_de": 1290
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 4,
+      "pets": 0,
+      "a_partir_de": 1690
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 1,
+      "pets": 1,
+      "a_partir_de": 680
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 2,
+      "pets": 1,
+      "a_partir_de": 1080
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 3,
+      "pets": 1,
+      "a_partir_de": 1480
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 0,
+      "pets": 1,
+      "a_partir_de": null
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 0,
+      "pets": 2,
+      "a_partir_de": null
+    },
+    {
+      "estilo": "realista",
+      "pessoas": 5,
+      "pets": 0,
+      "a_partir_de": null
+    }
+  ]
+}

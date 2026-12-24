@@ -1,0 +1,5 @@
+import { Configurador } from '@/componentes/Configurador';
+import { MOSTRA_PRECO, PRODUTOS, WHATS, WHATS_CURTO } from '@/lib/dados';
+import { meta } from '@/lib/meta';
+export const metadata = meta('/criar');
+export default () => <><noscript><p style={{ padding: '6rem 1.25rem 1rem' }}><a className="botao" href={WHATS_CURTO}>Mandar a foto no WhatsApp</a></p></noscript><Configurador numero={WHATS} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></>;

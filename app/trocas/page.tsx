@@ -1,0 +1,8 @@
+import type { Metadata } from 'next';
+import { WHATS_CURTO } from '@/lib/dados';
+export const metadata: Metadata = { title: 'Trocas e devolução | a.figura', description: 'Como desistir da compra e o que fazer se a peça chegar com problema.' };
+export default () => <><section className="abre so-texto escuro"><div className="larg"><div className="entra"><h1>Trocas e devolução</h1></div></div></section><section className="sec"><div className="larg texto">
+  <h2 style={{ marginTop: 0 }}>Mudou de ideia</h2><p>Você tem 7 dias para desistir da compra, contados do dia em que recebeu a peça. É só avisar pelo WhatsApp.</p>
+  <h2>Chegou quebrada ou diferente da prévia</h2><p>Manda uma foto da peça e da caixa no WhatsApp. A gente compara com a prévia que você aprovou e resolve com você.</p>
+  <h2>Antes de pagar</h2><p>A prévia é grátis. Se você não gostar, não paga nada.</p>
+  <p style={{ marginTop: '1.6rem' }}><a className="liga" href={WHATS_CURTO} target="_blank" rel="noopener">Falar no WhatsApp</a></p></div></section></>;

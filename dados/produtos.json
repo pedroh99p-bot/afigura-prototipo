@@ -1,0 +1,101 @@
+{
+  "_leia": "Preço é SUGESTÃO montada em cima do mercado (07-pesquisa-de-mercado.md). Só publicar depois do dono confirmar. Mostrar sempre como \"a partir de\".",
+  "moeda": "BRL",
+  "status": "a_confirmar",
+  "estilos": [
+    {
+      "id": "cabecao",
+      "nome": "Cabeção",
+      "principal": true,
+      "descricao": "Cabeça grande, corpinho pequeno, com o jeito da pessoa.",
+      "altura_cm": 12,
+      "altura_status": "a_confirmar",
+      "altura_sem_base": true,
+      "uma_pessoa": 199,
+      "segunda_pessoa": 150,
+      "pessoa_extra": 100,
+      "so_pet": 179,
+      "pet_junto": 80,
+      "max_pessoas": 4,
+      "max_pets": 3
+    },
+    {
+      "id": "realista",
+      "nome": "Realista",
+      "principal": false,
+      "descricao": "Em pé, na proporção de verdade, com o rosto pintado.",
+      "altura_cm_minima": 20,
+      "altura_status": "definido_pelo_dono",
+      "altura_sem_base": true,
+      "motivo_da_altura": "Abaixo disso o rosto fica pequeno demais para pintar bem.",
+      "uma_pessoa": 490,
+      "segunda_pessoa": 400,
+      "pessoa_extra": 400,
+      "so_pet": null,
+      "pet_junto": 190,
+      "max_pessoas": 4,
+      "max_pets": 3,
+      "maior_que_o_minimo": "sob orçamento"
+    }
+  ],
+  "quem_vai": [
+    {
+      "id": "pessoa",
+      "nome": "Uma pessoa",
+      "pessoas": 1,
+      "pets": 0
+    },
+    {
+      "id": "casal",
+      "nome": "Casal",
+      "pessoas": 2,
+      "pets": 0
+    },
+    {
+      "id": "familia",
+      "nome": "Família",
+      "pessoas": 3,
+      "pets": 0
+    },
+    {
+      "id": "pet",
+      "nome": "Só o pet",
+      "pessoas": 0,
+      "pets": 1,
+      "so_no_estilo": "cabecao"
+    },
+    {
+      "id": "pessoa_pet",
+      "nome": "Pessoa e pet",
+      "pessoas": 1,
+      "pets": 1
+    }
+  ],
+  "regras": [
+    "Os botões prontos só preenchem os contadores. A pessoa pode mudar pessoas e pets como quiser.",
+    "Só pet existe no cabeção. No realista, o pet entra junto com pelo menos uma pessoa.",
+    "Mais de um pet sem pessoa: so_pet + pet_junto por pet a mais.",
+    "Acima do máximo, o preço vira \"sob orçamento\" e o botão do WhatsApp continua funcionando.",
+    "Nome na base é grátis e opcional. Até 24 letras."
+  ],
+  "base": {
+    "personalizada_com_nome": true,
+    "nome_max": 24,
+    "custo_extra": 0
+  },
+  "incluso": [
+    "Modelagem a partir da foto",
+    "Impressão 3D",
+    "Pintura à mão",
+    "Base com o nome",
+    "Caixa da a.figura"
+  ],
+  "incluso_status": "a_confirmar",
+  "previa": {
+    "gratis": true,
+    "quando_paga": "só depois de aprovar a prévia",
+    "canal": "WhatsApp",
+    "pode_mandar": "a qualquer hora",
+    "prazo_de_resposta": null
+  }
+}
