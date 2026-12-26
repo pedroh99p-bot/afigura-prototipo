@@ -40,7 +40,7 @@ export default function Inicio() {
     <section className="ocasioes">
       <Faixa cor="tijolo" volta itens={[['Você aprova antes', 'aprova'], ['Impresso em 3D', 'impressora'], ['Pintado à mão', 'pincel'], ['Nome na base', 'base']]} />
       <div className="larg sec"><h2 data-surge>Presente que <span className="pincel">ninguém esquece</span></h2>
-        <div className="motivos">{OCASIOES.map(([t, icone, q, cor, figs], i) => <Elo key={t} href={`/criar?ocasiao=${q}`} className={`motivo ${cor}`} data-surge style={{ '--i': i % 3 } as React.CSSProperties}>
+        <div className="motivos" data-surge>{OCASIOES.map(([t, icone, q, cor, figs]) => <Elo key={t} href={`/criar?ocasiao=${q}`} className={`motivo ${cor}`}>
           <div><Icone n={icone} /><h3>{t}</h3><span className="ir" aria-hidden="true"><Seta /></span></div>
           <div className="motivo-figs" aria-hidden="true">{figs.map((n) => <img key={n} src={`/img/m-${n}.webp`} alt="" width={MEDIDAS['t-' + n][0]} height={MEDIDAS['t-' + n][1]} loading="lazy" style={{ '--h': MEDIDAS['t-' + n][1] / 820 } as React.CSSProperties} />)}</div></Elo>)}</div></div>
       <div className="prateleiras"><Fileira turma={['dandara', 'noivo', 'menino', 'formanda', 'rafa', 'vovo', 'caua', 'noiva', 'ze', 'lu']} s={58} /><Fileira volta turma={['poodle', 'rafa', 'caramelo', 'lu', 'preto', 'vovo', 'shih', 'caua', 'laranja', 'dandara']} s={52} /></div>
