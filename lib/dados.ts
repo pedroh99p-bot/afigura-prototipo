@@ -3,6 +3,7 @@ import produtos from '@/dados/produtos.json';
 import perguntas from '@/dados/perguntas.json';
 import paginas from '@/seo/paginas.json';
 import { linkWhats, MENSAGEM_CURTA, pedido } from './loja.mjs';
+import type { Pergunta } from './ajuda.mjs';
 import { reais } from './modelos';
 
 const o = loja.obrigatorio_para_publicar;
@@ -26,10 +27,10 @@ const campos: Record<string, string | null> = {
   preco_toyart: MOSTRA_PRECO ? reais(produtos.estilos[0].uma_pessoa) : null,
   preco_caricatura: MOSTRA_PRECO ? reais(produtos.estilos[1].uma_pessoa) : null,
   preco_realista: MOSTRA_PRECO ? reais(produtos.estilos[2].uma_pessoa) : null,
-  prazo_producao: o.prazo_de_producao_dias_uteis as string | null,
 };
-/** Pergunta com dado que ainda não existe não vai para a tela. */
-export const PERGUNTAS = perguntas.perguntas
+/** Pergunta com dado que ainda não existe não vai para a tela. AJUDA alimenta o assistente; PERGUNTAS, a página. */
+export const AJUDA: Pergunta[] = (perguntas.perguntas as Pergunta[])
   .filter((q) => [...q.r.matchAll(/{{(\w+)}}/g)].every((m) => campos[m[1]] != null))
-  .map((q) => ({ p: q.p, r: q.r.replace(/{{(\w+)}}/g, (_, c) => String(campos[c])) }));
-export const perguntasPor = (...inicio: string[]) => inicio.map((i) => PERGUNTAS.find((q) => q.p.startsWith(i))).filter((q) => !!q);
+  .map((q) => ({ ...q, r: q.r.replace(/{{(\w+)}}/g, (_, c) => String(campos[c])) }));
+export const PERGUNTAS = AJUDA.filter((q) => !q.so_ajuda);
+export const perguntasPor = (...ids: string[]) => ids.map((i) => AJUDA.find((q) => q.id === i)).filter((q) => !!q);

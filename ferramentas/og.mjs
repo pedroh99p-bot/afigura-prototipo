@@ -1,4 +1,4 @@
-// Imagem que aparece quando alguém manda o link no WhatsApp: node ferramentas/og.mjs [pasta]
+// Imagem que aparece quando alguém manda o link no WhatsApp: node ferramentas/og.mjs [pasta] [nome]
 // Mostra a oferta inteira: a foto de um lado, o boneco do outro. JPG leve, porque o WhatsApp ignora imagem pesada.
 import { chromium } from 'playwright';
 import { readFileSync, statSync } from 'node:fs';
@@ -10,10 +10,12 @@ const ARTES = {
   realista: { ...BIA, fig: 'r-bia-realista-900', cor: '#A5432B' },
   pet: { foto: 'pipoca-foto-1200', zoom: 1.25, pos: '50% 30%', fig: 'r-pipoca-900', cor: '#59642F' },
   casal: { foto: 'casal-foto-1200', zoom: 1.5, pos: '50% 12%', fig: 'r-casal-900', cor: '#A5432B' },
+  empresas: { foto: 'emp-caixa-1200', zoom: 1, pos: '45% 50%', fig: 'r-empresa-900', cor: '#A5432B', titulo: ['Sua equipe', 'em boneco'] },
   familia: { foto: 'familia-foto-1200', zoom: 1.55, pos: '50% 22%', peca: 'familia-pintada-1200', cor: '#A5432B' },
 };
 const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [nome, a] of Object.entries(ARTES)) {
+  if (process.argv[3] && process.argv[3] !== nome) continue;
   await p.setContent(`<style>@font-face{font-family:A;src:url(${b64('public/fontes/archivo.woff2', 'font/woff2')});font-weight:100 900;font-stretch:62% 125%}
   *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#F3E6CF;color:#2B1A0F;font-family:A;font-stretch:125%}
   .bloco{position:absolute;inset:0 0 0 610px;background:${a.cor}}
@@ -22,7 +24,7 @@ for (const [nome, a] of Object.entries(ARTES)) {
   .fig{position:absolute;right:60px;bottom:22px;height:462px;width:490px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 16px #1e0c0480)}
   .peca{position:absolute;right:52px;bottom:34px;height:440px;width:500px;object-fit:cover;object-position:50% 86%;border-radius:20px;border:10px solid #fff}
   svg{position:absolute;left:462px;top:300px;width:190px}</style>
-  <div class="bloco"></div><h1>Sua foto <b>vira boneco</b></h1><div class="foto"><div><img src="${img(a.foto)}"></div></div>
+  <div class="bloco"></div><h1>${a.titulo?.[0] ?? 'Sua foto'} <b>${a.titulo?.[1] ?? 'vira boneco'}</b></h1><div class="foto"><div><img src="${img(a.foto)}"></div></div>
   ${a.fig ? `<img class="fig" src="${img(a.fig)}">` : `<img class="peca" src="${img(a.peca)}">`}
   <svg viewBox="0 0 190 120"><path d="M6 44h100V8l78 52-78 52V76H6z" fill="#C98B4B" stroke="#FFFAF0" stroke-width="9" stroke-linejoin="round"/></svg>`);
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);

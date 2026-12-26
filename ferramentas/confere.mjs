@@ -21,7 +21,7 @@ console.log(pags.length, 'páginas em 4 tamanhos');
   if (!(await p.isVisible('h1')) || !(await p.isVisible('.modelo'))) diz('sem JS some conteúdo'); await p.goto(U + '/criar'); if (!(await p.content()).includes('<noscript><p') && !(await p.locator('a[href*="wa.me"]').count())) diz('sem JS não tem WhatsApp'); await c.close(); console.log('sem JavaScript ok');
 }
 { // movimento reduzido
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); vigia(p); await p.goto(U + '/'); await p.goto(U + '/criar'); await p.waitForTimeout(300); if (!(await p.isVisible('text=Qual modelo?'))) diz('movimento reduzido'); await p.close(); console.log('movimento reduzido ok');
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); vigia(p); await p.goto(U + '/'); await p.goto(U + '/criar'); await p.waitForTimeout(300); if (!(await p.isVisible('text=Quem vira boneco?'))) diz('movimento reduzido'); await p.close(); console.log('movimento reduzido ok');
 }
 { // teclado: chega no botão principal e troca de página
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); vigia(p); await p.goto(U + '/'); await p.waitForTimeout(800); const ordem = [];

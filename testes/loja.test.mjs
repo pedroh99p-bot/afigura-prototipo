@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { preco, mensagem, lerEscolha, linkWhats } from '../lib/loja.mjs';
+import { acha, responde } from '../lib/ajuda.mjs';
+import { preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
 const json = (f) => JSON.parse(readFileSync(new URL(`../dados/${f}.json`, import.meta.url)));
 test('preço bate com todos os casos da semente', () => {
   const p = json('produtos');
@@ -18,10 +19,34 @@ test('link do WhatsApp', () => {
 });
 test('endereço estragado vira escolha válida', () => {
   const le = (s) => lerEscolha(new URLSearchParams(s));
-  assert.deepEqual(le(''), { estilo: 'toyart', pessoas: 1, pets: 0, nome: '' });
+  assert.deepEqual(le(''), { estilo: 'toyart', pessoas: 1, pets: 0, nome: '', ocasiao: '' });
   assert.equal(le('estilo=realista&pessoas=0&pets=1').estilo, 'toyart');
   assert.equal(le('estilo=cabecao').estilo, 'caricatura'); assert.equal(le('estilo=toString').estilo, 'toyart');
   assert.deepEqual([le('pessoas=99&pets=-4').pessoas, le('pessoas=99&pets=-4').pets], [4, 0]);
   assert.equal(le('pessoas=0&pets=0').pessoas, 1);
   assert.equal(le('nome=' + 'a'.repeat(80)).nome.length, 24);
+});
+
+test('mensagem leva ocasião, data, cidade e preço; campo vazio não aparece', () => {
+  const m = mensagem({ estilo: 'toyart', pessoas: 2, pets: 0, nome: 'Lia e Theo', quando: ' 12 de junho ', cidade: 'Niterói', ocasiao: 'casamento', valor: 'a partir de R$ 299' });
+  assert.match(m, /Ocasião: Casamento\nModelo: Toy Art\nQuem vai: 2 pessoas\nNome na base: Lia e Theo\nPara quando: 12 de junho\nCidade: Niterói\nPreço no site: a partir de R\$ 299/);
+  assert.equal(lerEscolha(new URLSearchParams('ocasiao=toString')).ocasiao, '');
+  assert.equal(proposta({ momento: 'Premiação', quantos: '11 a 30', itens: [], empresa: 'Teste & Cia', nome: '' }), 'Oi! Quero uma proposta para empresa.\n\nEmpresa: Teste & Cia\nMomento: Premiação\nQuantas pessoas: 11 a 30\nCom: só o boneco\n\nPosso mandar a marca e as fotos por aqui.\n\n(Vim pelo site: empresas)');
+});
+test('assistente entende quem vai', () => {
+  assert.deepEqual(acha('quanto custa um casal com cachorro em caricatura?'), { estilo: 'caricatura', pessoas: 2, pets: 1 });
+  assert.deepEqual(acha('só o meu gato'), { estilo: null, pessoas: 0, pets: 1 });
+  assert.deepEqual(acha('3 pessoas e dois gatos no Toy Art'), { estilo: 'toyart', pessoas: 3, pets: 2 });
+  assert.deepEqual(acha('qual o prazo'), { estilo: null, pessoas: null, pets: null });
+});
+test('assistente responde o que o site sabe', () => {
+  const perguntas = json('perguntas').perguntas, produtos = json('produtos'), p = (t, estilo) => responde(t, { perguntas, produtos, estilo });
+  const id = (t) => p(t).map((x) => perguntas.find((q) => q.r === x.r)?.id ?? (x.tabela ? 'conta' : '?'));
+  assert.deepEqual(p('Quanto custa?')[0].tabela, [['Toy Art', 'R$ 169'], ['Caricatura', 'R$ 219'], ['Realista', 'R$ 449']]);
+  assert.deepEqual(p('preço do casal com um cachorro em caricatura')[0].tabela, [['Caricatura', 'R$ 469']]);
+  assert.deepEqual(p('quanto custa?', 'realista')[0].tabela, [['Realista', 'R$ 449']]);
+  assert.match(p('quanto fica 9 pessoas')[0].r, /orça no WhatsApp/);
+  for (const [t, e] of [['Qual o tamanho?', 'tamanho'], ['quantos cm tem', 'tamanho'], ['Quanto tempo demora?', 'prazo'], ['que foto eu mando', 'foto'], ['vcs guardam minha foto?', 'privacidade'], ['é um funko?', 'funko'], ['aceita pix?', 'pagamento'], ['entrega em Niterói?', 'frete'], ['tem desconto no preço?', 'desconto'], ['fazem brinde para empresa com logo?', 'empresa'], ['veio quebrado', 'quebrou'], ['posso devolver?', 'trocas'], ['vejo antes de pagar?', 'previa'], ['quero falar com um atendente', 'humano'], ['fica parecido?', 'igual'], ['tem nome na base?', 'nome'], ['como funciona', 'como']]) assert.equal(id(t)[0], e, t);
+  assert.deepEqual(id('quanto custa e quanto tempo leva?'), ['conta', 'prazo']);
+  assert.equal(p('vocês vendem geladeira?')[0].acoes[0].leva, true); assert.deepEqual(p('  ?! '), []);
 });

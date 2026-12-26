@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { EMPRESA, pagina } from './dados';
-const ARTE: Record<string, string> = { '/boneco-caricatura-personalizado': 'caricatura', '/boneco-realista-personalizado': 'realista', '/boneco-pet-personalizado': 'pet', '/boneco-casal-personalizado': 'casal', '/boneco-familia-personalizado': 'familia' };
+const ARTE: Record<string, string> = { '/boneco-caricatura-personalizado': 'caricatura', '/boneco-realista-personalizado': 'realista', '/boneco-pet-personalizado': 'pet', '/boneco-casal-personalizado': 'casal', '/boneco-familia-personalizado': 'familia', '/empresas': 'empresas' };
 /** O cartão que aparece quando alguém manda o link no WhatsApp. */
 export function cartao(title: string, description: string, url?: string): Metadata {
   const images = [{ url: `/marca/og-${ARTE[url ?? ''] ?? 'inicio'}.jpg`, width: 1200, height: 630, type: 'image/jpeg', alt: 'De um lado a foto, do outro o boneco feito dela' }];

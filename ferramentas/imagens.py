@@ -56,3 +56,14 @@ for (p, n), nomes, alto in ELENCO:
 b = pecas(tira_azul(abre(G, 'base')), 1)[0]; b = reduz(b, 1200); b.save(f'{S}/b-base.webp', quality=86, method=6); med['base'] = b.size
 b.crop((560, 0, 624, b.height)).save(f'{S}/b-meio.webp', quality=84, method=6)      # fica por baixo das emendas da base
 json.dump(med, open('dados/medidas.json', 'w'), separators=(',', ':'))
+
+# empresas: a funcionária com a caixa, a equipe e a caixa aberta (empresa inventada)
+med = json.load(open('dados/medidas.json'))
+p = pecas(tira_azul(abre(G, 'emp-renata')), 1)[0]
+for h in (480, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-empresa-{h}.webp', quality=82, method=6)
+med['r-empresa'] = q.size
+ps = pecas(tira_azul(abre(G, 'emp-equipe')), 4); e = 560 / max(x.height for x in ps)
+for i, x in enumerate(ps): x = x.resize((round(x.width * e), round(x.height * e)), Image.LANCZOS); x.save(f'{S}/e-{i}.webp', quality=82, method=6); med[f'e-{i}'] = x.size
+im = abre(G, 'emp-caixa')
+for w in (480, 900, 1200): reduz(im, w).save(f'{S}/emp-caixa-{w}.webp', quality=78, method=6)
+json.dump(med, open('dados/medidas.json', 'w'), separators=(',', ':'))

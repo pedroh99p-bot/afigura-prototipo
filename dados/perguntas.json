@@ -1,73 +1,167 @@
 {
-  "_leia": "{{campo}} é preenchido com loja.json e produtos.json. Se o dado estiver null, a pergunta não vai ao ar.",
-  "perguntas": [
-    {
-      "p": "Como eu peço um orçamento?",
-      "r": "Chama no WhatsApp, manda a foto e diz qual modelo você quer. A gente responde com o valor e o prazo na conversa."
-    },
-    {
-      "p": "Eu vejo como fica antes de pagar?",
-      "r": "Vê. A gente te mostra a prévia do boneco no WhatsApp, sem cobrar por isso. Só entra em produção depois que você aprova."
-    },
-    {
-      "p": "Que foto eu mando?",
-      "r": "Uma foto nítida, de frente, com o rosto bem iluminado. Se tiver, manda também uma de lado e uma de corpo inteiro com a roupa que você quer."
-    },
-    {
-      "p": "Qual a diferença entre os modelos?",
-      "r": "O Toy Art tem a cabeça grande, o corpo pequeno e o olho redondo e preto. A caricatura exagera os traços e mantém o sorriso. O realista tem a proporção de uma pessoa de verdade, a partir de 20 cm, sem contar a base."
-    },
-    {
-      "p": "É um Funko?",
-      "r": "Não. É um boneco original da a.figura, feito da sua foto. A a.figura não tem vínculo com a Funko."
-    },
-    {
-      "p": "De que material é feito?",
-      "r": "O boneco é impresso em 3D, em PLA ou PETG de alta qualidade. Depois é lixado, preparado e pintado à mão."
-    },
-    {
-      "p": "Posso pedir ajuste na prévia?",
-      "r": "Pode. Se o cabelo, a roupa ou a expressão não estiver do jeito da pessoa, é só falar antes de aprovar."
-    },
-    {
-      "p": "Por que o realista começa em 20 cm?",
-      "r": "Porque o rosto é pintado. Menor que isso, falta espaço para fazer os traços da pessoa direito."
-    },
-    {
-      "p": "Dá para colocar meu cachorro ou meu gato junto?",
-      "r": "Dá. Pode ser você e o pet, a família e o pet, ou só o pet, em Toy Art ou caricatura."
-    },
-    {
-      "p": "Dá para fazer casal e família na mesma base?",
-      "r": "Dá. Você escolhe quantas pessoas e quantos pets vão juntos."
-    },
-    {
-      "p": "A base vem com o nome?",
-      "r": "Vem. Você escolhe o nome ou uma frase curta, de até 24 letras."
-    },
-    {
-      "p": "Quanto custa?",
-      "r": "O Toy Art de uma pessoa sai a partir de {{preco_toyart}}, a caricatura a partir de {{preco_caricatura}} e o realista a partir de {{preco_realista}}. O valor muda com o tamanho, a quantidade de pessoas e os pets."
-    },
-    {
-      "p": "Quanto tempo leva?",
-      "r": "A produção leva {{prazo_producao}} dias úteis depois que você aprova a prévia. O frete depende do seu CEP."
-    },
-    {
-      "p": "Fica igual à pessoa?",
-      "r": "A gente busca o jeito da pessoa: cabelo, barba, óculos, roupa e acessórios. É uma peça feita à mão, não uma cópia da foto. Por isso você vê a prévia antes."
-    },
-    {
-      "p": "Posso fazer de presente surpresa?",
-      "r": "Pode. Conta no WhatsApp que é surpresa e para quando você precisa."
-    },
-    {
-      "p": "E se chegar quebrado?",
-      "r": "Manda uma foto da peça e da caixa no WhatsApp. A gente compara com a prévia que você aprovou e resolve com você."
-    },
-    {
-      "p": "O que vocês fazem com a minha foto?",
-      "r": "Usamos só para fazer a prévia e o boneco. A foto só aparece no nosso site ou no Instagram se você autorizar."
-    }
-  ]
+ "_leia": "Uma lista só: alimenta a página Perguntas e o assistente. \"busca\" é o que o assistente procura (sem acento, minúsculo). \"so_ajuda\" não aparece na página. {{campo}} vem de loja.json e produtos.json.",
+ "perguntas": [
+  {
+   "id": "preco",
+   "icone": "preco",
+   "p": "Quanto custa?",
+   "r": "A partir de {{preco_toyart}} no Toy Art, {{preco_caricatura}} na caricatura e {{preco_realista}} no realista.",
+   "busca": "\\b(precos?|valor(es)?|custa[mr]?|custo|orcamento|quanto (e|fica|sai|cobra\\w*|ta|vale)|barato|caro)\\b"
+  },
+  {
+   "id": "tamanho",
+   "icone": "tamanho",
+   "p": "Qual é o tamanho?",
+   "r": "O realista tem 20 cm ou mais, sem contar a base. Toy Art e caricatura são menores e cabem na mão.",
+   "busca": "\\b(tamanhos?|altura|centimetros?|cm|medidas?|mede|quao grande|grande|pequeno)\\b"
+  },
+  {
+   "id": "previa",
+   "icone": "aprova",
+   "p": "Eu vejo antes de pagar?",
+   "r": "Vê. A prévia chega no WhatsApp, sem custo. Só paga depois de aprovar.",
+   "busca": "\\b(previa|antes de pagar|ver antes|vejo|aprov\\w+|amostra|simulacao|ajustes?|mudar|corrigir)\\b"
+  },
+  {
+   "id": "foto",
+   "icone": "foto",
+   "p": "Que foto eu mando?",
+   "r": "Nítida, de frente e com luz no rosto. Pode ser do celular.",
+   "busca": "\\b(que foto|qual foto|fotos?|imagem|selfie)\\b"
+  },
+  {
+   "id": "prazo",
+   "icone": "prazo",
+   "p": "Quanto tempo leva?",
+   "r": "Depende da peça. Conta a sua data e a gente confirma no orçamento.",
+   "busca": "\\b(prazo|demora\\w*|quanto tempo|quantos dias|fica pronto|chega (em|ate|quando)|quando chega|urgente|pressa|dias uteis)\\b"
+  },
+  {
+   "id": "igual",
+   "icone": "rosto",
+   "p": "Fica igual à pessoa?",
+   "r": "Fica com o jeito dela: cabelo, óculos, barba e roupa. É feito à mão, por isso você vê a prévia antes.",
+   "busca": "\\b(igual|parecid[oa]|identic[oa]|semelhante|fiel)\\b"
+  },
+  {
+   "id": "modelos",
+   "icone": "toyart",
+   "p": "Qual a diferença dos modelos?",
+   "r": "Toy Art: cabeção e olho redondo. Caricatura: traços exagerados. Realista: proporção de verdade.",
+   "busca": "\\b(diferenca|modelos?|estilos?|tipos?|qual escolher)\\b"
+  },
+  {
+   "id": "junto",
+   "icone": "familia",
+   "p": "Dá para juntar gente e pet?",
+   "r": "Dá. Até 4 pessoas e 3 pets na mesma base. Mais que isso, a gente orça.",
+   "busca": "\\b(junt[oa]s?|mesma base|quantas pessoas|todo mundo)\\b"
+  },
+  {
+   "id": "nome",
+   "icone": "base",
+   "p": "A base vem com o nome?",
+   "r": "Vem, sem custo. Um nome ou frase de até 24 letras.",
+   "busca": "\\b(nome|frase|escrit[oa]|escrever|base|gravar)\\b"
+  },
+  {
+   "id": "material",
+   "icone": "impressora",
+   "p": "De que é feito?",
+   "r": "Impresso em 3D, em PLA ou PETG de alta qualidade, e pintado à mão.",
+   "busca": "\\b(material|plastico|resina|pla|petg|impress\\w+|feito de|pintad[oa]|pintura)\\b"
+  },
+  {
+   "id": "quebrou",
+   "icone": "caixa",
+   "p": "E se chegar quebrado?",
+   "r": "Manda uma foto da peça e da caixa no WhatsApp. A gente resolve com você.",
+   "busca": "\\b(quebr\\w+|defeito|danificad[oa]|veio errado|garantia)\\b"
+  },
+  {
+   "id": "trocas",
+   "icone": "volta",
+   "p": "Posso desistir da compra?",
+   "r": "Pode, em até 7 dias depois de receber. É só avisar no WhatsApp.",
+   "busca": "\\b(trocas?|trocar|devol\\w+|desist\\w+|arrepend\\w+|reembolso|dinheiro de volta|cancelar)\\b"
+  },
+  {
+   "id": "funko",
+   "icone": "toyart",
+   "p": "É um Funko?",
+   "r": "Não. É um boneco original da a.figura, sem vínculo com a Funko.",
+   "busca": "\\b(funkos?|pop|original|marca)\\b"
+  },
+  {
+   "id": "privacidade",
+   "icone": "cadeado",
+   "p": "O que vocês fazem com a foto?",
+   "r": "Só a prévia e o boneco. Ela não é publicada sem você autorizar.",
+   "busca": "\\b(privacidade|lgpd|segur\\w+|guard\\w+|public\\w+|apagar|instagram)\\b"
+  },
+  {
+   "id": "pagamento",
+   "icone": "cartao",
+   "p": "Como eu pago?",
+   "r": "Só depois de aprovar a prévia. A forma de pagamento a gente combina no WhatsApp.",
+   "busca": "\\b(pag\\w+|pix|cartao|parcel\\w+|boleto|credito|debito)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "frete",
+   "icone": "entrega",
+   "p": "Entrega na minha cidade?",
+   "r": "Me passa o seu CEP no WhatsApp que a gente vê a entrega e o frete.",
+   "busca": "\\b(frete|entreg\\w+|envi(o|a|am)|correios?|cep|cidade|retirar|motoboy)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "desconto",
+   "icone": "preco",
+   "p": "Tem desconto?",
+   "r": "Desconto a gente vê no WhatsApp, com o seu pedido na mão.",
+   "busca": "\\b(descontos?|cupom|promocao|mais barato)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "empresa",
+   "icone": "empresa",
+   "p": "Faz para empresas?",
+   "r": "Faz: uniforme, nome na base e caixa com a sua marca.",
+   "busca": "\\b(empresas?|corporativ\\w+|funcionari\\w+|equipe|brindes?|uniformes?|logo(tipo|marca)?|cnpj|nota fiscal)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "crianca",
+   "icone": "foto",
+   "p": "Pode ser foto de criança?",
+   "r": "Pode, se quem manda é o pai, a mãe ou o responsável.",
+   "busca": "\\b(criancas?|bebes?|menor de idade)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "presente",
+   "icone": "presente",
+   "p": "É presente surpresa?",
+   "r": "Conta no WhatsApp que é surpresa e para quando.",
+   "busca": "\\b(presente|surpresa)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "como",
+   "icone": "foto",
+   "p": "Como funciona?",
+   "r": "Você monta o pedido, manda a foto, aprova a prévia e recebe em casa.",
+   "busca": "\\b(como (funciona|peco|faco|compro|e feito)|passo a passo|etapas)\\b",
+   "so_ajuda": true
+  },
+  {
+   "id": "humano",
+   "icone": "conversa",
+   "p": "Quero falar com alguém",
+   "r": "Claro. É só tocar aqui.",
+   "busca": "\\b(atendente|humano|pessoa de verdade|falar com|alguem|whats(app)?|telefone)\\b",
+   "so_ajuda": true
+  }
+ ]
 }

@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { Desce, Whats } from './Icones';
+import { Desce } from './Icones';
+import { Montar } from './Montar';
 import type { Pintura } from '@/lib/pintura';
 
 const F = (n: string, w: number) => `/img/familia-${n}-${w}.webp`;
 
 /** Abertura: a foto da família é impressa camada por camada e depois pintada, no ritmo da rolagem. A folha seguinte sobe por cima. */
-export function Virada({ whats }: { whats: string }) {
+export function Virada({ preco }: { preco: string | null }) {
   const raiz = useRef<HTMLElement>(null), tela = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const r = raiz.current!, c = tela.current!;
@@ -52,9 +53,9 @@ export function Virada({ whats }: { whats: string }) {
         <canvas ref={tela} aria-hidden="true" />
       </div>
       <div className="virada-veu" aria-hidden="true" />
-      <div className="cena entra"><h1>A sua foto <span className="pincel veio">vira boneco.</span></h1><p>Impresso em 3D e pintado à mão. Você só paga depois de aprovar a prévia.</p><div className="acoes"><a className="botao" href={whats} target="_blank" rel="noopener"><Whats />Pedir orçamento no WhatsApp</a><a className="liga" href="#modelos" onClick={(ev) => { ev.preventDefault(); document.getElementById('modelos')?.scrollIntoView(); }}>Ver modelos e preços</a><div className="previa" aria-hidden="true"><img src={F('pintada', 480)} alt="" width="480" height="640" /></div></div></div>
-      <div className="cena"><h2>Sai da impressora, camada por camada.</h2><p>Impressão 3D em plástico de alta qualidade.</p></div>
-      <div className="cena"><h2>Ganha cor na mão, no pincel.</h2><p>E o nome de vocês em relevo na base.</p><div className="acoes"><a className="botao" href={whats} target="_blank" rel="noopener"><Whats />Pedir orçamento no WhatsApp</a></div></div>
+      <div className="cena entra"><h1>A sua foto <span className="pincel veio">vira boneco.</span></h1><p>Você aprova antes de pagar.</p><div className="acoes"><Montar preco={preco} /><a className="liga" href="#modelos" onClick={(ev) => { ev.preventDefault(); document.getElementById('modelos')?.scrollIntoView(); }}>Ver modelos</a><div className="previa" aria-hidden="true"><img src={F('pintada', 480)} alt="" width="480" height="640" /></div></div></div>
+      <div className="cena"><h2>Camada por camada.</h2></div>
+      <div className="cena"><h2>Pintado à mão.</h2><div className="acoes"><Montar preco={preco} /></div></div>
       <div className="desce" aria-hidden="true">Desce para ver <Desce /></div>
       <p className="selo">Imagem ilustrativa</p>
     </div>

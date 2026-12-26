@@ -5,55 +5,55 @@
       "estilo": "toyart",
       "pessoas": 1,
       "pets": 0,
-      "a_partir_de": 199
+      "a_partir_de": 169
     },
     {
       "estilo": "toyart",
       "pessoas": 2,
       "pets": 0,
-      "a_partir_de": 349
+      "a_partir_de": 299
     },
     {
       "estilo": "toyart",
       "pessoas": 3,
       "pets": 0,
-      "a_partir_de": 449
+      "a_partir_de": 399
     },
     {
       "estilo": "toyart",
       "pessoas": 4,
       "pets": 0,
-      "a_partir_de": 549
+      "a_partir_de": 499
     },
     {
       "estilo": "toyart",
       "pessoas": 1,
       "pets": 1,
-      "a_partir_de": 279
+      "a_partir_de": 239
     },
     {
       "estilo": "toyart",
       "pessoas": 2,
       "pets": 1,
-      "a_partir_de": 429
+      "a_partir_de": 369
     },
     {
       "estilo": "toyart",
       "pessoas": 3,
       "pets": 1,
-      "a_partir_de": 529
+      "a_partir_de": 469
     },
     {
       "estilo": "toyart",
       "pessoas": 0,
       "pets": 1,
-      "a_partir_de": 199
+      "a_partir_de": 169
     },
     {
       "estilo": "toyart",
       "pessoas": 0,
       "pets": 2,
-      "a_partir_de": 279
+      "a_partir_de": 239
     },
     {
       "estilo": "toyart",
@@ -65,55 +65,55 @@
       "estilo": "caricatura",
       "pessoas": 1,
       "pets": 0,
-      "a_partir_de": 249
+      "a_partir_de": 219
     },
     {
       "estilo": "caricatura",
       "pessoas": 2,
       "pets": 0,
-      "a_partir_de": 449
+      "a_partir_de": 389
     },
     {
       "estilo": "caricatura",
       "pessoas": 3,
       "pets": 0,
+      "a_partir_de": 519
+    },
+    {
+      "estilo": "caricatura",
+      "pessoas": 4,
+      "pets": 0,
+      "a_partir_de": 649
+    },
+    {
+      "estilo": "caricatura",
+      "pessoas": 1,
+      "pets": 1,
+      "a_partir_de": 299
+    },
+    {
+      "estilo": "caricatura",
+      "pessoas": 2,
+      "pets": 1,
+      "a_partir_de": 469
+    },
+    {
+      "estilo": "caricatura",
+      "pessoas": 3,
+      "pets": 1,
       "a_partir_de": 599
     },
     {
       "estilo": "caricatura",
-      "pessoas": 4,
-      "pets": 0,
-      "a_partir_de": 749
-    },
-    {
-      "estilo": "caricatura",
-      "pessoas": 1,
-      "pets": 1,
-      "a_partir_de": 349
-    },
-    {
-      "estilo": "caricatura",
-      "pessoas": 2,
-      "pets": 1,
-      "a_partir_de": 549
-    },
-    {
-      "estilo": "caricatura",
-      "pessoas": 3,
-      "pets": 1,
-      "a_partir_de": 699
-    },
-    {
-      "estilo": "caricatura",
       "pessoas": 0,
       "pets": 1,
-      "a_partir_de": 249
+      "a_partir_de": 219
     },
     {
       "estilo": "caricatura",
       "pessoas": 0,
       "pets": 2,
-      "a_partir_de": 349
+      "a_partir_de": 299
     },
     {
       "estilo": "caricatura",
@@ -125,43 +125,43 @@
       "estilo": "realista",
       "pessoas": 1,
       "pets": 0,
-      "a_partir_de": 490
+      "a_partir_de": 449
     },
     {
       "estilo": "realista",
       "pessoas": 2,
       "pets": 0,
-      "a_partir_de": 890
+      "a_partir_de": 799
     },
     {
       "estilo": "realista",
       "pessoas": 3,
       "pets": 0,
-      "a_partir_de": 1290
+      "a_partir_de": 1149
     },
     {
       "estilo": "realista",
       "pessoas": 4,
       "pets": 0,
-      "a_partir_de": 1690
+      "a_partir_de": 1499
     },
     {
       "estilo": "realista",
       "pessoas": 1,
       "pets": 1,
-      "a_partir_de": 680
+      "a_partir_de": 599
     },
     {
       "estilo": "realista",
       "pessoas": 2,
       "pets": 1,
-      "a_partir_de": 1080
+      "a_partir_de": 949
     },
     {
       "estilo": "realista",
       "pessoas": 3,
       "pets": 1,
-      "a_partir_de": 1480
+      "a_partir_de": 1299
     },
     {
       "estilo": "realista",

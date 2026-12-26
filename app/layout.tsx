@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { Passagem } from '@/componentes/Passagem';
-import { Barra, Topo } from '@/componentes/Topo';
+import { Ajudante, Barra } from '@/componentes/Ajudante';
+import { Topo } from '@/componentes/Topo';
 import { Rodape } from '@/componentes/Rodape';
-import { EMPRESA, ENDERECO, PRONTO, WHATS, zap } from '@/lib/dados';
+import { AJUDA, EMPRESA, ENDERECO, MOSTRA_PRECO, PRODUTOS, PRONTO, WHATS, zap } from '@/lib/dados';
 
 export const metadata: Metadata = {
   metadataBase: new URL(ENDERECO),
@@ -21,6 +22,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
     </head>
     <body><a className="pular" href="#conteudo">Ir para o conteúdo</a>
-      <Passagem><Topo numero={WHATS} /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /></Passagem>
+      <Passagem><Topo /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></Passagem>
     </body></html>;
 }
