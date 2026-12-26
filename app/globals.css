@@ -93,7 +93,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; backg
 .virada { position: relative; height: calc(var(--tela) * 3.1); background: #371D0E; }
 .virada-tela { position: sticky; top: 0; container: tela / size; height: var(--tela); overflow: hidden; background: linear-gradient(#5a3b27, #62432e 42%, #5c3d29 66%, #4a2b17); }
 .virada-foto { --alt: calc(var(--tela) - 332px); position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: var(--alt); width: min(100%, calc(var(--alt) * .78));
-  -webkit-mask: linear-gradient(#0000, #000 17%), linear-gradient(90deg, #0000, #000 14% 86%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 17%), linear-gradient(90deg, #0000, #000 14% 86%, #0000); mask-composite: intersect; }
+  -webkit-mask: linear-gradient(#0000, #000 17% 82%, #0000 99%), linear-gradient(90deg, #0000, #000 20% 80%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 17% 82%, #0000 99%), linear-gradient(90deg, #0000, #000 20% 80%, #0000); mask-composite: intersect; }
 .virada-foto > * { position: absolute; inset: 0; width: 100%; height: 100%; } .virada-foto img { object-fit: cover; object-position: 50% 100%; } .virada-foto canvas { opacity: 0; transition: opacity .3s; } .virada-foto canvas.pronto { opacity: 1; }
 .virada-tela::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(#0000, rgb(43 20 8 / .6)); pointer-events: none; }
 .virada .selo { bottom: 1.1rem; }
