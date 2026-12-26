@@ -30,11 +30,12 @@ type Fala = { eu: string } | Resposta & { pergunta?: string };
 export function Ajudante({ numero, perguntas, produtos }: { numero: string; perguntas: Pergunta[]; produtos: unknown }) {
   const caixa = useRef<HTMLDialogElement>(null), fim = useRef<HTMLDivElement>(null), campo = useRef<HTMLInputElement>(null), c = usePathname(), [falas, setFalas] = useState<Fala[]>([{ r: 'Oi! O que você quer saber?' }]), [texto, setTexto] = useState('');
   useEffect(() => {
-    const d = caixa.current!, abre = () => { if (!d.open) d.showModal(); };
-    // com o teclado aberto, a caixa sobe junto
-    const v = visualViewport, cabe = () => { d.style.setProperty('--teclado', `${Math.max(0, innerHeight - v!.height - v!.offsetTop)}px`); d.style.setProperty('--vista', `${v!.height}px`); };
-    addEventListener('ajuda', abre); v?.addEventListener('resize', cabe); if (v) cabe();
-    return () => { removeEventListener('ajuda', abre); v?.removeEventListener('resize', cabe); };
+    const d = caixa.current!, v = visualViewport;
+    // a caixa mora na parte da tela que a pessoa vê: o teclado encolhe essa parte e depois a empurra, e são dois avisos diferentes (resize e scroll)
+    const cabe = () => { if (v && d.open) for (const [n, x] of [['topo', v.offsetTop], ['vista', v.height], ['lado', v.offsetLeft], ['larga', v.width]] as const) d.style.setProperty(`--${n}`, `${x}px`); };
+    const abre = () => { if (!d.open) d.showModal(); cabe(); };
+    addEventListener('ajuda', abre); addEventListener('resize', cabe); v?.addEventListener('resize', cabe); v?.addEventListener('scroll', cabe);
+    return () => { removeEventListener('ajuda', abre); removeEventListener('resize', cabe); v?.removeEventListener('resize', cabe); v?.removeEventListener('scroll', cabe); };
   }, []);
   useEffect(() => { caixa.current!.close(); }, [c]);
   useEffect(() => { fim.current!.scrollTo({ top: fim.current!.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [falas]);

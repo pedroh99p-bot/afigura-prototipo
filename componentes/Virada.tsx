@@ -14,6 +14,10 @@ export function Virada({ preco }: { preco: string | null }) {
     let vivo = true, pint: Pintura | null = null, desfaz = () => {};
     const simples = () => document.documentElement.classList.add('sem-virada');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { simples(); return () => document.documentElement.classList.remove('sem-virada'); }
+    // no celular a altura da abertura é medida uma vez e só muda se a tela virar: a barra do navegador some e volta sem mexer no boneco
+    const casa = document.documentElement, toque = matchMedia('(pointer: coarse)').matches; let larga = 0;
+    const firma = () => { if (!toque || innerWidth === larga) return; larga = innerWidth; casa.style.removeProperty('--tela'); casa.style.setProperty('--tela', `${Math.min(r.firstElementChild!.clientHeight, innerHeight)}px`); };
+    firma(); addEventListener('resize', firma);
     // a foto já está na tela; o motor só carrega quando a página sossega ou no primeiro gesto
     const sossega = new Promise<void>((ok) => {
       const vai = () => { gestos.forEach((g) => removeEventListener(g, vai)); clearTimeout(espera); ok(); }, gestos = ['scroll', 'pointerdown', 'pointermove', 'touchstart', 'keydown'], espera = setTimeout(vai, 2200);
@@ -24,7 +28,7 @@ export function Virada({ preco }: { preco: string | null }) {
       const [{ gsap }, { ScrollTrigger }, { criarPintura }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('@/lib/pintura')]);
       const w = c.clientHeight * devicePixelRatio > 1300 ? 1200 : 900;
       if (!vivo) return;
-      pint = await criarPintura(c, [F('foto', w), F('impressa', w), F('pintada', w)], () => ({ x: 0.5, y: 1 }));
+      pint = await criarPintura(c, [F('foto', w), F('impressa', w), F('pintada', w)], () => ({ x: 0.5, y: 1, sobe: innerWidth < innerHeight ? 0.12 : 0.06 }));
       if (!vivo) { pint?.desmontar(); return; }
       if (!pint) { simples(); return; }
       c.classList.add('pronto');
@@ -40,11 +44,11 @@ export function Virada({ preco }: { preco: string | null }) {
         tl.to({}, { duration: 0.08 }, 0.92);
         // a página seguinte sobe por cima da cena, que recua e escurece: sem corte
         if (folha) gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: folha, start: 'top bottom', end: 'top top', scrub: true } })
-          .fromTo(cenas[2], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08, immediateRender: false }, 0).to('.virada-foto', { scale: 0.93, yPercent: matchMedia('(min-width: 900px)').matches ? -12 : -42, transformOrigin: '50% 60%' }, 0).to('.virada-veu', { opacity: 0.62, duration: 0.4 }, 0);
+          .fromTo(cenas[2], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08, immediateRender: false }, 0).to('.virada-foto', { scale: 0.93, yPercent: matchMedia('(min-width: 900px)').matches ? -12 : -30, transformOrigin: '50% 60%' }, 0).to('.virada-veu', { opacity: 0.62, duration: 0.4 }, 0);
       }, r);
       desfaz = () => ctx.revert();
     })().catch(simples);
-    return () => { vivo = false; desfaz(); pint?.desmontar(); document.documentElement.classList.remove('sem-virada'); };
+    return () => { vivo = false; removeEventListener('resize', firma); casa.style.removeProperty('--tela'); desfaz(); pint?.desmontar(); document.documentElement.classList.remove('sem-virada'); };
   }, []);
   return <section className="virada escuro" ref={raiz} aria-label="Da foto ao boneco">
     <div className="virada-tela">
