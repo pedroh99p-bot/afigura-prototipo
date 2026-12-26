@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { acha, responde } from '../lib/ajuda.mjs';
-import { preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
+import { checaDia, diaMinimo, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
 const json = (f) => JSON.parse(readFileSync(new URL(`../dados/${f}.json`, import.meta.url)));
 test('preço bate com todos os casos da semente', () => {
   const p = json('produtos');
@@ -28,10 +28,18 @@ test('endereço estragado vira escolha válida', () => {
 });
 
 test('mensagem leva ocasião, data, cidade e preço; campo vazio não aparece', () => {
-  const m = mensagem({ estilo: 'toyart', pessoas: 2, pets: 0, nome: 'Lia e Theo', quando: ' 12 de junho ', cidade: 'Niterói', ocasiao: 'casamento', valor: 'a partir de R$ 299' });
-  assert.match(m, /Ocasião: Casamento\nModelo: Toy Art\nQuem vai: 2 pessoas\nNome na base: Lia e Theo\nPara quando: 12 de junho\nCidade: Niterói\nPreço no site: a partir de R\$ 299/);
+  const m = mensagem({ estilo: 'toyart', pessoas: 2, pets: 0, nome: 'Lia e Theo', prazo: 'urgente', dia: '2027-06-12', cidade: 'Niterói', ocasiao: 'casamento', valor: 'a partir de R$ 299' });
+  assert.match(m, /Ocasião: Casamento\nModelo: Toy Art\nQuem vai: 2 pessoas\nNome na base: Lia e Theo\nPrazo: 7 dias de produção \(URGENTE, com taxa de urgência\)\nData desejada: 12\/06\/2027\nCidade: Niterói\nPreço no site: a partir de R\$ 299/);
   assert.equal(lerEscolha(new URLSearchParams('ocasiao=toString')).ocasiao, '');
   assert.equal(proposta({ momento: 'Premiação', quantos: '11 a 30', itens: [], empresa: 'Teste & Cia', nome: '' }), 'Oi! Quero uma proposta para empresa.\n\nEmpresa: Teste & Cia\nMomento: Premiação\nQuantas pessoas: 11 a 30\nCom: só o boneco\n\nPosso mandar a marca e as fotos por aqui.\n\n(Vim pelo site: empresas)');
+});
+test('prazo: 15 dias no normal, 7 no urgente, na virada do ano também', () => {
+  const hoje = new Date(2026, 11, 26, 23, 50), c = (d, p) => checaDia(d, p, hoje);
+  assert.deepEqual([diaMinimo('normal', hoje), diaMinimo('urgente', hoje)], ['2027-01-10', '2027-01-02']);
+  assert.deepEqual([c('', 'normal'), c('2027-01-15', 'normal'), c('2027-01-10', 'normal'), c('2027-01-09', 'normal'), c('2027-01-02', 'normal'), c('2027-01-01', 'normal')], ['', '', 'justa', 'so-urgente', 'so-urgente', 'cedo']);
+  assert.deepEqual([c('2027-01-02', 'urgente'), c('2027-01-09', 'urgente'), c('2027-01-10', 'urgente'), c('2027-01-01', 'urgente'), c('0002-01-01', 'urgente')], ['', '', 'sobra', 'cedo', 'incompleta']);
+  assert.deepEqual([trava('2027-01-09', 'normal', hoje), trava('2027-01-10', 'urgente', hoje), trava('', 'normal', hoje)], [true, false, false]);
+  assert.match(mensagem({ estilo: 'toyart', pessoas: 1, pets: 0, nome: 'Bia', prazo: 'normal', dia: '' }), /Nome na base: Bia\nPrazo: 15 a 20 dias de produção\n\nVou/);
 });
 test('assistente entende quem vai', () => {
   assert.deepEqual(acha('quanto custa um casal com cachorro em caricatura?'), { estilo: 'caricatura', pessoas: 2, pets: 1 });
@@ -46,7 +54,7 @@ test('assistente responde o que o site sabe', () => {
   assert.deepEqual(p('preço do casal com um cachorro em caricatura')[0].tabela, [['Caricatura', 'R$ 469']]);
   assert.deepEqual(p('quanto custa?', 'realista')[0].tabela, [['Realista', 'R$ 449']]);
   assert.match(p('quanto fica 9 pessoas')[0].r, /orça no WhatsApp/);
-  for (const [t, e] of [['Qual o tamanho?', 'tamanho'], ['quantos cm tem', 'tamanho'], ['Quanto tempo demora?', 'prazo'], ['que foto eu mando', 'foto'], ['vcs guardam minha foto?', 'privacidade'], ['é um funko?', 'funko'], ['aceita pix?', 'pagamento'], ['entrega em Niterói?', 'frete'], ['tem desconto no preço?', 'desconto'], ['fazem brinde para empresa com logo?', 'empresa'], ['veio quebrado', 'quebrou'], ['posso devolver?', 'trocas'], ['vejo antes de pagar?', 'previa'], ['quero falar com um atendente', 'humano'], ['fica parecido?', 'igual'], ['tem nome na base?', 'nome'], ['como funciona', 'como']]) assert.equal(id(t)[0], e, t);
+  for (const [t, e] of [['Qual o tamanho?', 'tamanho'], ['quantos cm tem', 'tamanho'], ['Quanto tempo demora?', 'prazo'], ['qual o prazo?', 'prazo'], ['preciso urgente', 'urgente'], ['fica pronto em uma semana?', 'urgente'], ['é um presente de emergência', 'urgente'], ['que foto eu mando', 'foto'], ['vcs guardam minha foto?', 'privacidade'], ['é um funko?', 'funko'], ['aceita pix?', 'pagamento'], ['entrega em Niterói?', 'frete'], ['tem desconto no preço?', 'desconto'], ['fazem brinde para empresa com logo?', 'empresa'], ['veio quebrado', 'quebrou'], ['posso devolver?', 'trocas'], ['vejo antes de pagar?', 'previa'], ['quero falar com um atendente', 'humano'], ['fica parecido?', 'igual'], ['tem nome na base?', 'nome'], ['como funciona', 'como']]) assert.equal(id(t)[0], e, t);
   assert.deepEqual(id('quanto custa e quanto tempo leva?'), ['conta', 'prazo']);
   assert.equal(p('vocês vendem geladeira?')[0].acoes[0].leva, true); assert.deepEqual(p('  ?! '), []);
 });

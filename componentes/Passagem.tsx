@@ -22,14 +22,14 @@ export function Passagem({ children }: { children: ReactNode }) {
       f.animate([{ transform: `translate3d(${de},0,0)` }, { transform: `translate3d(${para},0,0)` }], { duration: ms, delay: atraso(i), easing: curva, fill: 'both' }).finished));
     el.style.visibility = 'visible';
     router.prefetch(href);
-    logo.animate([{ opacity: 0, transform: 'translateY(16px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
-    await roda('-170vw', '0vw', 'cubic-bezier(.5,0,.1,1)', 480);
+    logo.animate([{ opacity: 0, transform: 'translateY(16px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 180, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
+    await roda('-170vw', '0vw', 'cubic-bezier(.5,0,.1,1)', 380);
     const pronto = new Promise<void>((r) => { chegou.current = r; setTimeout(r, 5000); });
     router.push(href);
     await pronto;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     logo.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(60px)' }], { duration: 200, fill: 'both' });
-    await roda('0vw', '175vw', 'cubic-bezier(.6,0,.2,1)', 560);
+    await roda('0vw', '175vw', 'cubic-bezier(.6,0,.2,1)', 440);
     el.style.visibility = 'hidden'; el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     ocupado.current = false;
   }, [router]);
@@ -38,7 +38,10 @@ export function Passagem({ children }: { children: ReactNode }) {
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('veio'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -9% 0px' });
     document.querySelectorAll('[data-surge]:not(.veio)').forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    // letreiro fora da tela fica parado: não gasta bateria nem trava a rolagem
+    const anda = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('na-tela', e.isIntersecting)), { rootMargin: '80px' });
+    document.querySelectorAll('.anda').forEach((e) => anda.observe(e));
+    return () => { io.disconnect(); anda.disconnect(); };
   }, [caminho]);
 
   return <Ctx.Provider value={ir}>{children}

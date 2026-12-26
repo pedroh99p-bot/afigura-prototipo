@@ -33,8 +33,16 @@
    "id": "prazo",
    "icone": "prazo",
    "p": "Quanto tempo leva?",
-   "r": "Depende da peça. Conta a sua data e a gente confirma no orçamento.",
-   "busca": "\\b(prazo|demora\\w*|quanto tempo|quantos dias|fica pronto|chega (em|ate|quando)|quando chega|urgente|pressa|dias uteis)\\b"
+   "r": "{{prazo_normal}} de produção, mais a entrega. Precisa antes? Tem o pedido urgente, em {{prazo_urgente}}, com taxa de urgência.",
+   "busca": "\\b(prazo|demora\\w*|quanto tempo|quantos dias|fica pronto|chega (em|ate|quando)|quando chega|dias uteis)\\b"
+  },
+  {
+   "id": "urgente",
+   "icone": "urgente",
+   "p": "Dá para fazer urgente?",
+   "r": "Sim. Produção em {{prazo_urgente}}, com taxa de urgência. O valor vai no orçamento.",
+   "busca": "\\b(urgen\\w+|emergencia|pressa|correndo|uma semana|(7|sete) dias|em cima da hora|para (hoje|amanha))\\b",
+   "so_ajuda": true
   },
   {
    "id": "igual",

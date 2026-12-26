@@ -37,14 +37,16 @@ export function arruma({ estilo, pessoas, pets, nome }: Escolha) {
 }
 
 export function Palco({ escolha, festa, rotulo }: { escolha: Escolha; festa: number; rotulo: string }) {
-  const caixa = useRef<HTMLDivElement>(null), [tam, setTam] = useState<[number, number]>([0, 0]), usados = useRef(new Map<Nome, Peca>());
+  const caixa = useRef<HTMLDivElement>(null), [tam, setTam] = useState<[number, number]>([0, 0]), usados = useRef(new Map<Nome, Peca>()), [, limpa] = useState(0);
   const { lugar, base, alto, corpo } = useMemo(() => arruma(escolha), [escolha]);
   lugar.forEach((p, n) => usados.current.set(n, p));      // quem sai continua na tela até a animação acabar
+  // ...e depois é tirado, para não pesar
+  useEffect(() => { const t = setTimeout(() => { let foi = false; usados.current.forEach((_, n) => { if (!lugar.has(n)) foi = usados.current.delete(n) || foi; }); if (foi) limpa((x) => x + 1); }, 320); return () => clearTimeout(t); }, [lugar]);
 
   useEffect(() => {
     const el = caixa.current!, mede = () => setTam([el.clientWidth, el.clientHeight]);
     mede(); const ro = new ResizeObserver(mede); ro.observe(el);
-    const mexe = (e: PointerEvent) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width - 0.5).toFixed(3))); };
+    const mexe = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width - 0.5).toFixed(3))); };
     const volta = () => el.style.setProperty('--mx', '0');
     el.addEventListener('pointermove', mexe); el.addEventListener('pointerleave', volta);
     return () => { ro.disconnect(); el.removeEventListener('pointermove', mexe); el.removeEventListener('pointerleave', volta); };
@@ -58,12 +60,12 @@ export function Palco({ escolha, festa, rotulo }: { escolha: Escolha; festa: num
 
   const cena = alto + BASE.topo * 0.62 + (BASE.alto - BASE.topo) + 60, escala = tam[0] ? Math.min((tam[0] * 0.9) / base, (tam[1] - 46) / cena) : 0;
   return <div className="criar-palco" ref={caixa} role="img" aria-label={rotulo}>
-    {escala > 0 && <div className="cena-b" style={{ transform: `scale(${escala})`, bottom: Math.max(42, (tam[1] - cena * escala) * 0.42) }}>
+    {escala > 0 && <div className="cena-b" style={{ transform: `translateY(${-Math.max(42, (tam[1] - cena * escala) * 0.42)}px) scale(${escala})` }}>
       <div className="base-b" style={{ width: base }}><i /><b className="t" style={{ fontSize: corpo }}>{escolha.nome.trim()}</b></div>
       {[...usados.current].map(([n, p]) => {
         const fica = lugar.has(n), src = `url(/img/b-${n}.webp)`;
         return <div key={n} className={`boneco ${fica ? '' : 'fora'}`} style={{ width: p.w, height: p.h, zIndex: p.z + 2, transform: `translate3d(${p.x - p.w / 2}px, ${p.y}px, 0)`, '--img': src, '--fundo': p.z } as CSSProperties} onClick={(e) => { pula(e.currentTarget.firstElementChild!); }}>
-          <span><i className="cru" /><i className="cor" /></span>
+          <span><i /></span>
         </div>;
       })}
     </div>}

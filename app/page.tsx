@@ -27,7 +27,6 @@ export default function Inicio() {
 
     <div className="folha">
       <div className="folha-fila"><Fileira turma={['caua', 'lu', 'caramelo', 'ze', 'dandara', 'laranja', 'rafa', 'noiva', 'noivo', 'poodle', 'formanda', 'vovo', 'menino', 'preto', 'shih']} s={64} /></div>
-      <Faixa cor="mel" itens={[['Toy Art', 'toyart'], ['Caricatura', 'caricatura'], ['Realista', 'realista'], ['Pet', 'pet'], ['Casal', 'casal'], ['Família', 'familia']]} />
       <section className="sec" id="modelos"><div className="larg">
         <h2 data-surge>Qual vai ser <span className="pincel">o seu?</span></h2>
         <Modelos precos={MOSTRA_PRECO} /><p className="nota ilus">Imagens ilustrativas</p>
@@ -43,10 +42,9 @@ export default function Inicio() {
         <div className="motivos" data-surge>{OCASIOES.map(([t, icone, q, cor, figs]) => <Elo key={t} href={`/criar?ocasiao=${q}`} className={`motivo ${cor}`}>
           <div><Icone n={icone} /><h3>{t}</h3><span className="ir" aria-hidden="true"><Seta /></span></div>
           <div className="motivo-figs" aria-hidden="true">{figs.map((n) => <img key={n} src={`/img/m-${n}.webp`} alt="" width={MEDIDAS['t-' + n][0]} height={MEDIDAS['t-' + n][1]} loading="lazy" style={{ '--h': MEDIDAS['t-' + n][1] / 820 } as React.CSSProperties} />)}</div></Elo>)}</div></div>
-      <div className="prateleiras"><Fileira turma={['dandara', 'noivo', 'menino', 'formanda', 'rafa', 'vovo', 'caua', 'noiva', 'ze', 'lu']} s={58} /><Fileira volta turma={['poodle', 'rafa', 'caramelo', 'lu', 'preto', 'vovo', 'shih', 'caua', 'laranja', 'dandara']} s={52} /></div>
     </section>
 
-    <section className="sec mostarda"><div className="larg lado faixa-emp"><div data-surge><h2>A sua equipe em boneco</h2><div className="acoes"><Montar href="/empresas" icone="empresa">Para empresas</Montar></div></div><div data-surge><Equipe /><p className="nota ilus">Empresa inventada</p></div></div></section>
+    <section className="sec mostarda linhas"><div className="larg lado faixa-emp"><div data-surge><h2>A sua equipe em boneco</h2><div className="acoes"><Montar href="/empresas" icone="empresa">Para empresas</Montar></div></div><div data-surge><Equipe /><p className="nota ilus">Empresa inventada</p></div></div></section>
 
     <section className="sec papel"><div className="larg recebe">
       <div className="recebe-fotos" data-surge><Foto nome="mao" classe="moldura" alt="Mão segurando a boneca Toy Art da Bia pela base preta" /><Foto nome="p-caixa" classe="moldura menor" selo={false} sizes="220px" alt="A mesma boneca entrando na caixa da a.figura" /></div>
@@ -55,8 +53,8 @@ export default function Inicio() {
 
     <section className="sec"><div className="larg lado" style={{ alignItems: 'start' }}>
       <div data-surge><h2>Ficou com dúvida?</h2><p className="so-largo"><Elo className="liga" href="/perguntas">Ver todas</Elo></p></div>
-      <div data-surge><Perguntas lista={perguntasPor('preco', 'previa', 'tamanho', 'foto')} /></div>
+      <div data-surge><Perguntas lista={perguntasPor('preco', 'prazo', 'previa', 'tamanho')} /></div>
     </div></section>
-    <Fecho />
+    <Fecho fila />
   </>;
 }

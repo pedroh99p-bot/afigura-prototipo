@@ -2,7 +2,7 @@ import loja from '@/dados/loja.json';
 import produtos from '@/dados/produtos.json';
 import perguntas from '@/dados/perguntas.json';
 import paginas from '@/seo/paginas.json';
-import { linkWhats, MENSAGEM_CURTA, pedido } from './loja.mjs';
+import { linkWhats, MENSAGEM_CURTA, pedido, PRODUCAO } from './loja.mjs';
 import type { Pergunta } from './ajuda.mjs';
 import { reais } from './modelos';
 
@@ -24,6 +24,7 @@ export const WHATS_CURTO = linkWhats(WHATS, MENSAGEM_CURTA);
 export const zap = (onde: string, ...linhas: string[]) => linkWhats(WHATS, pedido(linhas, onde));
 
 const campos: Record<string, string | null> = {
+  prazo_normal: PRODUCAO.normal, prazo_urgente: PRODUCAO.urgente,
   preco_toyart: MOSTRA_PRECO ? reais(produtos.estilos[0].uma_pessoa) : null,
   preco_caricatura: MOSTRA_PRECO ? reais(produtos.estilos[1].uma_pessoa) : null,
   preco_realista: MOSTRA_PRECO ? reais(produtos.estilos[2].uma_pessoa) : null,
