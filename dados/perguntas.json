@@ -104,7 +104,7 @@
    "id": "privacidade",
    "icone": "cadeado",
    "p": "O que vocês fazem com a foto?",
-   "r": "Só a prévia e o boneco. Ela não é publicada sem você autorizar.",
+   "r": "Só a prévia e o boneco. A foto enviada aqui no site some em 60 dias, e nada é publicado sem você autorizar.",
    "busca": "\\b(privacidade|lgpd|segur\\w+|guard\\w+|public\\w+|apagar|instagram)\\b"
   },
   {
@@ -125,7 +125,7 @@
    "id": "desconto",
    "icone": "preco",
    "p": "Tem desconto?",
-   "r": "Desconto a gente vê no WhatsApp, com o seu pedido na mão.",
+   "r": "O primeiro boneco tem 10% de desconto comprando aqui no site. Vale um por CPF, no boneco e não no frete.",
    "busca": "\\b(descontos?|cupom|promocao|mais barato)\\b",
    "so_ajuda": true
   },

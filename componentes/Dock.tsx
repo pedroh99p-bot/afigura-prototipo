@@ -1,0 +1,28 @@
+'use client';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { linkWhats, pedido } from '@/lib/loja.mjs';
+import { PEDIDOS } from '@/lib/modelos';
+import { sobreClaro, useVidro } from '@/lib/vidro';
+import { abreAjuda } from './Ajudante';
+import { Icone } from './Icone';
+import { Whats } from './Icones';
+import { Elo } from './Passagem';
+
+/** Barra de vidro no pé do celular. Entra depois da abertura e sai da frente do formulário de empresa. */
+export function Dock({ numero }: { numero: string }) {
+  const c = usePathname(), fora = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [vem, setVem] = useState(false);
+  useVidro(barra, fora);
+  useEffect(() => {
+    setVem(false); if (fora) return;
+    const casa = !!document.querySelector('.abertura'), form = document.querySelector('.proposta');
+    return sobreClaro((claro) => { const h = innerHeight, f = form?.getBoundingClientRect(); setVem(scrollY > h * (casa ? .95 : .3) && !(f && f.top < h * .75 && f.bottom > h * .3)); barra.current?.classList.toggle('no-claro', claro(h - 46)); });
+  }, [c]);
+  if (fora) return null;
+  return <nav className={`dock vidro ${vem ? 'vem' : ''}`} ref={barra} inert={!vem} aria-label="Atalhos">
+    <Elo href="/"><Icone n="casa" />Início</Elo><Elo href="/#modelos"><Icone n="toyart" />Modelos</Elo>
+    <Elo href="/criar" className="dock-meio botao"><Icone n="modelo" />Montar</Elo>
+    <button type="button" onClick={abreAjuda}><Icone n="duvida" />Dúvidas</button>
+    <a href={linkWhats(numero, pedido(PEDIDOS[c] ?? [], 'botão fixo'))} target="_blank" rel="noopener"><span className="zap-i"><Whats /></span>WhatsApp</a>
+  </nav>;
+}

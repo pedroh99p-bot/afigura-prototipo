@@ -2,9 +2,10 @@ import loja from '@/dados/loja.json';
 import produtos from '@/dados/produtos.json';
 import { cobra, conta, explica, registra, situacao, type Pedido } from '@/lib/asaas';
 import { anota, conhece, muda, type Estado } from '@/lib/crm';
+import { reserva } from '@/lib/cupom';
 import { cota } from '@/lib/frete';
 import { visitante } from '@/lib/visitante';
-import { CAMPOS, CAMPOS_CARTAO, compra, digitos, erros, REF, type Falha } from '@/lib/pagar.mjs';
+import { CAMPOS, CAMPOS_CARTAO, compra, CUPOM, digitos, erros, REF, type Falha } from '@/lib/pagar.mjs';
 import { corpo, hojeAqui, limite, mesmoSite, quemE, responde } from '@/lib/porta';
 
 export const maxDuration = 60;
@@ -28,7 +29,7 @@ export async function POST(q: Request) {
   if (!q.headers.get('content-type')?.includes('application/json') || !mesmoSite(q)) return falha('dados', 'Pedido recusado.', 403);
   const c = await corpo(q), ip = quemE(q);
   if (!c || typeof c.ref !== 'string' || !REF.test(c.ref) || !['pix', 'cartao'].includes(c.forma) || !c.pedido || typeof c.pedido !== 'object') return falha('dados', 'Pedido incompleto.', 400);
-  const semFrete = compra(produtos, loja.opcional, c.pedido, hojeAqui());
+  const regras = { ...loja.opcional, cupom: c.cupom === true ? CUPOM : 0 }, semFrete = compra(produtos, regras, c.pedido, hojeAqui());
   if (!semFrete) return falha('dados', 'Esse pedido precisa de orçamento. Fale com a gente no WhatsApp.', 400);
   const ruins = { ...erros(CAMPOS, c.dados), ...(c.forma === 'cartao' ? erros(CAMPOS_CARTAO, c.cartao) : {}) };
   if (Object.keys(ruins).length) return falha('dados', Object.values(ruins)[0], 400);
@@ -41,9 +42,11 @@ export async function POST(q: Request) {
     // o frete também é conferido aqui: vale o preço do SuperFrete agora, não o que o navegador mandou
     const envios = await cota(digitos(c.dados.cep), semFrete), envio = envios?.find((x) => x.id === c.envio);
     if (envios ? !envio : c.envio) return falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409);
-    const feita = envio ? compra(produtos, { ...loja.opcional, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete;
+    const feita = envio ? compra(produtos, { ...regras, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete;
     if (c.total !== feita.total) return envio ? falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409) : falha('dados', 'O preço mudou. Atualize a página.', 409);
-    const v = await visitante(), nota = (estado: Estado, talvez = false) => anota({ ref: c.ref, compra: feita, dados: c.dados, estado, forma: c.forma, vezes: c.forma === 'cartao' ? c.vezes : 1, novidades: c.novidades, visita: v.nega ? null : c.visita, visitante: v.id, talvez });
+    const recusa = regras.cupom ? reserva(c.dados.cpf, c.dados.email, c.ref) : '';
+    if (recusa) return falha('cupom', recusa, 409);
+    const v = await visitante(), nota = (estado: Estado, talvez = false) => anota({ ref: c.ref, compra: feita, dados: c.dados, estado, forma: c.forma, vezes: c.forma === 'cartao' ? c.vezes : 1, novidades: c.novidades, visita: v.nega ? null : c.visita, visitante: v.id, talvez, ip });
     try {
       const s = await cobra({ ref: c.ref, forma: c.forma, compra: feita, dados: c.dados, cartao: c.cartao, vezes: c.vezes, ip } as Pedido);
       if (s.antiga) muda(c.ref, s.estado); else nota(s.estado);   // já estava pago: ninguém troca o pedido depois

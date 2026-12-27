@@ -25,11 +25,11 @@ export function limite(maximo: number, janela = 10 * 60_000) {
   };
 }
 /** Lê o corpo em JSON e larga no meio se for grande ou lento demais. */
-export async function corpo(q: Request) {
-  const l = q.body?.getReader(), d = new TextDecoder(), larga = () => { l?.cancel().catch(() => {}); }, relogio = setTimeout(larga, 10_000);
+export async function corpo(q: Request, maximo = 8000) {
+  const l = q.body?.getReader(), d = new TextDecoder(), larga = () => { l?.cancel().catch(() => {}); }, relogio = setTimeout(larga, maximo > 8000 ? 30_000 : 10_000);
   try {
     let t = '', n = 0;
-    for (let p; l && !(p = await l.read()).done;) { if ((n += p.value.length) > 8000) { larga(); return null; } t += d.decode(p.value, { stream: true }); }
+    for (let p; l && !(p = await l.read()).done;) { if ((n += p.value.length) > maximo) { larga(); return null; } t += d.decode(p.value, { stream: true }); }
     const c = JSON.parse(t); return c && typeof c === 'object' ? c : null;
   } catch { return null; } finally { clearTimeout(relogio); }
 }

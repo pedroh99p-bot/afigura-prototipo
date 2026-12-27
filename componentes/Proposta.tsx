@@ -1,5 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
+import { visita } from '@/lib/medir';
+import { MASCARA, CAMPOS } from '@/lib/pagar.mjs';
 import { linkWhats, proposta, trava, type Prazo } from '@/lib/loja.mjs';
 import { Icone } from './Icone';
 import { acerta, Quando } from './Quando';
@@ -12,9 +14,12 @@ const TITULOS = ['Para qual momento?', 'Quantas pessoas?', 'O que entra?', 'Qual
 
 /** Formulário de empresa: 5 toques curtos e o WhatsApp abre com tudo escrito. */
 export function Proposta({ numero }: { numero: string }) {
-  const [passo, setPasso] = useState(0), [volta, setVolta] = useState(false), [momento, setMomento] = useState(''), [quantos, setQuantos] = useState(''), [itens, setItens] = useState(ITENS.map(([n]) => n)), [d, setD] = useState({ empresa: '', nome: '' }), [prazo, setPrazo] = useState<Prazo>('normal'), [dia, setDia] = useState(''), titulo = useRef<HTMLHeadingElement>(null);
+  const [passo, setPasso] = useState(0), [volta, setVolta] = useState(false), [momento, setMomento] = useState(''), [quantos, setQuantos] = useState(''), [itens, setItens] = useState(ITENS.map(([n]) => n)), [d, setD] = useState({ empresa: '', nome: '', fone: '' }), [prazo, setPrazo] = useState<Prazo>('normal'), [dia, setDia] = useState(''), titulo = useRef<HTMLHeadingElement>(null);
   const vai = (n: number) => { setVolta(n < passo); setPasso(n); requestAnimationFrame(() => titulo.current?.focus({ preventScroll: true })); };
-  const campo = (id: keyof typeof d, i: string, t: string, auto: string) => <label className="campo"><Icone n={i} /><span className="sr">{t}</span><input value={d[id]} maxLength={50} placeholder={t} autoComplete={auto} onChange={(e) => setD({ ...d, [id]: e.target.value })} /></label>;
+  const completo = !!d.empresa.trim() && CAMPOS.fone[0](d.fone);
+  /** O contato vai para o painel junto com o toque: se a conversa não começar, a loja chama. */
+  const anota = () => { fetch('/api/contato', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ onde: 'empresas', nome: d.nome.trim() || d.empresa, fone: d.fone, visita: visita(), resumo: [d.empresa, momento, quantos && `${quantos} pessoas`, itens.join(', '), prazo === 'urgente' ? 'urgente' : ''].filter(Boolean).join(' · ') }) }).catch(() => {}); };
+  const campo = (id: 'empresa' | 'nome', i: string, t: string, auto: string) => <label className="campo"><Icone n={i} /><span className="sr">{t}</span><input value={d[id]} maxLength={50} placeholder={t} autoComplete={auto} onChange={(e) => setD({ ...d, [id]: e.target.value })} /></label>;
   return <div className="proposta" id="proposta">
     <div className="progresso">{passo > 0 && <button aria-label="Voltar" onClick={() => vai(passo - 1)}><Voltar /></button>}<ol aria-hidden="true">{TITULOS.map((t, i) => <li key={t} className={i <= passo ? 'feito' : ''} />)}</ol><span>{passo + 1} de 5</span></div>
     <div key={passo} className={`passo ${volta ? 'volta' : ''}`}><h2 ref={titulo} tabIndex={-1}>{TITULOS[passo]}</h2>
@@ -22,8 +27,8 @@ export function Proposta({ numero }: { numero: string }) {
       {passo === 1 && <div className="fichas">{QUANTOS.map((n) => <button key={n} aria-pressed={quantos === n} onClick={() => { setQuantos(n); vai(2); }}>{n}</button>)}</div>}
       {passo === 2 && <><div className="blocos">{ITENS.map(([n, i]) => <button key={n} aria-pressed={itens.includes(n)} onClick={() => setItens(itens.includes(n) ? itens.filter((x) => x !== n) : ITENS.map(([x]) => x).filter((x) => x === n || itens.includes(x)))}><Icone n={i} />{n}<i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div><button className="botao impresso" onClick={() => vai(3)}>Continuar <Seta /></button></>}
       {passo === 3 && <><Quando prazo={prazo} dia={dia} muda={(p, d) => { setPrazo(p); setDia(d); }} /><button className="botao impresso" onClick={() => trava(dia, prazo) ? acerta() : vai(4)}>{trava(dia, prazo) ? 'Ajustar a data' : <>Continuar <Seta /></>}</button></>}
-      {passo === 4 && <>{campo('empresa', 'empresa', 'Nome da empresa', 'organization')}{campo('nome', 'pessoa', 'Seu nome', 'name')}
-        {d.empresa.trim() ? <a className="botao impresso" href={linkWhats(numero, proposta({ momento, quantos, itens, prazo, dia, ...d }))} target="_blank" rel="noopener"><Whats />Pedir proposta</a> : <button className="botao impresso" disabled><Whats />Pedir proposta</button>}
-        <p className="nota">Cada pessoa precisa autorizar o uso da foto.</p></>}
+      {passo === 4 && <>{campo('empresa', 'empresa', 'Nome da empresa', 'organization')}{campo('nome', 'pessoa', 'Seu nome', 'name')}<label className="campo"><span className="zap-i"><Whats /></span><span className="sr">WhatsApp com DDD</span><input type="tel" value={d.fone} placeholder="WhatsApp com DDD" autoComplete="tel-national" onChange={(e) => setD({ ...d, fone: MASCARA.fone(e.target.value) })} /></label>
+        {completo ? <a className="botao zap-b" href={linkWhats(numero, proposta({ momento, quantos, itens, prazo, dia, ...d }))} target="_blank" rel="noopener" onClick={anota}><Whats />Pedir proposta</a> : <button className="botao zap-b" disabled><Whats />Pedir proposta</button>}
+        <p className="nota">O contato é só para esta proposta. Cada pessoa precisa autorizar o uso da foto.</p></>}
     </div></div>;
 }

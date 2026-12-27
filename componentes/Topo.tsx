@@ -1,38 +1,37 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { linkWhats, pedido } from '@/lib/loja.mjs';
+import { PEDIDOS } from '@/lib/modelos';
+import { sobreClaro, useVidro } from '@/lib/vidro';
+import { abreAjuda } from './Ajudante';
+import { Whats } from './Icones';
 import { Elo } from './Passagem';
-import { Icone } from './Icone';
-import { Montar } from './Montar';
 
-const TODAS: [string, string, string][] = [['/boneco-toy-art-personalizado', 'Toy Art', 'toyart'], ['/boneco-caricatura-personalizado', 'Caricatura', 'caricatura'], ['/boneco-realista-personalizado', 'Realista', 'realista'], ['/boneco-pet-personalizado', 'Pet', 'pet'], ['/boneco-casal-personalizado', 'Casal', 'casal'], ['/boneco-familia-personalizado', 'Família', 'familia'], ['/empresas', 'Empresas', 'empresa'], ['/precos', 'Preços', 'preco'], ['/como-funciona', 'Como é feito', 'impressora'], ['/perguntas', 'Perguntas', 'duvida']];
-const MENU = TODAS.filter(([, n]) => ['Toy Art', 'Caricatura', 'Realista', 'Pet', 'Empresas', 'Preços'].includes(n));
+export const PAGINAS: Record<string, string> = { '/': 'Início', '/boneco-toy-art-personalizado': 'Toy Art', '/boneco-caricatura-personalizado': 'Caricatura', '/boneco-realista-personalizado': 'Realista', '/boneco-pet-personalizado': 'Pet', '/boneco-casal-personalizado': 'Casal', '/boneco-familia-personalizado': 'Família', '/topo-de-bolo-personalizado': 'Topo de bolo', '/boneco-formatura-personalizado': 'Formatura', '/empresas': 'Empresas', '/precos': 'Preços', '/como-funciona': 'Como é feito', '/perguntas': 'Perguntas', '/trocas': 'Trocas', '/privacidade': 'Privacidade', '/criar': 'Seu boneco' };
+export const Chevron = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+export const Logo = () => <Elo href="/" className="logo" aria-label="a.figura, início"><img className="lo-e" src="/marca/logo-sobre-escuro.svg" alt="" width="156" height="36" /><img className="lo-c" src="/marca/logo-sobre-claro.svg" alt="" width="156" height="36" /></Elo>;
 
-export function Topo() {
-  const c = usePathname(), claro = c === '/criar' || c === '/pagar', [aberto, abre] = useState(false), [cheio, setCheio] = useState(false), [some, setSome] = useState(false);
-  useEffect(() => { abre(false); }, [c]);
-  useEffect(() => {
-    let antes = scrollY;
-    const f = () => { const y = scrollY; const v = document.querySelector<HTMLElement>('.virada'); setCheio(y > (v ? v.offsetHeight - innerHeight * 1.1 : 40)); if (Math.abs(y - antes) > 8) { setSome(y > antes && y > 300); antes = y; } };
-    f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
-  }, [c]);
-  useEffect(() => {
-    document.documentElement.style.overflow = aberto ? 'hidden' : '';
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') abre(false); };
-    addEventListener('keydown', k); return () => { removeEventListener('keydown', k); document.documentElement.style.overflow = ''; };
-  }, [aberto]);
-  const escuro = !claro || aberto;
-  return <>
-    <header className={`topo ${escuro ? 'escuro-t' : 'claro'} ${cheio && !aberto ? 'cheio' : ''} ${some && !aberto ? 'some' : ''}`}>
-      <div className="larg">
-        <Elo href="/" className="logo" aria-label="a.figura, início"><img src="/marca/logo-sobre-escuro.svg" alt="" width="156" height="36" style={{ opacity: escuro ? 1 : 0 }} /><img src="/marca/logo-sobre-claro.svg" alt="" width="156" height="36" style={{ opacity: escuro ? 0 : 1 }} /></Elo>
-        <nav aria-label="Principal">{MENU.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}{!claro && <Elo href="/criar" className="botao">Montar o meu</Elo>}</nav>
-        <button className="menu-b" aria-expanded={aberto} aria-controls="menu" aria-label={aberto ? 'Fechar menu' : 'Abrir menu'} onClick={() => abre(!aberto)}><i /><i /><i /></button>
-      </div>
-    </header>
-    <div id="menu" className={`menu escuro ${aberto ? 'aberto' : ''}`} inert={!aberto}>
-      <ul>{TODAS.map(([h, n, i], k) => <li key={h} style={{ '--i': k } as React.CSSProperties}><Elo href={h} aria-current={c === h ? 'page' : undefined}><Icone n={i} /><span className="t">{n}</span></Elo></li>)}</ul>
-      <Montar />
-    </div>
-  </>;
+/** Claro ou escuro: segue o aparelho até a pessoa escolher. */
+export function Tema() {
+  useEffect(() => { const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { try { if (localStorage.getItem('afigura-tema')) return; } catch { /* segue o aparelho */ } document.documentElement.dataset.tema = m.matches ? 'escuro' : 'claro'; }; m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  const troca = () => { const r = document.documentElement, novo = r.dataset.tema === 'escuro' ? 'claro' : 'escuro'; r.dataset.tema = novo; try { localStorage.setItem('afigura-tema', novo); } catch { /* vale só agora */ } };
+  return <button type="button" className="redondo tema" aria-label="Trocar entre tema claro e escuro" onClick={troca}><svg viewBox="0 0 24 24" aria-hidden="true"><path className="lua" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" /><path className="sol" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.500 1.500M17.600 17.600l1.500 1.500M4.900 19.100l1.500-1.500M17.600 6.400l1.500-1.500" /></svg></button>;
+}
+
+const pilha: string[] = [];   // por onde a pessoa passou, para o botão de voltar dizer aonde leva
+const NAV: [string, string][] = [['/#modelos', 'Modelos'], ['/#tamanho', 'Tamanho'], ['/empresas', 'Empresas']];
+export function Topo({ numero }: { numero: string }) {
+  const c = usePathname(), proprio = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [antes, setAntes] = useState('');
+  useEffect(() => { if (pilha.at(-2) === c) pilha.pop(); else if (pilha.at(-1) !== c) pilha.push(c); setAntes(pilha.at(-2) ?? ''); }, [c]);
+  useVidro(barra, proprio);
+  useEffect(() => { if (proprio) return; return sobreClaro((claro) => { barra.current?.classList.toggle('no-claro', claro(40)); barra.current?.style.setProperty('--luz', (scrollY / 7 % 360).toFixed(0)); }); }, [c]);
+  if (proprio) return null;   // montador e pagamento têm o cabeçalho deles, com Voltar e Sair
+  const daqui = antes && antes !== '/criar' ? antes : '/';
+  return <header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}>
+    {c !== '/' && <Elo href={daqui} className="volta" aria-label={`Voltar para ${PAGINAS[daqui] ?? 'Início'}`} onClick={(e) => { if (antes === daqui) { e.preventDefault(); history.back(); } }}><Chevron /><span>{PAGINAS[daqui] ?? 'Início'}</span></Elo>}
+    <Logo />
+    <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, pedido(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>
+    <Tema />
+  </header>;
 }

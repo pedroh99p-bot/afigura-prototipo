@@ -12,7 +12,7 @@ export function diaMinimo(prazo: Prazo, hoje?: Date): string;
 export function porExtenso(dia: string): string;
 export function checaDia(dia: string, prazo: Prazo, hoje?: Date): '' | 'incompleta' | 'cedo' | 'so-urgente' | 'sobra' | 'justa';
 export function trava(dia: string, prazo: Prazo, hoje?: Date): boolean;
-export function mensagem(e: Omit<Escolha, 'ocasiao'> & { ocasiao?: string; prazo?: Prazo; dia?: string; cidade?: string; valor?: string }): string;
+export function mensagem(e: Omit<Escolha, 'ocasiao'> & { ocasiao?: string; prazo?: Prazo; dia?: string; cidade?: string; valor?: string; previa?: boolean }): string;
 export function proposta(p: { momento: string; quantos: string; itens: string[]; prazo?: Prazo; dia?: string; empresa: string; nome?: string }): string;
 export function linkWhats(numero: string, texto: string): string;
 export function lerEscolha(q: { get(k: string): string | null }): Escolha;

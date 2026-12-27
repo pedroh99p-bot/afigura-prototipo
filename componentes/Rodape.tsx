@@ -1,11 +1,22 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { Whats } from './Icones';
 import { Elo } from './Passagem';
+import { PAGINAS } from './Topo';
+
+const GRUPOS: [string, string[]][] = [
+  ['Modelos', ['/boneco-toy-art-personalizado', '/boneco-caricatura-personalizado', '/boneco-realista-personalizado', '/boneco-pet-personalizado', '/precos']],
+  ['Para quem', ['/boneco-casal-personalizado', '/boneco-familia-personalizado', '/topo-de-bolo-personalizado', '/boneco-formatura-personalizado', '/empresas']],
+  ['Ajuda', ['/como-funciona', '/perguntas', '/trocas', '/privacidade']],
+];
 export function Rodape({ empresa, whats }: { empresa: string[]; whats: string }) {
   if (['/criar', '/pagar'].includes(usePathname())) return null;
+  const email = empresa.find((e) => e.includes('@'));
   return <footer className="rodape escuro"><div className="larg">
-    <div><img src="/marca/logo-sobre-escuro.svg" alt="a.figura" width="150" height="35" loading="lazy" /><p style={{ marginTop: '1rem' }}>A pessoa vira peça.</p>{empresa.map((e) => <p className="nota" key={e}>{e.includes('@') ? <a href={`mailto:${e}`}>{e}</a> : e}</p>)}</div>
-    <ul>{[['/boneco-toy-art-personalizado', 'Toy Art'], ['/boneco-caricatura-personalizado', 'Caricatura'], ['/boneco-realista-personalizado', 'Realista'], ['/boneco-pet-personalizado', 'Pet'], ['/boneco-casal-personalizado', 'Casal'], ['/boneco-familia-personalizado', 'Família'], ['/topo-de-bolo-personalizado', 'Topo de bolo'], ['/boneco-formatura-personalizado', 'Formatura'], ['/empresas', 'Empresas'], ['/precos', 'Preços'], ['/como-funciona', 'Como é feito'], ['/perguntas', 'Perguntas'], ['/trocas', 'Trocas'], ['/privacidade', 'Privacidade']].map(([h, n]) => <li key={h}><Elo href={h}>{n}</Elo></li>)}<li><a href={whats} target="_blank" rel="noopener">WhatsApp</a></li></ul>
-  </div>
-    <div className="casa linhas"><div className="larg"><p>Uma marca da casa<img src="/marca/da-viela.svg" alt="da.viela" width="430" height="84" loading="lazy" /></p><p>Da viela pro mundo.</p></div></div></footer>;
+    <p className="frase t">Quem você ama, em pé na estante.</p>
+    <div className="pe-links">{GRUPOS.map(([n, l]) => <div key={n}><b>{n}</b><ul>{l.map((h) => <li key={h}><Elo href={h}>{PAGINAS[h]}</Elo></li>)}</ul></div>)}
+      <div><b>Fale com a gente</b><ul><li><a className="botao zap-b" href={whats} target="_blank" rel="noopener"><Whats />WhatsApp</a></li>{email && <li><a href={`mailto:${email}`}>E-mail</a></li>}</ul></div></div>
+    <div className="pe-base"><img src="/marca/logo-sobre-escuro.svg" alt="a.figura" width="118" height="27" loading="lazy" /><span className="viela">Uma marca <img src="/marca/da-viela.svg" alt="da.viela" width="430" height="84" loading="lazy" /></span></div>
+    <details><summary>Dados da loja</summary>{empresa.map((e) => <p key={e}>{e}</p>)}</details>
+  </div></footer>;
 }

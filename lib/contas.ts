@@ -59,3 +59,8 @@ export const clientes = (ver: string, busca: string, limite = 200) => linhas<Cli
 export const umCliente = (id: number) => linha<Cliente>(`${COM} WHERE id=?`, id);
 export const volta = () => linha<{ n: number; v: number }>("SELECT COUNT(*) n, COALESCE(SUM(k>1),0) v FROM (SELECT COUNT(*) k FROM pedidos WHERE estado='pago' AND cliente IS NOT NULL GROUP BY cliente)")!;
 export const visitasDe = (v: string) => linhas<{ quando: number; fonte: string; campanha: string; entrada: string; etapa: number; paginas: number; aparelho: string }>('SELECT quando, fonte, campanha, entrada, etapa, paginas, aparelho FROM visitas WHERE visitante=? ORDER BY quando DESC LIMIT 30', v);
+/** O modelo com mais vendas pagas. Só vale com dez vendas ou mais e sem empate: antes disso o site não diz que alguém escolheu. */
+export function maisEscolhido(): string {
+  const l = linhas<{ estilo: string; n: number }>("SELECT estilo, COUNT(*) n FROM pedidos WHERE estado='pago' AND estilo<>'' GROUP BY estilo ORDER BY n DESC"), total = l.reduce((s, x) => s + x.n, 0);
+  return total >= 10 && l[0].n > (l[1]?.n ?? 0) ? l[0].estilo : '';
+}

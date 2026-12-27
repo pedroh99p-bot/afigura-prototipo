@@ -1,14 +1,19 @@
 // Asaas de mentira para testar a tela sem conta e sem dinheiro: node ferramentas/asaas-falso.mjs  (porta 4399)
-// Também faz o papel do SuperFrete: CEP começando com 0000 finge que ele caiu.
+// Também faz o papel do SuperFrete (CEP começando com 0000 finge que ele caiu), do Meta e do Google Analytics (o que chegou aparece em /_log, em `ads`) e do gerador da prévia.
 // Cartões do guia do Asaas: 5184019740373151 e 4916561358240741 recusam; 6011665074930565 cai em análise; 347175696623141 aprova, mas a resposta não chega.
 import http from 'node:http';
-const cli = new Map(), pag = [], log = []; let n = 0;
+import { readFileSync } from 'node:fs';
+const cli = new Map(), pag = [], log = [], ads = [], BONECO = readFileSync('public/img/ref-toyart.jpg').toString('base64'); let previa = 'certa'; let n = 0;
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x'), p = u.pathname.replace('/v3', ''), v = (c, s = 200) => { r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(c)); }, erro = (code, description, s = 400) => v({ errors: [{ code, description }] }, s);
   let t = ''; for await (const x of q) t += x; const b = t ? JSON.parse(t) : {};
-  if (p === '/_log') return v({ log, pag, cli: [...cli.values()] });
-  if (p === '/_zera') { cli.clear(); pag.length = log.length = 0; return v({}); }
+  if (p === '/_log') return v({ log, pag, ads, cli: [...cli.values()] });
+  if (p === '/_zera') { cli.clear(); pag.length = log.length = ads.length = 0; previa = 'certa'; return v({}); }
+  if (p.startsWith('/_previa/')) { previa = p.slice(9); return v({}); }
+  if (/^\/v27\.0\/\d+\/events$/.test(p)) { ads.push({ para: 'meta', q: u.search, ...b }); return v({ events_received: 1 }); }
+  if (p === '/mp/collect') { ads.push({ para: 'ga4', q: u.search, ...b }); r.writeHead(204); return r.end(); }
+  if (p === '/v1beta/interactions') { ads.push({ para: 'gemini', chave: !!q.headers['x-goog-api-key'], fotos: JSON.stringify(b).split('"image"').length - 1 }); await new Promise((ok) => setTimeout(ok, 1200)); if (previa === 'cheia') return v({ error: { code: 429 } }, 429); if (previa === 'nega') return v({ steps: [] }); return v({ steps: [{ type: 'model_output', content: [{ type: 'image', mime_type: 'image/jpeg', data: BONECO }] }] }); }
   if (p === '/_paga') { pag.filter((x) => x.billingType === 'PIX' && !x.deleted).forEach((x) => { x.status = 'RECEIVED'; }); return v({}); }
   if (p === '/_aprova') { pag.forEach((x) => { if (x.status === 'AWAITING_RISK_ANALYSIS') x.status = 'CONFIRMED'; }); return v({}); }
   if (p === '/api/v0/calculator') { const { height, width, length, weight } = b.package, cep = b.to.postal_code; if (cep.startsWith('0000')) return v({}, 500); log.push(`frete ${cep} ${height}x${width}x${length} ${weight}kg`); return v([{ id: 2, name: 'SEDEX', price: 41.8, delivery_time: 2, has_error: false }, { id: 1, name: 'PAC', price: 21.9, delivery_time: 6, has_error: false }, { id: 3, name: 'Jadlog', price: 1, delivery_time: 1, has_error: true }]); }

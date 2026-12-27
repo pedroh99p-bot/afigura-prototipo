@@ -16,5 +16,7 @@ export const PEDIDOS: Record<string, string[]> = {
   '/topo-de-bolo-personalizado': ['Ocasião: Casamento', 'Quem vai: casal'], '/boneco-formatura-personalizado': ['Ocasião: Formatura'],
 };
 export const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`;
+export const precoDe = (estilo: string, pessoas = 1, pets = 0) => preco(produtos, estilo, pessoas, pets);
+export const ALTURAS: Record<string, string> = { toyart: '12 cm', caricatura: '12 cm', realista: '20 cm+', pet: '12 cm' };
 /** Preço de partida já escrito, ou null quando não existe. */
 export const desde = (estilo: string, pessoas = 1, pets = 0) => { const n = preco(produtos, estilo, pessoas, pets); return n === null ? null : reais(n); };

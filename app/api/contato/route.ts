@@ -1,0 +1,17 @@
+import loja from '@/dados/loja.json';
+import produtos from '@/dados/produtos.json';
+import { contato, resumo } from '@/lib/crm';
+import { compra } from '@/lib/pagar.mjs';
+import { corpo, hojeAqui, limite, mesmoSite, quemE } from '@/lib/porta';
+import { visitante } from '@/lib/visitante';
+
+const demais = limite(15);
+/** Deixou nome e WhatsApp ao montar ou ao pedir para empresa: vai para o painel, mesmo que a conversa nunca comece. Responde sempre igual. */
+export async function POST(q: Request) {
+  const c = mesmoSite(q) && !demais(quemE(q)) ? await corpo(q) : null;
+  if (c) {
+    const v = await visitante(), feita = c.pedido && typeof c.pedido === 'object' ? compra(produtos, loja.opcional, { ...c.pedido, prazo: 'normal', dia: '' }, hojeAqui()) : null, empresa = c.onde === 'empresas';
+    contato({ nome: c.nome, fone: c.fone, onde: empresa ? 'empresas' : 'montar', estilo: feita?.estilo, resumo: feita ? resumo(feita) + (c.prazo === 'urgente' ? ' · urgente' : '') : empresa ? c.resumo : '', valor: feita?.boneco, visita: v.nega ? null : c.visita });
+  }
+  return new Response(null, { status: 204 });
+}
