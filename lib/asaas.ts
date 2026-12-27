@@ -53,8 +53,8 @@ export type Pedido = { ref: string; compra: Compra; dados: Dados; ip: string } &
 /** Cria a cobrança uma vez só por pedido: antes de cobrar, olha o que já existe com o mesmo número. */
 export async function cobra(p: Pedido): Promise<Situacao> {
   const d = dadosLimpos(p.dados), texto = descricao(p.compra, p.ref, d.cep), antes = await cobrancas(p.ref);
-  if (antes.some((x) => PAGO.includes(x.status))) return { estado: 'pago' };
-  if (antes.some(emCurso)) return { estado: 'analise' };
+  if (antes.some((x) => PAGO.includes(x.status))) return { estado: 'pago', antiga: true };
+  if (antes.some(emCurso)) return { estado: 'analise', antiga: true };
   const aberta = antes.find(abertoPix);
   if (aberta && p.forma === 'pix' && aberta.status === 'PENDING' && aberta.value === p.compra.total && aberta.description === texto) { await cliente(d, p.ref); return qr(aberta.id); }   // o mesmo Pix, com o endereço de agora
   for (const x of antes.filter(abertoPix)) await chama('DELETE', `/payments/${x.id}`);   // trocou de ideia: o Pix antigo deixa de valer antes de cobrar de novo

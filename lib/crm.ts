@@ -23,11 +23,11 @@ export function cliente(d: { nome: string; email?: string; fone?: string; cidade
 const lugar = (t: string) => { const m = /^(.*?)\s*-\s*([A-Za-z]{2})$/.exec(t); return m ? { cidade: m[1], uf: m[2].toUpperCase() } : { cidade: t, uf: '' }; };
 
 /** Anota o pedido. Depois que existe cobrança, o carrinho não mexe mais nele. */
-export function anota(p: { ref: string; compra: Compra; dados: Dados; estado: Estado; forma?: string; vezes?: number; novidades?: unknown; visita?: unknown; visitante?: string | null }) {
+export function anota(p: { ref: string; compra: Compra; dados: Dados; estado: Estado; forma?: string; vezes?: number; novidades?: unknown; visita?: unknown; visitante?: string | null; talvez?: boolean }) {
   semParar('pedido', () => {
     const d = dadosLimpos(p.dados), c = p.compra, l = lugar(d.cidade), agora = Date.now(), pago = p.estado === 'pago' ? agora : null;
     const ja = linha<{ estado: Estado; cliente: number }>('SELECT estado, cliente FROM pedidos WHERE ref=?', p.ref);
-    if (ja && (ja.estado === 'pago' || (p.estado === 'carrinho' && ja.estado !== 'carrinho'))) return;
+    if (ja && (ja.estado === 'pago' || ((p.estado === 'carrinho' || p.talvez) && ja.estado !== 'carrinho'))) return;
     const id = cliente({ ...d, ...l }), v = typeof p.visita === 'string' && UUID.test(p.visita) ? linha<{ fonte: string; campanha: string }>('SELECT fonte, campanha FROM visitas WHERE id=?', p.visita) : undefined;
     const endereco = `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ''}, ${d.bairro}`;
     grava(`INSERT INTO pedidos (ref, cliente, criado, atualizado, pago_em, estado, nome, fone, estilo, descricao, dia, boneco, frete, envio, total, forma, parcelas, cep, endereco, cidade, uf, fonte, campanha) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)

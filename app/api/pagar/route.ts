@@ -1,7 +1,7 @@
 import loja from '@/dados/loja.json';
 import produtos from '@/dados/produtos.json';
 import { cobra, conta, explica, registra, situacao, type Pedido } from '@/lib/asaas';
-import { anota, conhece, muda } from '@/lib/crm';
+import { anota, conhece, muda, type Estado } from '@/lib/crm';
 import { cota } from '@/lib/frete';
 import { visitante } from '@/lib/visitante';
 import { CAMPOS, CAMPOS_CARTAO, compra, digitos, erros, REF, type Falha } from '@/lib/pagar.mjs';
@@ -43,9 +43,17 @@ export async function POST(q: Request) {
     if (envios ? !envio : c.envio) return falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409);
     const feita = envio ? compra(produtos, { ...loja.opcional, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete;
     if (c.total !== feita.total) return envio ? falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409) : falha('dados', 'O preço mudou. Atualize a página.', 409);
-    const s = await cobra({ ref: c.ref, forma: c.forma, compra: feita, dados: c.dados, cartao: c.cartao, vezes: c.vezes, ip } as Pedido), v = await visitante();
-    anota({ ref: c.ref, compra: feita, dados: c.dados, estado: s.estado, forma: c.forma, vezes: c.forma === 'cartao' ? c.vezes : 1, novidades: c.novidades, visita: v.nega ? null : c.visita, visitante: v.id });
-    return responde(s);
-  } catch (e) { registra(c.forma, e); const f = explica(e, c.forma); if (f.erro === 'recusado') { recusas(ip); recusasNoSite(''); } return responde(f, f.erro === 'recusado' ? 402 : f.erro === 'dados' ? 400 : 502); }
+    const v = await visitante(), nota = (estado: Estado, talvez = false) => anota({ ref: c.ref, compra: feita, dados: c.dados, estado, forma: c.forma, vezes: c.forma === 'cartao' ? c.vezes : 1, novidades: c.novidades, visita: v.nega ? null : c.visita, visitante: v.id, talvez });
+    try {
+      const s = await cobra({ ref: c.ref, forma: c.forma, compra: feita, dados: c.dados, cartao: c.cartao, vezes: c.vezes, ip } as Pedido);
+      if (s.antiga) muda(c.ref, s.estado); else nota(s.estado);   // já estava pago: ninguém troca o pedido depois
+      return responde(s);
+    } catch (e) {
+      registra(c.forma, e); const f = explica(e, c.forma);
+      if (f.erro === 'recusado') { recusas(ip); recusasNoSite(''); }
+      if (f.erro === 'incerto') nota('analise', true);   // a resposta se perdeu e pode ter sido pago: o painel confere depois
+      return responde(f, f.erro === 'recusado' ? 402 : f.erro === 'dados' ? 400 : 502);
+    }
+  }
   finally { andando.delete(c.ref); }
 }

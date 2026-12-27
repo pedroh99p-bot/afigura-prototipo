@@ -5,7 +5,8 @@ export type Campos = Record<string, [(t: unknown) => boolean, string]>;
 export type Dados = Record<'nome' | 'cpf' | 'email' | 'fone' | 'cep' | 'rua' | 'numero' | 'complemento' | 'bairro' | 'cidade', string>;
 export type Cartao = Record<'numero' | 'validade' | 'ccv' | 'nome' | 'cpf', string>;
 /** pago | analise | aguarda (Pix na tela) | nada (nenhuma cobrança) */
-export type Situacao = { estado: 'pago' | 'analise' | 'aguarda' | 'nada'; pix?: { imagem: string; codigo: string } };
+/** antiga: a cobrança já existia, e o pedido que veio agora não vale: o que foi pago é o anterior */
+export type Situacao = { antiga?: true; estado: 'pago' | 'analise' | 'aguarda' | 'nada'; pix?: { imagem: string; codigo: string } };
 export type Falha = { erro: 'dados' | 'recusado' | 'incerto' | 'limite' | 'fora' | 'frete'; frase: string };
 export function digitos(t: unknown): string;
 export function cpfValido(t: unknown): boolean;
