@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Icone } from './Icone';
-import { Seta, Voltar } from './Icones';
+import { Certo, Seta, Voltar } from './Icones';
 
 const ETAPAS = [
-  ['', 'Você manda a foto', 'foto', ''],
+  ['compra', 'Você compra no site', 'cartao', ''],
+  ['conversa', 'Manda a foto no WhatsApp', 'conversa', ''],
   ['p-modelo', 'Vira modelo 3D', 'modelo', 'Tela de computador com o modelo 3D cinza da boneca'],
   ['p-aprova', 'Você aprova', 'aprova', 'Prévia colorida da boneca na tela de um celular'],
   ['p-impressao', 'A gente imprime', 'impressora', 'Impressora 3D imprimindo a boneca em plástico creme'],
@@ -23,7 +24,8 @@ export function Processo({ titulo }: { titulo?: string }) {
     <div className="larg processo-topo"><div data-surge><h2>{titulo ?? <>Da sua foto <span className="pincel">até a caixa</span></>}</h2></div>
       <div className="setas"><button aria-label="Etapa anterior" disabled={i === 0} onClick={() => vai(-1)}><Voltar /></button><button aria-label="Próxima etapa" disabled={fim} onClick={() => vai(1)}><Seta /></button></div></div>
     <ol className="etapas" ref={fila} tabIndex={0} aria-label="Etapas, da foto até a caixa">{ETAPAS.map(([img, t, icone, alt]) => <li key={t}>
-      {img ? <img src={`/img/${img}-480.webp`} srcSet={`/img/${img}-480.webp 480w, /img/${img}-900.webp 900w`} sizes="(min-width: 760px) 340px, 78vw" width="480" height="640" alt={alt} loading="lazy" />
+      {alt ? <img src={`/img/${img}-480.webp`} srcSet={`/img/${img}-480.webp 480w, /img/${img}-900.webp 900w`} sizes="(min-width: 760px) 340px, 78vw" width="480" height="640" alt={alt} loading="lazy" />
+        : img === 'compra' ? <div className="conversa compra"><img src="/img/r-bia-toyart-480.webp" width="480" height="720" alt="Boneca Toy Art da Bia, escolhida no site" loading="lazy" /><p><Certo />Pagamento confirmado</p></div>
         : <div className="conversa"><p>Olha a foto!</p><img src="/img/bia-foto-480.webp" width="480" height="640" alt="Foto da Bia, de cabelo cacheado e jaqueta mostarda, enviada na conversa" loading="lazy" /></div>}
       <div><b><Icone n={icone} /></b><h3>{t}</h3></div></li>)}</ol>
     <div className="larg pontos" aria-hidden="true">{ETAPAS.map((_, k) => <i key={k} className={k <= i || fim ? 'on' : ''} />)}</div>

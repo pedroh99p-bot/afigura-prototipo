@@ -15,6 +15,11 @@ export const PEDIDOS: Record<string, string[]> = {
   '/boneco-pet-personalizado': ['Modelo: Pet'], '/boneco-casal-personalizado': ['Quem vai: casal'], '/boneco-familia-personalizado': ['Quem vai: família'],
   '/topo-de-bolo-personalizado': ['Ocasião: Casamento', 'Quem vai: casal'], '/boneco-formatura-personalizado': ['Ocasião: Formatura'],
 };
+/** A foto do modelo com a turma que a pessoa escolheu: pet com pet, casal com casal. */
+export function retrato(estilo: string, pessoas: number, pets: number) {
+  if (!pessoas) return `/img/r-pipoca${estilo === 'toyart' ? '' : '-caricatura'}-480.webp`;
+  return pessoas === 1 && !pets ? `/img/r-bia-${estilo}-480.webp` : `/img/g-${estilo}-${pessoas === 1 ? 'pessoapet' : pessoas === 2 ? 'casal' : 'familia'}.webp`;
+}
 export const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`;
 export const precoDe = (estilo: string, pessoas = 1, pets = 0) => preco(produtos, estilo, pessoas, pets);
 export const ALTURAS: Record<string, string> = { toyart: '12 cm', caricatura: '12 cm', realista: '20 cm+', pet: '12 cm' };

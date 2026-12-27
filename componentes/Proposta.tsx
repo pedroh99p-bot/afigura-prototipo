@@ -22,7 +22,7 @@ export function Proposta({ numero }: { numero: string }) {
   const campo = (id: 'empresa' | 'nome', i: string, t: string, auto: string) => <label className="campo"><Icone n={i} /><span className="sr">{t}</span><input value={d[id]} maxLength={50} placeholder={t} autoComplete={auto} onChange={(e) => setD({ ...d, [id]: e.target.value })} /></label>;
   return <div className="proposta" id="proposta">
     <div className="progresso">{passo > 0 && <button aria-label="Voltar" onClick={() => vai(passo - 1)}><Voltar /></button>}<ol aria-hidden="true">{TITULOS.map((t, i) => <li key={t} className={i <= passo ? 'feito' : ''} />)}</ol><span>{passo + 1} de 5</span></div>
-    <div key={passo} className={`passo ${volta ? 'volta' : ''}`}><h2 ref={titulo} tabIndex={-1}>{TITULOS[passo]}</h2>
+    <div key={passo} className={`passo ${volta ? 'recua' : ''}`}><h2 ref={titulo} tabIndex={-1}>{TITULOS[passo]}</h2>
       {passo === 0 && <div className="blocos">{MOMENTOS.map(([n, i]) => <button key={n} aria-pressed={momento === n} onClick={() => { setMomento(n); vai(1); }}><Icone n={i} />{n}</button>)}</div>}
       {passo === 1 && <div className="fichas">{QUANTOS.map((n) => <button key={n} aria-pressed={quantos === n} onClick={() => { setQuantos(n); vai(2); }}>{n}</button>)}</div>}
       {passo === 2 && <><div className="blocos">{ITENS.map(([n, i]) => <button key={n} aria-pressed={itens.includes(n)} onClick={() => setItens(itens.includes(n) ? itens.filter((x) => x !== n) : ITENS.map(([x]) => x).filter((x) => x === n || itens.includes(x)))}><Icone n={i} />{n}<i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div><button className="botao impresso" onClick={() => vai(3)}>Continuar <Seta /></button></>}

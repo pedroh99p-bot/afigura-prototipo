@@ -30,7 +30,7 @@ export async function POST(q: Request) {
   const c = await corpo(q), ip = quemE(q);
   if (!c || typeof c.ref !== 'string' || !REF.test(c.ref) || !['pix', 'cartao'].includes(c.forma) || !c.pedido || typeof c.pedido !== 'object') return falha('dados', 'Pedido incompleto.', 400);
   const regras = { ...loja.opcional, cupom: c.cupom === true ? CUPOM : 0 }, semFrete = compra(produtos, regras, c.pedido, hojeAqui());
-  if (!semFrete) return falha('dados', 'Esse pedido precisa de orçamento. Fale com a gente no WhatsApp.', 400);
+  if (!semFrete) return falha('dados', 'Esse pedido a gente precisa combinar antes. Fale com a gente no WhatsApp.', 400);
   const ruins = { ...erros(CAMPOS, c.dados), ...(c.forma === 'cartao' ? erros(CAMPOS_CARTAO, c.cartao) : {}) };
   if (Object.keys(ruins).length) return falha('dados', Object.values(ruins)[0], 400);
   if (c.forma === 'cartao' && !(Number.isInteger(c.vezes) && c.vezes >= 1 && c.vezes <= semFrete.parcelas)) return falha('dados', 'Escolha as parcelas de novo.', 400);

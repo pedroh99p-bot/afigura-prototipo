@@ -26,21 +26,21 @@
    "id": "foto",
    "icone": "foto",
    "p": "Que foto eu mando?",
-   "r": "Nítida, de frente e com luz no rosto. Pode ser do celular.",
+   "r": "Nítida, de frente e com luz no rosto. Você manda no WhatsApp, depois da compra.",
    "busca": "\\b(que foto|qual foto|fotos?|imagem|selfie)\\b"
   },
   {
    "id": "prazo",
    "icone": "prazo",
    "p": "Quanto tempo leva?",
-   "r": "{{prazo_normal}} de produção, mais a entrega. Precisa antes? Tem o pedido urgente, em {{prazo_urgente}}, com taxa de urgência.",
+   "r": "{{prazo_normal}} de produção, contados do pagamento confirmado, mais a entrega. Precisa antes? Tem o pedido urgente, em {{prazo_urgente}}, com taxa de urgência.",
    "busca": "\\b(prazo|demora\\w*|quanto tempo|quantos dias|fica pronto|chega (em|ate|quando)|quando chega|dias uteis)\\b"
   },
   {
    "id": "urgente",
    "icone": "urgente",
    "p": "Dá para fazer urgente?",
-   "r": "Sim. Produção em {{prazo_urgente}}, com taxa de urgência. O valor vai no orçamento.",
+   "r": "Sim. Produção em {{prazo_urgente}}, com taxa de urgência. O valor a gente confirma no WhatsApp.",
    "busca": "\\b(urgen\\w+|emergencia|pressa|correndo|uma semana|(7|sete) dias|em cima da hora|para (hoje|amanha))\\b",
    "so_ajuda": true
   },
@@ -157,7 +157,7 @@
    "id": "como",
    "icone": "foto",
    "p": "Como funciona?",
-   "r": "Você monta o pedido, manda a foto, aprova a prévia e recebe em casa.",
+   "r": "Você compra no site e, com o pagamento confirmado, manda a foto no WhatsApp. A gente personaliza com você, você aprova a prévia e recebe em casa.",
    "busca": "\\b(como (funciona|peco|faco|compro|e feito)|passo a passo|etapas)\\b",
    "so_ajuda": true
   },

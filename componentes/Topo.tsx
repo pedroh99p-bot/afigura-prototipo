@@ -1,21 +1,26 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { linkWhats, pedido } from '@/lib/loja.mjs';
+import { duvida, linkWhats } from '@/lib/loja.mjs';
+import { CUPOM } from '@/lib/pagar.mjs';
 import { PEDIDOS } from '@/lib/modelos';
 import { sobreClaro, useVidro } from '@/lib/vidro';
 import { abreAjuda } from './Ajudante';
+import { Fita, useFita } from './Cupom';
 import { Whats } from './Icones';
 import { Elo } from './Passagem';
+import { Vidro } from './Vidro';
 
 export const PAGINAS: Record<string, string> = { '/': 'Início', '/boneco-toy-art-personalizado': 'Toy Art', '/boneco-caricatura-personalizado': 'Caricatura', '/boneco-realista-personalizado': 'Realista', '/boneco-pet-personalizado': 'Pet', '/boneco-casal-personalizado': 'Casal', '/boneco-familia-personalizado': 'Família', '/topo-de-bolo-personalizado': 'Topo de bolo', '/boneco-formatura-personalizado': 'Formatura', '/empresas': 'Empresas', '/precos': 'Preços', '/como-funciona': 'Como é feito', '/perguntas': 'Perguntas', '/trocas': 'Trocas', '/privacidade': 'Privacidade', '/criar': 'Seu boneco' };
 export const Chevron = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
 export const Logo = () => <Elo href="/" className="logo" aria-label="a.figura, início"><img className="lo-e" src="/marca/logo-sobre-escuro.svg" alt="" width="156" height="36" /><img className="lo-c" src="/marca/logo-sobre-claro.svg" alt="" width="156" height="36" /></Elo>;
 
+/** A barra do navegador acompanha a cor do alto da página. */
+const pintaBarra = () => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', document.documentElement.dataset.tema === 'escuro' ? '#4D2F1C' : '#F6E3BF'); };
 /** Claro ou escuro: segue o aparelho até a pessoa escolher. */
 export function Tema() {
-  useEffect(() => { const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { try { if (localStorage.getItem('afigura-tema')) return; } catch { /* segue o aparelho */ } document.documentElement.dataset.tema = m.matches ? 'escuro' : 'claro'; }; m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
-  const troca = () => { const r = document.documentElement, novo = r.dataset.tema === 'escuro' ? 'claro' : 'escuro'; r.dataset.tema = novo; try { localStorage.setItem('afigura-tema', novo); } catch { /* vale só agora */ } };
+  useEffect(() => { pintaBarra(); const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { try { if (localStorage.getItem('afigura-tema')) return; } catch { /* segue o aparelho */ } document.documentElement.dataset.tema = m.matches ? 'escuro' : 'claro'; pintaBarra(); }; m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  const troca = () => { const r = document.documentElement, novo = r.dataset.tema === 'escuro' ? 'claro' : 'escuro'; r.dataset.tema = novo; pintaBarra(); try { localStorage.setItem('afigura-tema', novo); } catch { /* vale só agora */ } };
   return <button type="button" className="redondo tema" aria-label="Trocar entre tema claro e escuro" onClick={troca}><svg viewBox="0 0 24 24" aria-hidden="true"><path className="lua" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" /><path className="sol" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.500 1.500M17.600 17.600l1.500 1.500M4.900 19.100l1.500-1.500M17.600 6.400l1.500-1.500" /></svg></button>;
 }
 
@@ -24,14 +29,14 @@ const NAV: [string, string][] = [['/#modelos', 'Modelos'], ['/#tamanho', 'Tamanh
 export function Topo({ numero }: { numero: string }) {
   const c = usePathname(), proprio = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [antes, setAntes] = useState('');
   useEffect(() => { if (pilha.at(-2) === c) pilha.pop(); else if (pilha.at(-1) !== c) pilha.push(c); setAntes(pilha.at(-2) ?? ''); }, [c]);
-  useVidro(barra, proprio);
-  useEffect(() => { if (proprio) return; return sobreClaro((claro) => { barra.current?.classList.toggle('no-claro', claro(40)); barra.current?.style.setProperty('--luz', (scrollY / 7 % 360).toFixed(0)); }); }, [c]);
+  const fita = useFita(c, proprio); useVidro(barra, proprio);
+  useEffect(() => { if (proprio) return; return sobreClaro((claro) => { barra.current?.classList.toggle('no-claro', claro(40)); barra.current?.style.setProperty('--luz', (50 + 38 * Math.sin(scrollY / 420)).toFixed(0)); }); }, [c]);
   if (proprio) return null;   // montador e pagamento têm o cabeçalho deles, com Voltar e Sair
   const daqui = antes && antes !== '/criar' ? antes : '/';
-  return <header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}>
+  return <><Fita desce={fita.desce} /><header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
     {c !== '/' && <Elo href={daqui} className="volta" aria-label={`Voltar para ${PAGINAS[daqui] ?? 'Início'}`} onClick={(e) => { if (antes === daqui) { e.preventDefault(); history.back(); } }}><Chevron /><span>{PAGINAS[daqui] ?? 'Início'}</span></Elo>}
     <Logo />
-    <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, pedido(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>
-    <Tema />
-  </header>;
+    <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, duvida(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>
+    <span className="topo-d">{fita.tem && <button type="button" className="chip10" aria-expanded={fita.desce} data-t={`-${CUPOM}%`} aria-label={`Cupom de ${CUPOM}% ativo`} onClick={fita.troca} />}<Tema /></span>
+  </header></>;
 }

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import { Borda } from '@/componentes/Borda';
 import { Whats } from '@/componentes/Icones';
 import { MudaCookies } from '@/componentes/Medidor';
 import { cartao } from '@/lib/meta';
 import { PAGA, WHATS_CURTO } from '@/lib/dados';
 const D = 'O que a a.figura faz com a sua foto e os seus dados, e como pedir para apagar.';
 export const metadata: Metadata = { title: 'Privacidade | a.figura', description: D, ...cartao('Privacidade | a.figura', D) };
-export default () => <><section className="abre so-texto escuro"><div className="larg"><div className="entra"><h1>Privacidade</h1></div></div></section><section className="sec"><div className="larg texto">
+export default () => <><section className="abre so-texto"><div className="larg"><div className="entra"><h1>Privacidade</h1></div></div></section><section className="sec"><Borda t="onda" /><div className="larg texto">
   <h2 style={{ marginTop: 0 }}>A sua foto</h2><p>A gente usa a foto só para fazer a prévia e o boneco.</p><p>Se você pedir a prévia no site, a foto vai para o Google, que cria a imagem com inteligência artificial. A foto e a prévia ficam no nosso sistema por 60 dias e depois são apagadas. Só quem tem mais de 18 anos pode pedir.</p><p>Se você mandar pelo WhatsApp, a foto também pode passar por uma ferramenta de imagem de outra empresa.</p>
   <h2>Foto de outra pessoa ou de criança</h2><p>Mande só com a autorização de quem aparece. Foto de criança, só o pai, a mãe ou o responsável pode mandar.</p>
   <h2>O seu contato</h2><p>O nome e o WhatsApp que você deixa ao montar o boneco ou pedir proposta ficam no nosso sistema, junto com o que você montou e de qual anúncio ou site você veio, mesmo que você não envie a mensagem. A gente usa para falar desse pedido e apaga em 90 dias se não virar compra. Não quer mais? É só avisar, que a gente apaga na hora.</p>

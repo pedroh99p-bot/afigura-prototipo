@@ -2,7 +2,7 @@ import loja from '@/dados/loja.json';
 import produtos from '@/dados/produtos.json';
 import perguntas from '@/dados/perguntas.json';
 import paginas from '@/seo/paginas.json';
-import { linkWhats, MENSAGEM_CURTA, pedido, PRODUCAO } from './loja.mjs';
+import { duvida, linkWhats, MENSAGEM_CURTA, PRODUCAO } from './loja.mjs';
 import { conta } from './asaas';
 import type { Pergunta } from './ajuda.mjs';
 import { desde, reais } from './modelos';
@@ -22,7 +22,7 @@ export const ENDERECO = casa ? `https://${casa}` : 'http://localhost:4311';
 export const PRONTO = Object.values(o).every((v) => v !== null && v !== false) && !process.env.VERCEL;
 export const WHATS_CURTO = linkWhats(WHATS, MENSAGEM_CURTA);
 /** Link do WhatsApp com o pedido escrito e a parte do site de onde a pessoa veio. */
-export const zap = (onde: string, ...linhas: string[]) => linkWhats(WHATS, pedido(linhas, onde));
+export const zap = (onde: string, ...linhas: string[]) => linkWhats(WHATS, duvida(linhas, onde));
 
 const campos: Record<string, string | null> = {
   pagamento: PAGA ? `Aqui no site, com Pix ou cartão de crédito${LOJA.parcelas_sem_juros > 1 ? ` em até ${LOJA.parcelas_sem_juros}x sem juros` : ''}.` : 'A forma de pagamento a gente combina no WhatsApp.',

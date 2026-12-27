@@ -1,5 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { Borda } from './Borda';
 import { Whats } from './Icones';
 import { Elo } from './Passagem';
 import { PAGINAS } from './Topo';
@@ -12,7 +13,7 @@ const GRUPOS: [string, string[]][] = [
 export function Rodape({ empresa, whats }: { empresa: string[]; whats: string }) {
   if (['/criar', '/pagar'].includes(usePathname())) return null;
   const email = empresa.find((e) => e.includes('@'));
-  return <footer className="rodape escuro"><div className="larg">
+  return <footer className="rodape escuro"><Borda t="chao" /><div className="larg">
     <p className="frase t">Quem você ama, em pé na estante.</p>
     <div className="pe-links">{GRUPOS.map(([n, l]) => <div key={n}><b>{n}</b><ul>{l.map((h) => <li key={h}><Elo href={h}>{PAGINAS[h]}</Elo></li>)}</ul></div>)}
       <div><b>Fale com a gente</b><ul><li><a className="botao zap-b" href={whats} target="_blank" rel="noopener"><Whats />WhatsApp</a></li>{email && <li><a href={`mailto:${email}`}>E-mail</a></li>}</ul></div></div>

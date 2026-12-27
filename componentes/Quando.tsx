@@ -20,8 +20,8 @@ export function Quando({ prazo, dia, muda }: { prazo: Prazo; dia: string; muda: 
       {aviso === 'cedo' && <p className="acerta">A data mais próxima é {porExtenso(cedo)}, com taxa de urgência. <Troca p="urgente" d={cedo} t={`Usar ${porExtenso(cedo)}`} /></p>}
       {aviso === 'so-urgente' && <p className="acerta">Para {porExtenso(dia)}, só com taxa de urgência. <Troca p="urgente" d={dia} t="Pedir com urgência" /></p>}
       {aviso === 'sobra' && <p className="acerta">Essa data cabe no prazo normal, sem taxa. <Troca p="normal" d={dia} t="Mudar para normal" /></p>}
-      {!aviso && prazo === 'urgente' && <p>O valor da taxa vai no orçamento.</p>}
-      {aviso === 'justa' && <p>A gente confirma essa data no orçamento.</p>}
+      {!aviso && <p>{prazo === 'urgente' ? 'A taxa a gente confirma no WhatsApp.' : 'Conta a partir do pagamento confirmado.'}</p>}
+      {aviso === 'justa' && <p>Essa data a gente confirma no WhatsApp antes de você pagar.</p>}
     </div>
   </div>;
 }

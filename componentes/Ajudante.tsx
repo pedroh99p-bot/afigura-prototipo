@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { responde, type Pergunta, type Resposta } from '@/lib/ajuda.mjs';
-import { linkWhats, pedido } from '@/lib/loja.mjs';
+import { linkWhats, duvida } from '@/lib/loja.mjs';
 import { Icone } from './Icone';
 import { Seta, Whats } from './Icones';
 import { Elo } from './Passagem';
@@ -35,7 +35,7 @@ export function Ajudante({ numero, perguntas, produtos }: { numero: string; perg
       <header><Rosto /><p><b className="t">Tira-dúvidas</b><small>Resposta automática</small></p><button aria-label="Fechar" onClick={() => caixa.current!.close()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
       <div className="falas" ref={fim} role="log" aria-live="polite" tabIndex={0} aria-label="Conversa">{falas.map((f, i) => 'eu' in f ? <p key={i} className="fala eu">{f.eu}</p> : <div key={i} className="fala">
         <p>{f.r}</p>{f.tabela && <dl>{f.tabela.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>}
-        {f.acoes?.map((a) => a.whats ? <a key={a.t} className="fala-b zap-b" href={linkWhats(numero, a.leva ? `Oi! Vim pelo site e tenho uma dúvida: ${f.pergunta}` : pedido([], 'tira-dúvidas'))} target="_blank" rel="noopener"><Whats />{a.t}</a> : c === '/criar' ? <a key={a.t} className="fala-b" href={a.href}><Icone n="toyart" />{a.t}</a> : <Elo key={a.t} className="fala-b" href={a.href!} onClick={() => caixa.current!.close()}><Icone n={a.href === '/empresas' ? 'empresa' : 'toyart'} />{a.t}</Elo>)}</div>)}</div>
+        {f.acoes?.map((a) => a.whats ? <a key={a.t} className="fala-b zap-b" href={linkWhats(numero, a.leva ? `Oi! Vim pelo site e tenho uma dúvida: ${f.pergunta}` : duvida([], 'tira-dúvidas'))} target="_blank" rel="noopener"><Whats />{a.t}</a> : c === '/criar' ? <a key={a.t} className="fala-b" href={a.href}><Icone n="toyart" />{a.t}</a> : <Elo key={a.t} className="fala-b" href={a.href!} onClick={() => caixa.current!.close()}><Icone n={a.href === '/empresas' ? 'empresa' : 'toyart'} />{a.t}</Elo>)}</div>)}</div>
       <div className="rapidas">{RAPIDAS.map(([i, n, p]) => <button key={i} onClick={() => pergunta(p)}><Icone n={i} />{n}</button>)}</div>
       <form onSubmit={manda}><label className="sr" htmlFor="duvida">Sua pergunta</label><input id="duvida" ref={campo} value={texto} maxLength={200} onChange={(e) => setTexto(e.target.value)} placeholder="Escreve a sua pergunta" autoComplete="off" enterKeyHint="send" /><button aria-label="Enviar" disabled={!texto.trim()}><Seta /></button></form>
     </div>

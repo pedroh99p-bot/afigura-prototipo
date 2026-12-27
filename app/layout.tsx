@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: PRONTO ? undefined : { index: false, follow: false },   // endereço de teste fica fora do Google
   openGraph: { siteName: 'a.figura', locale: 'pt_BR', type: 'website' },
 };
-export const viewport: Viewport = { themeColor: '#5E3A22', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#F6E3BF', viewportFit: 'cover' };
 
 /** Antes de desenhar: tema do aparelho (ou o que a pessoa escolheu) e o cupom, para a tela não piscar. O painel fica sempre claro. */
 const INICIO = `(function(d,c){d.classList.add('js');var t='',k=null;try{t=localStorage.getItem('afigura-tema');k=JSON.parse(localStorage.getItem('afigura-cupom'))}catch(e){}if(k&&k.ate>Date.now())d.classList.add('tem10');d.dataset.tema=location.pathname.indexOf('/painel')===0?'claro':t||(c.matches?'escuro':'claro')})(document.documentElement,matchMedia('(prefers-color-scheme: dark)'))`;

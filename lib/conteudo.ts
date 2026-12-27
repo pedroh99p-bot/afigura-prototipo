@@ -38,7 +38,7 @@ export const CONTEUDO: Record<string, Conteudo> = {
     itens: [['pet', 'Cão ou gato'], ['pessoapet', 'Sozinho ou com você'], ['foto', 'De frente e de lado'], ['base', 'Nome na base']], extra: { titulo: 'Da foto para a estante', foto: ['pipoca-foto', 'Foto do Pipoca, cachorro caramelo de bandana vermelha, sentado na sala'] }, perguntas: ['junto', 'foto', 'previa'], fecho: 'Manda a foto dessa figura.',
   },
   '/como-funciona': {
-    guia: 'Você manda a foto e aprova. O resto é com a gente.', foto: ['p-pintura', 'Mão pintando a jaqueta de uma boneca Toy Art com um pincel fino'], processo: true,
+    guia: 'Compra no site, manda a foto no WhatsApp e aprova. O resto é com a gente.', foto: ['p-pintura', 'Mão pintando a jaqueta de uma boneca Toy Art com um pincel fino'], processo: true,
     titulo: 'A foto ideal', itens: [['rosto', 'De frente'], ['foco', 'Nítida'], ['luz', 'Com luz no rosto']], perguntas: ['previa', 'material', 'prazo'],
   },
 };

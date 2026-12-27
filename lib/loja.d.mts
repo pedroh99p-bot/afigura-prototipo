@@ -4,6 +4,7 @@ export function preco(produtos: unknown, estilo: string, pessoas: number, pets: 
 export function quem(pessoas: number, pets: number): string;
 export const MENSAGEM_CURTA: string;
 export function pedido(linhas?: string[], onde?: string): string;
+export function duvida(linhas?: string[], onde?: string): string;
 export const OCASIOES: Record<string, string>;
 export type Prazo = 'normal' | 'urgente';
 export const PRODUCAO: Record<Prazo, string>;

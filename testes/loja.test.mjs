@@ -11,7 +11,7 @@ test('preço bate com todos os casos da semente', () => {
 });
 test('mensagem pronta igual ao combinado', () => {
   assert.equal(mensagem({ estilo: 'caricatura', pessoas: 1, pets: 1, nome: 'Davi e Pipoca' }),
-    'Oi! Quero um orçamento.\n\nModelo: Caricatura\nQuem vai: 1 pessoa e 1 pet\nNome na base: Davi e Pipoca\n\nVou mandar a foto aqui embaixo.\n\n(Vim pelo site: montar)');
+    'Oi! Quero um orçamento.\n\nModelo: Caricatura\nQuem vai: 1 pessoa e 1 pet\nNome na base: Davi e Pipoca\n\n(Vim pelo site: montar)');
   assert.match(mensagem({ estilo: 'realista', pessoas: 2, pets: 0, nome: ' ' }), /ainda vou escolher/);
 });
 test('link do WhatsApp', () => {
@@ -41,7 +41,7 @@ test('prazo: 15 dias úteis no normal, 7 corridos no urgente, na virada do ano t
   assert.deepEqual([c('', 'normal'), c('2027-01-25', 'normal'), c('2027-01-18', 'normal'), c('2027-01-17', 'normal'), c('2027-01-02', 'normal'), c('2027-01-01', 'normal')], ['', '', 'justa', 'so-urgente', 'so-urgente', 'cedo']);
   assert.deepEqual([c('2027-01-02', 'urgente'), c('2027-01-17', 'urgente'), c('2027-01-18', 'urgente'), c('2027-01-01', 'urgente'), c('0002-01-01', 'urgente')], ['', '', 'sobra', 'cedo', 'incompleta']);
   assert.deepEqual([trava('2027-01-17', 'normal', hoje), trava('2027-01-18', 'urgente', hoje), trava('', 'normal', hoje)], [true, false, false]);
-  assert.match(mensagem({ estilo: 'toyart', pessoas: 1, pets: 0, nome: 'Bia', prazo: 'normal', dia: '' }), /Nome na base: Bia\nPrazo: 15 a 20 dias úteis de produção\n\nVou/);
+  assert.match(mensagem({ estilo: 'toyart', pessoas: 1, pets: 0, nome: 'Bia', prazo: 'normal', dia: '' }), /Nome na base: Bia\nPrazo: 15 a 20 dias úteis de produção\n\n\(Vim/);
 });
 test('assistente entende quem vai', () => {
   assert.deepEqual(acha('quanto custa um casal com cachorro em caricatura?'), { estilo: 'caricatura', pessoas: 2, pets: 1 });
