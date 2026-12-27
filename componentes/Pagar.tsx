@@ -6,6 +6,7 @@ import { contatoAqui, cupom, useCupom, usePodeCupom } from '@/lib/guardado';
 import { marca, visita } from '@/lib/medir';
 import { ALTURAS, MODELOS, retrato } from '@/lib/modelos';
 import { Cabeca } from './Cabeca';
+import { proximo } from './Campos';
 import { Caminho } from './Caminho';
 import { abreCupom } from './Cupom';
 import { Falta } from './Falta';
@@ -31,7 +32,7 @@ async function pergunta(ref: string): Promise<Situacao | null> {
 
 type Opcoes = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { id: string; rotulo: string; valor: string; erro?: string; dica?: string; muda: (v: string) => void };
 function Dado({ id, rotulo, valor, erro, dica, muda, className = '', ...r }: Opcoes) {
-  return <div className={`dado ${className}`}><label htmlFor={id}>{rotulo}</label><input id={id} value={valor} aria-invalid={!!erro} aria-describedby={erro || dica ? `${id}-e` : undefined} onChange={(e) => muda(e.target.value)} {...r} />{(erro || dica) && <p id={`${id}-e`} className={erro ? 'erro' : 'nota'}>{erro || dica}</p>}</div>;
+  return <div className={`dado ${className}`}><label htmlFor={id}>{rotulo}</label><input id={id} value={valor} aria-invalid={!!erro} aria-describedby={erro || dica ? `${id}-e` : undefined} enterKeyHint="next" onChange={(e) => muda(e.target.value)} {...r} />{(erro || dica) && <p id={`${id}-e`} className={erro ? 'erro' : 'nota'}>{erro || dica}</p>}</div>;
 }
 
 /** Onde a pessoa está na compra. O WhatsApp é o último passo, depois de pagar. */
@@ -167,7 +168,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
   </div>{resumo}</div></div>;
 
   const opcoes = Array.from({ length: c.parcelas }, (_, i) => i + 1);
-  return <form className="pagar" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); etapa === 1 ? continua() : paga(); }}>{cabeca}<div className="larg pagar-cx">{faixa}<Trilha n={etapa - 1} />{resumo}
+  return <form className="pagar" noValidate onKeyDown={proximo} onSubmit={(e: FormEvent) => { e.preventDefault(); etapa === 1 ? continua() : paga(); }}>{cabeca}<div className="larg pagar-cx">{faixa}<Trilha n={etapa - 1} />{resumo}
     <div className="pagar-lado">
       <div key={etapa} className={`passo ${volta ? 'recua' : ''}`}>
         {etapa === 1 ? <><h1 ref={titulo} tabIndex={-1}>Quem recebe?</h1><fieldset className="folheto"><legend><Icone n="pessoa" />Seus dados</legend><div className="dados">
@@ -181,7 +182,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
             <Dado id="rua" rotulo="Rua" valor={d.rua} erro={ruim.rua} muda={mudaD('rua')} autoComplete="address-line1" maxLength={120} className="toda" />
             <Dado id="complemento" rotulo="Complemento (opcional)" valor={d.complemento} muda={mudaD('complemento')} autoComplete="address-line2" maxLength={80} className="toda" />
             <Dado id="bairro" rotulo="Bairro" valor={d.bairro} erro={ruim.bairro} muda={mudaD('bairro')} autoComplete="address-level3" maxLength={80} />
-            <Dado id="cidade" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div>{!cepAchou && <p className="nota">Entregamos em todo o Brasil. O endereço e o frete aparecem pelo CEP.</p>}
+            <Dado id="cidade" enterKeyHint="done" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div>{!cepAchou && <p className="nota">Entregamos em todo o Brasil. O endereço e o frete aparecem pelo CEP.</p>}
           <div className="envio" aria-live="polite">{envios === 'busca' ? <p className="nota">Calculando o frete</p> : envios && <><h2 className="t">Entrega</h2><div className={`blocos ${envios.length > 1 ? 'dois' : ''}`} role="group" aria-label="Entrega">{envios.map((x) => <button key={x.id} type="button" aria-pressed={envio?.id === x.id} onClick={() => setEnvio(x)}><Icone n={x.id === 2 ? 'urgente' : 'entrega'} /><strong className="t">{dinheiro(x.preco)}</strong><span>{x.nome}<br />Previsão: {porExtenso(chegaAte(x.dias))}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
             {!!c.dia && !!envio && chegaAte(envio.dias) > c.dia && <p className="nota">Pode chegar depois de {porExtenso(c.dia)}. Se a data é certa, fale com a gente antes.</p>}</>}</div></fieldset></>
         : <><h1 ref={titulo} tabIndex={-1}>Como quer pagar?</h1>
@@ -191,7 +192,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
             <Dado id="c-validade" rotulo="Validade (MM/AA)" valor={k.validade} erro={ruim['c-validade']} muda={mudaK('validade')} onBlur={saiK('validade')} inputMode="numeric" autoComplete="cc-exp" />
             <Dado id="c-ccv" rotulo="Código (CVV)" valor={k.ccv} erro={ruim['c-ccv']} muda={mudaK('ccv')} onBlur={saiK('ccv')} inputMode="numeric" autoComplete="cc-csc" />
             <Dado id="c-nome" rotulo="Nome no cartão" valor={k.nome} erro={ruim['c-nome']} muda={mudaK('nome')} onBlur={saiK('nome')} autoComplete="cc-name" autoCapitalize="characters" maxLength={60} className="toda" />
-            <Dado id="c-cpf" rotulo="CPF do titular" valor={k.cpf} erro={ruim['c-cpf']} muda={mudaK('cpf')} onBlur={saiK('cpf')} inputMode="numeric" autoComplete="off" className="toda" />
+            <Dado id="c-cpf" enterKeyHint="done" rotulo="CPF do titular" valor={k.cpf} erro={ruim['c-cpf']} muda={mudaK('cpf')} onBlur={saiK('cpf')} inputMode="numeric" autoComplete="off" className="toda" />
             {c.parcelas > 1 && <div className="dado toda"><label htmlFor="vezes">Parcelas</label><select id="vezes" value={vezes} onChange={(e) => setVezes(+e.target.value)}>{opcoes.map((n) => <option key={n} value={n}>{n}x de {dinheiro(Math.floor((c.total / n) * 100) / 100)}</option>)}</select></div>}</div></>}
           {forma === 'pix' && <p className="depois"><Icone n="pix" /><span>O código aparece aqui na tela. Pagou, a confirmação é na hora.</span></p>}
           <label className="novidades"><input type="checkbox" checked={novidades} onChange={(e) => setNovidades(e.target.checked)} />Quero receber novidades e ofertas</label>

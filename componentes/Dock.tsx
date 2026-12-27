@@ -12,7 +12,7 @@ import { Vidro } from './Vidro';
 
 /** Barra de vidro no pé do celular. Entra depois da abertura e sai da frente do formulário de empresa. */
 export function Dock({ numero }: { numero: string }) {
-  const c = usePathname(), fora = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [vem, setVem] = useState(false), [claro, setClaro] = useState(false);
+  const c = usePathname(), fora = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [vem, setVem] = useState(false), [claro, setClaro] = useState(true);
   useVidro(barra, fora);
   useEffect(() => {
     setVem(false); if (fora) return;

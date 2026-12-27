@@ -34,7 +34,7 @@ export function Topo({ numero }: { numero: string }) {
   useEffect(() => { if (proprio) return; let luz = ''; return sobreClaro((claro, y) => { const b = barra.current; if (!b) return; b.classList.toggle('no-claro', claro(40)); const n = (50 + 38 * Math.sin(y / 420)).toFixed(0); if (n !== luz && b.dataset.lente !== undefined) b.style.setProperty('--luz', luz = n); }); }, [c]);   // o brilho passeia só onde há lente: no iPhone, redesenhar o aro a cada quadro pesa na rolagem
   if (proprio) return null;   // montador e pagamento têm o cabeçalho deles, com Voltar e Sair
   const daqui = antes && antes !== '/criar' ? antes : '/';
-  return <header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
+  return <header className={`topo vidro no-claro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
     {c !== '/' && <Elo href={daqui} className="volta" aria-label={`Voltar para ${PAGINAS[daqui] ?? 'Início'}`} onClick={(e) => { if (antes === daqui) { e.preventDefault(); history.back(); } }}><Chevron /><span>{PAGINAS[daqui] ?? 'Início'}</span></Elo>}
     <Logo />
     <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, duvida(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>

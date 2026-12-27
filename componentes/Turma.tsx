@@ -19,7 +19,7 @@ export function Turma({ precos }: { precos: boolean }) {
     <div className="turma" data-surge>
       <div className={`turma-palco ${o.cor}`} role="group" aria-label={`Foto e boneco: ${o.n}`}>
         <div className="turma-troca" key={i}>
-          <figure className="turma-foto"><img src={`/img/${o.foto}-480.webp`} srcSet={`/img/${o.foto}-480.webp 480w, /img/${o.foto}-900.webp 900w`} sizes="(min-width: 900px) 260px, 38vw" width="480" height="640" alt="Foto de exemplo" loading="lazy" /></figure>
+          <figure className="turma-foto"><img src={`/img/${o.foto}-480.webp`} srcSet={`/img/${o.foto}-240.webp 240w, /img/${o.foto}-480.webp 480w, /img/${o.foto}-900.webp 900w`} sizes="(min-width: 900px) 248px, (min-width: 600px) 206px, 31vw" width="480" height="640" alt="Foto de exemplo" loading="lazy" /></figure>
           <i className="turma-seta" aria-hidden="true"><Seta /></i>
           {o.fig ? <Figura nome={o.fig} alt={o.alt} classe={`turma-fig ${o.fig}`} sizes="(min-width: 900px) 420px, 52vw" /> : <img className="turma-fig familia" src="/img/turma-familia.webp" width="702" height="618" alt={o.alt} loading="lazy" decoding="async" />}
         </div>

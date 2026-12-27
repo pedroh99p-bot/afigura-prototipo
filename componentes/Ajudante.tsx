@@ -8,7 +8,7 @@ import { Seta, Whats } from './Icones';
 import { Elo } from './Passagem';
 
 export const abreAjuda = () => dispatchEvent(new Event('ajuda'));
-const Rosto = () => <span className="rosto" aria-hidden="true"><img src="/img/m-lu.webp" alt="" width="190" height="323" /></span>;
+const Rosto = () => <span className="rosto" aria-hidden="true"><img src="/img/m-lu.webp" alt="" width="190" height="323" loading="lazy" /></span>;
 export const BotaoAjuda = ({ curto = false }: { curto?: boolean }) => <button type="button" className={curto ? 'ajuda-curto' : 'botao claro-b'} aria-label={curto ? 'Tirar uma dúvida' : undefined} onClick={abreAjuda}>{curto ? <Icone n="duvida" /> : <><Rosto />Tirar dúvida</>}</button>;
 
 const RAPIDAS: [string, string, string][] = [['preco', 'Preço', 'Quanto custa?'], ['tamanho', 'Tamanho', 'Qual é o tamanho?'], ['prazo', 'Prazo', 'Quanto tempo leva?'], ['foto', 'Foto', 'Que foto eu mando?'], ['aprova', 'Prévia', 'Vejo antes de ficar pronto?'], ['empresa', 'Empresas', 'Faz para empresas?']];
