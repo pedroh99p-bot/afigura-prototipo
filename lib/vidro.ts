@@ -22,7 +22,7 @@ function lente(el: HTMLElement, id: string) {
   const f = document.getElementById(id) ?? casa().appendChild(document.createElementNS(SVG, 'filter')); f.id = id;
   for (const [a, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(a, String(v));
   f.innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="s"/>${cor(1, 1.12, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${cor(2, 1, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${cor(3, .88, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feBlend in="c1" in2="c2" mode="screen" result="rg"/><feBlend in="rg" in2="c3" mode="screen"/>`;
-  el.style.backdropFilter = `url(#${id}) saturate(1.5)`;
+  el.style.backdropFilter = `url(#${id}) saturate(1.5)`; el.dataset.lente = '';
 }
 /** `quando` muda quando a peça volta para a tela. */
 export function useVidro(ref: RefObject<HTMLElement | null>, quando: unknown = 0) {
@@ -30,7 +30,7 @@ export function useVidro(ref: RefObject<HTMLElement | null>, quando: unknown = 0
     const el = ref.current; if (!el || !entorta()) return;
     const id = `lente-${++serie}`; let t: ReturnType<typeof setTimeout>;
     const faz = () => { clearTimeout(t); t = setTimeout(() => lente(el, id), 120); }, ro = new ResizeObserver(faz); ro.observe(el);
-    return () => { ro.disconnect(); clearTimeout(t); document.getElementById(id)?.remove(); el.style.backdropFilter = ''; };
+    return () => { ro.disconnect(); clearTimeout(t); document.getElementById(id)?.remove(); el.style.backdropFilter = ''; delete el.dataset.lente; };
   }, [quando]);
 }
 /** Diz, a cada rolagem, se a peça está sobre uma parte clara ou escura da página. Mede só quando a página muda de tamanho. */

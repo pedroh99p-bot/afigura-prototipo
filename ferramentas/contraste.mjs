@@ -1,0 +1,13 @@
+// Mede o contraste de todo texto sobre fundo liso, nos temas claro e escuro: node ferramentas/contraste.mjs
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+const U = process.env.SITE ?? 'http://localhost:4311', pags = [...JSON.parse(readFileSync('seo/paginas.json', 'utf8')).map((p) => p.url), '/pagar?estilo=toyart&pessoas=1&pets=0', '/criar?passo=foto', '/criar?passo=prazo', '/trocas', '/privacidade'];
+const b = await chromium.launch({ channel: 'chrome' }); let ruim = 0;
+for (const tema of ['light', 'dark']) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: tema, reducedMotion: 'reduce' }), p = await c.newPage(); const vistos = new Set();
+  for (const u of pags) { await p.goto(U + u); await p.waitForTimeout(500);
+    const l = await p.evaluate(() => { const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), cor = (t) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = t; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, sobre = (f, t) => [0, 1, 2].map((i) => t[i] * t[3] + f[i] * (1 - t[3])).concat(1), lum = (c) => c.slice(0, 3).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+      const r = []; for (const e of document.querySelectorAll('body *')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const s = getComputedStyle(e), q = e.getBoundingClientRect(); if (!q.width || s.visibility === 'hidden' || +s.opacity < .9 || e.closest('noscript,[hidden],[inert],.vidro,.ab-tela')) continue;
+        const pilha = []; let a = e, liso = true; for (; a; a = a.parentElement) { const k = getComputedStyle(a), f = cor(k.backgroundColor); if (k.backgroundImage !== 'none' && !/data:/.test(k.backgroundImage) && f[3] < 1) { liso = false; break; } pilha.push(f); if (f[3] === 1) break; } if (!liso) continue;
+        let f = [255, 255, 255, 1]; for (const x of pilha.reverse()) f = sobre(f, x); const t = sobre(f, cor(s.color)), [m, n] = [lum(f), lum(t)].sort((x, y) => y - x), ct = (m + .05) / (n + .05), grande = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700); if (ct < (grande ? 3 : 4.5)) r.push(`${ct.toFixed(1)} ${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 30)}"`); } return r; });
+    for (const x of l) if (!vistos.has(x)) { vistos.add(x); ruim++; console.log(tema, u, x); } } await c.close(); }
+await b.close(); console.log(ruim ? `${ruim} problema(s)` : 'tudo certo');
