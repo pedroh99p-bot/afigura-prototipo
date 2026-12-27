@@ -42,7 +42,7 @@ med = {}
 for nome, n in (('bia-toyart', 'bia-toy'), ('bia-caricatura', 'bia-caricatura'), ('bia-realista', 'bia-realista'), ('pipoca', 'pipoca-toy'), ('casal', 'casal-toy'), ('rita-e-tom', 'rita-e-tom')):
     if not os.path.exists(f'{G}/{n}.png'): print('falta', n); continue
     p = pecas(tira_azul(abre(G, n)), 1)[0]
-    for h in (480, 640, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-{nome}-{h}.webp', quality=82, method=6)
+    for h in (320, 480, 640, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-{nome}-{h}.webp', quality=82, method=6)
     med['r-' + nome] = q.size
 
 # elenco sem base, para o montador e para as fileiras
@@ -60,7 +60,7 @@ json.dump(med, open('dados/medidas.json', 'w'), separators=(',', ':'))
 # empresas: a funcionária com a caixa, a equipe e a caixa aberta (empresa inventada)
 med = json.load(open('dados/medidas.json'))
 p = pecas(tira_azul(abre(G, 'emp-renata')), 1)[0]
-for h in (480, 640, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-empresa-{h}.webp', quality=82, method=6)
+for h in (320, 480, 640, 900): q = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); q.save(f'{S}/r-empresa-{h}.webp', quality=82, method=6)
 med['r-empresa'] = q.size
 ps = pecas(tira_azul(abre(G, 'emp-equipe')), 4); e = 560 / max(x.height for x in ps)
 for i, x in enumerate(ps): x = x.resize((round(x.width * e), round(x.height * e)), Image.LANCZOS); x.save(f'{S}/e-{i}.webp', quality=82, method=6); med[f'e-{i}'] = x.size
