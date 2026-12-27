@@ -1,0 +1,37 @@
+// Asaas de mentira para testar a tela sem conta e sem dinheiro: node ferramentas/asaas-falso.mjs  (porta 4399)
+// Cartões do guia do Asaas: 5184019740373151 e 4916561358240741 recusam; 6011665074930565 cai em análise; 347175696623141 aprova, mas a resposta não chega.
+import http from 'node:http';
+const cli = new Map(), pag = [], log = []; let n = 0;
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+http.createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://x'), p = u.pathname.replace('/v3', ''), v = (c, s = 200) => { r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(c)); }, erro = (code, description, s = 400) => v({ errors: [{ code, description }] }, s);
+  let t = ''; for await (const x of q) t += x; const b = t ? JSON.parse(t) : {};
+  if (p === '/_log') return v({ log, pag, cli: [...cli.values()] });
+  if (p === '/_zera') { cli.clear(); pag.length = log.length = 0; return v({}); }
+  if (p === '/_paga') { pag.filter((x) => x.billingType === 'PIX' && !x.deleted).forEach((x) => { x.status = 'RECEIVED'; }); return v({}); }
+  if (p === '/_aprova') { pag.forEach((x) => { if (x.status === 'AWAITING_RISK_ANALYSIS') x.status = 'CONFIRMED'; }); return v({}); }
+  log.push(`${q.method} ${p}`);
+  if (!q.headers.access_token?.startsWith('$aact_')) return erro('invalid_access_token', 'A chave de API fornecida é inválida', 401);
+  if (!q.headers['user-agent']) return erro('user_agent_not_found', 'Falta o User-Agent');
+  if (p === '/customers' && q.method === 'GET') return v({ data: [...cli.values()].filter((c) => c.externalReference === u.searchParams.get('externalReference')) });
+  if (p === '/customers') { if (!b.name || !b.cpfCnpj) return erro('invalid_object', 'O campo CPF ou CNPJ é obrigatório.'); if (b.email?.startsWith('ruim')) return erro('invalid_email', 'O email informado é inválido.'); const c = { id: `cus_${++n}`, ...b }; cli.set(c.id, c); return v(c); }
+  if (/^\/customers\/[^/]+\/notifications$/.test(p)) return v({ data: ['PAYMENT_CREATED', 'PAYMENT_RECEIVED', 'PAYMENT_OVERDUE'].map((event, i) => ({ id: `not_${i}`, event })) });
+  if (/^\/customers\//.test(p)) { Object.assign(cli.get(p.split('/')[2]), b); return v({}); }
+  if (p === '/notifications/batch') { log.push('avisos ' + b.notifications.map((x) => +x.enabled).join('')); return v({}); }
+  if (p === '/payments' && q.method === 'GET') return v({ data: pag.filter((x) => x.externalReference === u.searchParams.get('externalReference') && !x.deleted) });
+  if (p === '/payments') {
+    if (!cli.has(b.customer) || !/^\d{4}-\d\d-\d\d$/.test(b.dueDate) || (!b.value && !(b.totalValue && b.installmentCount > 1)) || (b.value && b.installmentCount)) return erro('invalid_object', 'Cobrança incompleta.');
+    const { creditCard: k, creditCardHolderInfo: h, ...resto } = b, novo = (status) => { const x = { id: `pay_${++n}`, status, ...resto, value: b.value ?? b.totalValue / b.installmentCount }; pag.push(x); return x; };
+    if (b.billingType === 'PIX') return v(novo('PENDING'));
+    if (!k?.number || !k.ccv || k.expiryYear?.length !== 4 || !h?.cpfCnpj || !h.postalCode || !h.addressNumber || !h.phone || !b.remoteIp) return erro('invalid_creditCard', 'Dados do cartão incompletos.');
+    await new Promise((ok) => setTimeout(ok, 500));
+    if (['5184019740373151', '4916561358240741'].includes(k.number)) return erro('invalid_creditCard', 'Transação não autorizada. Verifique os dados do cartão de crédito e tente novamente.');
+    if (k.number === '347175696623141') { novo('CONFIRMED'); return q.socket.destroy(); }
+    return v(novo(k.number.startsWith('6011') ? 'AWAITING_RISK_ANALYSIS' : 'CONFIRMED'));
+  }
+  const id = p.split('/')[2], x = pag.find((y) => y.id === id);
+  if (!x) return erro('not_found', '', 404);
+  if (p.endsWith('/pixQrCode')) return v({ encodedImage: PNG, payload: `00020126580014br.gov.bcb.pix0136teste-${id}5204000053039865406${x.value}5802BR6304ABCD`, expirationDate: '2027-12-31' });
+  if (q.method === 'DELETE') { if (x.status === 'RECEIVED') return erro('invalid_action', 'Cobrança já paga.'); x.deleted = true; return v({ deleted: true }); }
+  v(x);
+}).listen(4399, () => console.log('asaas falso na 4399'));

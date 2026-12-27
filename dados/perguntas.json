@@ -18,8 +18,8 @@
   {
    "id": "previa",
    "icone": "aprova",
-   "p": "Eu vejo antes de pagar?",
-   "r": "Vê. A prévia chega no WhatsApp, sem custo. Só paga depois de aprovar.",
+   "p": "Eu vejo antes de ficar pronto?",
+   "r": "A prévia chega no WhatsApp, e a gente só imprime depois que você aprova.",
    "busca": "\\b(previa|antes de pagar|ver antes|vejo|aprov\\w+|amostra|simulacao|ajustes?|mudar|corrigir)\\b"
   },
   {
@@ -111,7 +111,7 @@
    "id": "pagamento",
    "icone": "cartao",
    "p": "Como eu pago?",
-   "r": "Só depois de aprovar a prévia. A forma de pagamento a gente combina no WhatsApp.",
+   "r": "{{pagamento}}",
    "busca": "\\b(pag\\w+|pix|cartao|parcel\\w+|boleto|credito|debito)\\b",
    "so_ajuda": true
   },

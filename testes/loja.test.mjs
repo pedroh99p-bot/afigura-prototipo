@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { acha, responde } from '../lib/ajuda.mjs';
+import { cartaoValido, compra, cpfValido, descricao, MASCARA, validadeBoa } from '../lib/pagar.mjs';
 import { checaDia, diaMinimo, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
 const json = (f) => JSON.parse(readFileSync(new URL(`../dados/${f}.json`, import.meta.url)));
 test('preço bate com todos os casos da semente', () => {
@@ -57,4 +58,16 @@ test('assistente responde o que o site sabe', () => {
   for (const [t, e] of [['Qual o tamanho?', 'tamanho'], ['quantos cm tem', 'tamanho'], ['Quanto tempo demora?', 'prazo'], ['qual o prazo?', 'prazo'], ['preciso urgente', 'urgente'], ['fica pronto em uma semana?', 'urgente'], ['é um presente de emergência', 'urgente'], ['que foto eu mando', 'foto'], ['vcs guardam minha foto?', 'privacidade'], ['é um funko?', 'funko'], ['aceita pix?', 'pagamento'], ['entrega em Niterói?', 'frete'], ['tem desconto no preço?', 'desconto'], ['fazem brinde para empresa com logo?', 'empresa'], ['veio quebrado', 'quebrou'], ['posso devolver?', 'trocas'], ['vejo antes de pagar?', 'previa'], ['quero falar com um atendente', 'humano'], ['fica parecido?', 'igual'], ['tem nome na base?', 'nome'], ['como funciona', 'como']]) assert.equal(id(t)[0], e, t);
   assert.deepEqual(id('quanto custa e quanto tempo leva?'), ['conta', 'prazo']);
   assert.equal(p('vocês vendem geladeira?')[0].acoes[0].leva, true); assert.deepEqual(p('  ?! '), []);
+});
+test('pagamento: CPF, cartão e validade', () => {
+  assert.deepEqual(['249.715.637-92', '24971563791', '11111111111', ''].map(cpfValido), [true, false, false, false]);
+  assert.deepEqual(['4539 6560 4839 2220', '4539656048392221', '347175696623141', '0000000000000000'].map(cartaoValido), [true, false, true, false]);
+  const fim = new Date(2026, 11, 31); assert.deepEqual(['12/26', '11/26', '13/27', '01/27'].map((v) => validadeBoa(v, fim)), [true, false, false, true]);
+  assert.equal(MASCARA.fone('+55 21 99999-9999'), '(21) 99999-9999');
+});
+test('compra: preço sai da tabela; urgente e data apertada pedem orçamento', () => {
+  const p = json('produtos'), hoje = new Date(2026, 11, 26), c = (x, l = { frete: null, parcelas_sem_juros: 3 }) => compra(p, l, x, hoje);
+  assert.equal(c({ estilo: 'caricatura', pessoas: 2, pets: 1 }).total, 469); assert.equal(c({ estilo: 'toyart', pessoas: 1, pets: 0, total: 1 }).total, 169); assert.equal(c({ pessoas: 1 }, { frete: 29.9 }).total, 198.9);
+  assert.deepEqual([c({ prazo: 'urgente' }), c({ dia: '2027-01-12' }), c({ dia: 'x' }), c({ dia: '2026-01-01' })], [null, null, null, null]); assert.equal(c({ dia: '2027-02-10' }).dia, '2027-02-10');
+  const ref = '3f9a2c10-0000-4000-8000-000000000000'; assert.equal(descricao(c({ pessoas: 1, nome: 'Bia\n<b>' }), ref), 'Pedido AF-3F9A2C | Modelo: Toy Art | Quem vai: 1 pessoa | Nome na base: Bia b | Frete: à parte');
 });

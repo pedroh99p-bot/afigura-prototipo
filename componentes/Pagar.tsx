@@ -1,0 +1,163 @@
+'use client';
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
+import { ESTILOS, linkWhats, pedido, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
+import { CAMPOS, CAMPOS_CARTAO, codigo, compra, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Falha, type Situacao } from '@/lib/pagar.mjs';
+import { MODELOS } from '@/lib/modelos';
+import { BotaoAjuda } from './Ajudante';
+import { Icone } from './Icone';
+import { Certo, Seta, Voltar, Whats } from './Icones';
+import { Elo } from './Passagem';
+
+type Loja = { frete: number | null; parcelas_sem_juros: number };
+type Guardado = { ref: string; hora: number; tela: Situacao };
+const VAZIO: Dados = { nome: '', cpf: '', email: '', fone: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '' };
+const SEM_CARTAO: Cartao = { numero: '', validade: '', ccv: '', nome: '', cpf: '' };
+const GAVETA = 'afigura-pedido', DIA = 86_400_000;
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Guarda só o número do pedido e o Pix, para a pessoa ir ao banco e voltar. CPF, endereço e cartão nunca ficam no aparelho. */
+const guarda = (q: string, g: Guardado | null) => { try { if (g) localStorage.setItem(GAVETA, JSON.stringify({ q, ...g })); else localStorage.removeItem(GAVETA); } catch { /* navegação privada */ } };
+const pega = (q: string): Guardado | null => { try { const g = JSON.parse(localStorage.getItem(GAVETA) ?? 'null'); return g?.q === q && REF.test(g.ref) && Date.now() - g.hora < DIA ? g : null; } catch { return null; } };
+
+async function pergunta(ref: string): Promise<Situacao | null> {
+  try { const r = await fetch(`/api/pagar?ref=${ref}`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+
+type Opcoes = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { id: string; rotulo: string; valor: string; erro?: string; muda: (v: string) => void };
+function Dado({ id, rotulo, valor, erro, muda, className = '', ...r }: Opcoes) {
+  return <div className={`dado ${className}`}><label htmlFor={id}>{rotulo}</label><input id={id} value={valor} aria-invalid={!!erro} aria-describedby={erro ? `${id}-e` : undefined} onChange={(e) => muda(e.target.value)} {...r} />{erro && <p id={`${id}-e`} className="erro">{erro}</p>}</div>;
+}
+
+/** Pagamento dentro do site: dados e entrega, depois Pix ou cartão. A cobrança nasce no servidor (app/api/pagar), com o preço calculado lá. */
+export function Pagar({ numero, produtos, loja, teste }: { numero: string; produtos: unknown; loja: Loja; teste: boolean }) {
+  const [c, setC] = useState<Compra | null | undefined>(undefined), [q, setQ] = useState(''), [ref, setRef] = useState(''), [etapa, setEtapa] = useState(1), [volta, setVolta] = useState(false);
+  const [d, setD] = useState(VAZIO), [k, setK] = useState(SEM_CARTAO), [vezes, setVezes] = useState(1), [forma, setForma] = useState<'pix' | 'cartao'>('pix');
+  const [ruim, setRuim] = useState<Record<string, string>>({}), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false);
+  const titulo = useRef<HTMLHeadingElement>(null), cepVisto = useRef('');
+
+  useEffect(() => {
+    const s = new URLSearchParams(location.search); s.delete('etapa');
+    const texto = s.toString(), g = pega(texto);
+    setQ(texto); setC(compra(produtos, loja, Object.fromEntries(s))); setRef(g?.ref ?? crypto.randomUUID()); if (g) setTela(g.tela);
+    const f = () => { setVolta(true); setEtapa(new URLSearchParams(location.search).get('etapa') === '2' ? 2 : 1); };
+    if (new URLSearchParams(location.search).has('etapa')) history.replaceState(history.state, '', `/pagar?${texto}`);   // recarregou no meio: os dados não ficam guardados, começa da primeira
+    addEventListener('popstate', f); return () => removeEventListener('popstate', f);
+  }, []);
+  const topo = () => requestAnimationFrame(() => { scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); });
+  const mostra = (s: Situacao | null) => { setTela(s); guarda(q, s && { ref, hora: Date.now(), tela: s }); topo(); };
+
+  // com o Pix na tela (ou o cartão em análise), confere sozinho se o pagamento entrou
+  const esperando = tela?.estado === 'aguarda' || tela?.estado === 'analise';
+  useEffect(() => {
+    if (!esperando || !ref) return;
+    let vivo = true, n = 0, t: ReturnType<typeof setTimeout>;
+    const olha = async () => {
+      clearTimeout(t);
+      if (document.visibilityState === 'visible') { const s = await pergunta(ref); n++; if (!vivo) return; if (s && s.estado !== 'aguarda' && s.estado !== tela!.estado) { if (s.estado === 'nada') { novo(); setAviso(tela!.estado === 'analise' ? 'O pagamento não foi aprovado. Tente outro cartão ou Pix.' : 'Esse Pix não vale mais. Gere outro.'); } else mostra(s); return; } }
+      if (n < 150) t = setTimeout(olha, n < 60 ? 5000 : 15_000);
+    };
+    const voltou = () => { if (document.visibilityState === 'visible') { n = Math.min(n, 60); olha(); } };
+    olha(); document.addEventListener('visibilitychange', voltou);
+    return () => { vivo = false; clearTimeout(t); document.removeEventListener('visibilitychange', voltou); };
+  }, [esperando, ref]);
+
+  const novo = () => { guarda(q, null); setRef(crypto.randomUUID()); setTela(null); };
+  const conserta = (campo: string) => setRuim((r) => { const { [campo]: _, ...resto } = r; return resto; });
+  const mudaD = (campo: keyof Dados) => (v: string) => { const x = MASCARA[campo] && campo !== 'numero' ? MASCARA[campo](v) : v; setD((a) => ({ ...a, [campo]: x })); conserta(campo); if (campo === 'cep') buscaCep(x); };
+  const mudaK = (campo: keyof Cartao) => (v: string) => { setK((a) => ({ ...a, [campo]: MASCARA[campo] ? MASCARA[campo](v) : v })); conserta(`c-${campo}`); };
+  const sai = (campo: keyof Dados) => () => { if (d[campo]) { const e = erros(CAMPOS, d)[campo]; if (e) setRuim((r) => ({ ...r, [campo]: e })); } };
+  const saiK = (campo: keyof Cartao) => () => { if (k[campo]) { const e = erros(CAMPOS_CARTAO, k)[campo]; if (e) setRuim((r) => ({ ...r, [`c-${campo}`]: e })); } };
+
+  async function buscaCep(v: string) {
+    const cep = digitos(v); if (cep.length !== 8 || cep === cepVisto.current) return;
+    cepVisto.current = cep;
+    try {
+      const j = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: AbortSignal.timeout(5000) })).json();
+      if (cepVisto.current !== cep) return;
+      if (j.erro) setRuim((r) => ({ ...r, cep: 'Não achamos esse CEP. Confira ou preencha o endereço.' }));
+      else { setD((a) => ({ ...a, rua: j.logradouro || a.rua, bairro: j.bairro || a.bairro, cidade: `${j.localidade} - ${j.uf}` })); ['cep', 'rua', 'bairro', 'cidade'].forEach(conserta); requestAnimationFrame(() => document.getElementById(j.logradouro ? 'numero' : 'rua')?.focus()); }
+    } catch { /* sem a consulta, a pessoa preenche na mão */ }
+    setCepAchou(true);
+  }
+  const foca = (r: Record<string, string>) => { setRuim(r); if (Object.keys(r).some((x) => ['rua', 'bairro', 'cidade', 'numero'].includes(x))) setCepAchou(true); requestAnimationFrame(() => document.querySelector<HTMLElement>('.pagar [aria-invalid=true]')?.focus()); };
+
+  function continua() {
+    const r = erros(CAMPOS, d); if (r.cep && !cepAchou) for (const x of ['rua', 'numero', 'bairro', 'cidade']) delete r[x];   // um passo de cada vez: o endereço abre depois do CEP
+    if (Object.keys(r).length) return foca(r);
+    setK((a) => ({ ...a, cpf: a.cpf || d.cpf })); setRuim({}); setAviso(''); setVolta(false); setEtapa(2); history.pushState(null, '', `/pagar?${q}${q && '&'}etapa=2`); topo();
+  }
+  async function paga() {
+    if (!c || ocupado) return;
+    if (forma === 'cartao') { const r = Object.fromEntries(Object.entries(erros(CAMPOS_CARTAO, k)).map(([n, e]) => [`c-${n}`, e])); if (Object.keys(r).length) return foca(r); }
+    setAviso(''); setOcupado(forma === 'pix' ? 'Gerando o Pix' : 'Falando com o banco');
+    let r: Situacao | Falha;
+    try {
+      const resp = await fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, forma, total: c.total, pedido: Object.fromEntries(new URLSearchParams(q)), dados: d, ...(forma === 'cartao' && { cartao: k, vezes }) }) });
+      r = await resp.json();
+    } catch { r = { erro: 'incerto', frase: '' }; }
+    if ('erro' in r && r.erro === 'incerto') r = await confere(r);
+    setOcupado('');
+    if ('erro' in r) { setAviso(r.frase); requestAnimationFrame(() => document.querySelector('.falha')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); return; }
+    setK({ ...SEM_CARTAO, cpf: d.cpf }); mostra(r);
+  }
+  /** A internet caiu no meio: antes de deixar tentar de novo, pergunta se a cobrança entrou. */
+  async function confere(f: Falha): Promise<Situacao | Falha> {
+    setOcupado('Conferindo o pagamento'); let respondeu = false;
+    for (let i = 0; i < 8; i++) { await espera(4000); const s = await pergunta(ref); if (s) { respondeu = true; if (s.estado === 'pago' || s.estado === 'analise') return s; if (s.estado === 'aguarda') break; } }
+    return { ...f, frase: respondeu ? 'A conexão caiu, e nada foi cobrado. Pode tentar de novo.' : 'Não deu para confirmar o pagamento. Antes de tentar de novo, fale com a gente no WhatsApp.' };
+  }
+  const copia = async () => { try { await navigator.clipboard.writeText(tela!.pix!.codigo); } catch { const x = document.getElementById('pix-codigo') as HTMLTextAreaElement; x.select(); document.execCommand('copy'); } setCopiou(true); setTimeout(() => setCopiou(false), 2500); };
+
+  if (c === undefined) return <div className="pagar" />;
+  if (c === null) return <section className="sec pagar-fim"><div className="larg"><h1>Vamos montar de novo?</h1><p className="guia">Esse pedido não dá para comprar direto.</p><p><Elo className="botao impresso" href="/criar"><Icone n="toyart" />Montar meu boneco</Elo></p></div></section>;
+
+  const figura = c.pessoas ? MODELOS.find((m) => m.id === c.estilo)! : MODELOS[3], montar = `/criar?${q}&passo=4`, zap = linkWhats(numero, tela ? mensagemPago(c, ref) : pedido([`Modelo: ${ESTILOS[c.estilo]}`, `Quem vai: ${quem(c.pessoas, c.pets)}`], 'pagamento'));
+  const resumo = <aside className="resumo" aria-label="Seu pedido"><img className={figura.cor} src={`/img/r-${c.estilo === 'toyart' && c.pessoas === 2 && !c.pets ? 'casal' : figura.figura}-480.webp`} alt="" width="104" height="120" />
+    <div><p className="t">{ESTILOS[c.estilo]}</p><p>{quem(c.pessoas, c.pets)}</p>{c.nome && <p>Na base: {c.nome}</p>}<p>{c.dia ? `Para ${porExtenso(c.dia)}` : `${PRODUCAO.normal} de produção`}</p></div>
+    <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div><div><dt>Frete</dt><dd>{c.frete === null ? 'à parte' : c.frete ? dinheiro(c.frete) : 'grátis'}</dd></div><div className="soma"><dt>Total agora</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
+    {c.frete === null && <p className="nota">O frete é calculado pelo seu CEP e combinado no WhatsApp.</p>}</aside>;
+  const faixa = teste && <p className="teste">Modo de teste: nenhum valor é cobrado.</p>;
+
+  if (tela) return <div className="pagar"><div className="larg pagar-cx">{faixa}<div className="passo" key={tela.estado}>
+    {tela.estado === 'aguarda' ? <><h1 ref={titulo} tabIndex={-1}>Pague com Pix</h1>
+      <div className="pix">{tela.pix && <><img src={`data:image/png;base64,${tela.pix.imagem}`} alt="Código QR do Pix" width="240" height="240" />
+        <div><p className="pix-valor t">{dinheiro(c.total)}</p><label className="sr" htmlFor="pix-codigo">Pix copia e cola</label><textarea id="pix-codigo" readOnly rows={3} value={tela.pix.codigo} onFocus={(e) => e.target.select()} />
+          <button type="button" className={`botao ${copiou ? 'ok' : ''}`} onClick={copia}>{copiou ? <><Certo />Copiado</> : 'Copiar código Pix'}</button><p className="espera" role="status"><i aria-hidden="true" />Esperando o pagamento. A tela muda sozinha.</p></div></>}</div>
+      <button type="button" className="liga" onClick={() => { setTela(null); topo(); }}>Pagar de outro jeito</button></>
+      : <div className="pago" role="status"><span className="selo-ok">{tela.estado === 'pago' ? <Certo /> : <Icone n="prazo" />}</span><h1 ref={titulo} tabIndex={-1}>{tela.estado === 'pago' ? 'Pagamento aprovado!' : 'Pagamento em análise'}</h1>
+        <p className="guia">Pedido <b>{codigo(ref)}</b>. {tela.estado === 'pago' ? 'Agora manda a foto, e a gente começa a prévia.' : 'O banco está conferindo. Pode adiantar a foto no WhatsApp.'}</p>
+        <a className="botao impresso" href={zap} target="_blank" rel="noopener"><Whats />Mandar a foto</a>{tela.estado === 'pago' && <button type="button" className="liga" onClick={() => { novo(); setEtapa(1); topo(); }}>Comprar outro</button>}</div>}
+  </div>{resumo}</div></div>;
+
+  const opcoes = Array.from({ length: c.parcelas }, (_, i) => i + 1);
+  return <form className="pagar" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); etapa === 1 ? continua() : paga(); }}><div className="larg pagar-cx">{faixa}
+    <div className="pagar-lado"><div className="progresso">{etapa === 1 ? <Elo href={montar} aria-label="Voltar ao pedido"><Voltar /></Elo> : <button type="button" aria-label="Voltar" onClick={() => history.back()}><Voltar /></button>}<ol aria-hidden="true">{[1, 2].map((i) => <li key={i} className={i <= etapa ? 'feito' : ''} />)}</ol><span>{etapa} de 2</span><a className="ajuda-curto" href={zap} target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><Whats /></a><BotaoAjuda curto /></div>
+      <div key={etapa} className={`passo ${volta ? 'volta' : ''}`}>
+        {etapa === 1 ? <><h1 ref={titulo} tabIndex={-1}>Para quem é a entrega?</h1><div className="dados">
+          <Dado id="nome" rotulo="Nome completo" valor={d.nome} erro={ruim.nome} muda={mudaD('nome')} onBlur={sai('nome')} autoComplete="name" maxLength={100} className="toda" />
+          <Dado id="cpf" rotulo="CPF" valor={d.cpf} erro={ruim.cpf} muda={mudaD('cpf')} onBlur={sai('cpf')} inputMode="numeric" autoComplete="off" />
+          <Dado id="fone" rotulo="WhatsApp com DDD" valor={d.fone} erro={ruim.fone} muda={mudaD('fone')} onBlur={sai('fone')} type="tel" autoComplete="tel-national" />
+          <Dado id="email" rotulo="E-mail" valor={d.email} erro={ruim.email} muda={mudaD('email')} onBlur={sai('email')} type="email" autoComplete="email" autoCapitalize="none" maxLength={120} className="toda" />
+          <Dado id="cep" rotulo="CEP" valor={d.cep} erro={ruim.cep} muda={mudaD('cep')} onBlur={sai('cep')} inputMode="numeric" autoComplete="postal-code" className={cepAchou ? '' : 'toda'} />
+          {cepAchou && <><Dado id="numero" rotulo="Número" valor={d.numero} erro={ruim.numero} muda={mudaD('numero')} maxLength={10} autoComplete="off" />
+            <Dado id="rua" rotulo="Rua" valor={d.rua} erro={ruim.rua} muda={mudaD('rua')} autoComplete="address-line1" maxLength={120} className="toda" />
+            <Dado id="complemento" rotulo="Complemento (opcional)" valor={d.complemento} muda={mudaD('complemento')} autoComplete="address-line2" maxLength={80} className="toda" />
+            <Dado id="bairro" rotulo="Bairro" valor={d.bairro} erro={ruim.bairro} muda={mudaD('bairro')} autoComplete="address-level3" maxLength={80} />
+            <Dado id="cidade" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div></>
+        : <><h1 ref={titulo} tabIndex={-1}>Como quer pagar?</h1>
+          <div className="blocos dois forma" role="group" aria-label="Forma de pagamento">{([['pix', 'urgente', 'Pix', 'Aprova na hora'], ['cartao', 'cartao', 'Cartão de crédito', c.parcelas > 1 ? `Até ${c.parcelas}x sem juros` : 'À vista']] as const).map(([id, i, t, s]) => <button key={id} type="button" aria-pressed={forma === id} disabled={!!ocupado} onClick={() => { setForma(id); setAviso(''); setRuim({}); }}><Icone n={i} /><strong className="t">{t}</strong><span>{s}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
+          {forma === 'cartao' && <div className="dados">
+            <Dado id="c-numero" rotulo="Número do cartão" valor={k.numero} erro={ruim['c-numero']} muda={mudaK('numero')} onBlur={saiK('numero')} inputMode="numeric" autoComplete="cc-number" className="toda" />
+            <Dado id="c-validade" rotulo="Validade (MM/AA)" valor={k.validade} erro={ruim['c-validade']} muda={mudaK('validade')} onBlur={saiK('validade')} inputMode="numeric" autoComplete="cc-exp" />
+            <Dado id="c-ccv" rotulo="Código (CVV)" valor={k.ccv} erro={ruim['c-ccv']} muda={mudaK('ccv')} onBlur={saiK('ccv')} inputMode="numeric" autoComplete="cc-csc" />
+            <Dado id="c-nome" rotulo="Nome no cartão" valor={k.nome} erro={ruim['c-nome']} muda={mudaK('nome')} onBlur={saiK('nome')} autoComplete="cc-name" autoCapitalize="characters" maxLength={60} className="toda" />
+            <Dado id="c-cpf" rotulo="CPF do titular" valor={k.cpf} erro={ruim['c-cpf']} muda={mudaK('cpf')} onBlur={saiK('cpf')} inputMode="numeric" autoComplete="off" className="toda" />
+            {c.parcelas > 1 && <div className="dado toda"><label htmlFor="vezes">Parcelas</label><select id="vezes" value={vezes} onChange={(e) => setVezes(+e.target.value)}>{opcoes.map((n) => <option key={n} value={n}>{n}x de {dinheiro(Math.floor((c.total / n) * 100) / 100)}</option>)}</select></div>}</div>}
+          <p className="seguro"><Icone n="cadeado" />Pagamento processado pelo Asaas. A gente não guarda o seu cartão.</p></>}
+        {aviso && <p className="falha" role="alert">{aviso}</p>}
+      </div>
+      {etapa === 2 && <p className="nota regras">A gente só imprime depois que você aprova a prévia. <a href="/trocas" target="_blank">Trocas</a> e <a href="/privacidade" target="_blank">privacidade</a>.</p>}
+    </div>{resumo}</div>
+    <div className="criar-pe"><p className="total">{c.frete === null ? 'mais o frete' : c.frete ? 'com o frete' : 'frete grátis'}<b className="t">{dinheiro(c.total)}</b></p><button className="botao impresso" disabled={!!ocupado} aria-live="polite">{ocupado ? <><i className="roda" aria-hidden="true" />{ocupado}</> : etapa === 1 ? <>Continuar <Seta /></> : forma === 'pix' ? 'Gerar Pix' : 'Pagar'}</button></div>
+  </form>;
+}

@@ -3,6 +3,7 @@ import produtos from '@/dados/produtos.json';
 import perguntas from '@/dados/perguntas.json';
 import paginas from '@/seo/paginas.json';
 import { linkWhats, MENSAGEM_CURTA, pedido, PRODUCAO } from './loja.mjs';
+import { conta } from './asaas';
 import type { Pergunta } from './ajuda.mjs';
 import { reais } from './modelos';
 
@@ -12,6 +13,9 @@ export const WHATS = EMPRESA.whatsapp_e164;
 export const PRODUTOS = produtos;
 /** O dono pediu para mostrar o preço de partida. `precos_confirmados` continua sendo a trava para sair do modo de teste. */
 export const MOSTRA_PRECO: boolean = loja.opcional.mostrar_precos;
+/** Compra direto no site. Liga sozinha quando a chave do Asaas existe na Vercel; sem chave, o pedido termina no WhatsApp. */
+const caixa = conta();
+export const PAGA = MOSTRA_PRECO && !!caixa, TESTE = !!caixa?.teste, LOJA = loja.opcional;
 /** Endereço completo do site. Sem isso o WhatsApp não acha a imagem do link. Na Vercel vem pronto; em casa vale o endereço local. */
 const v = process.env, casa = loja.obrigatorio_para_publicar.dominio ?? (v.VERCEL_ENV === 'production' ? v.VERCEL_PROJECT_PRODUCTION_URL : v.VERCEL_BRANCH_URL ?? v.VERCEL_URL);
 export const ENDERECO = casa ? `https://${casa}` : 'http://localhost:4311';
@@ -24,6 +28,7 @@ export const WHATS_CURTO = linkWhats(WHATS, MENSAGEM_CURTA);
 export const zap = (onde: string, ...linhas: string[]) => linkWhats(WHATS, pedido(linhas, onde));
 
 const campos: Record<string, string | null> = {
+  pagamento: PAGA ? `Aqui no site, com Pix ou cartão de crédito${LOJA.parcelas_sem_juros > 1 ? ` em até ${LOJA.parcelas_sem_juros}x sem juros` : ''}.` : 'A forma de pagamento a gente combina no WhatsApp.',
   prazo_normal: PRODUCAO.normal, prazo_urgente: PRODUCAO.urgente,
   preco_toyart: MOSTRA_PRECO ? reais(produtos.estilos[0].uma_pessoa) : null,
   preco_caricatura: MOSTRA_PRECO ? reais(produtos.estilos[1].uma_pessoa) : null,

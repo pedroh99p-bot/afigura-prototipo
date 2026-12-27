@@ -9,7 +9,7 @@ const TODAS: [string, string, string][] = [['/boneco-toy-art-personalizado', 'To
 const MENU = TODAS.filter(([, n]) => ['Toy Art', 'Caricatura', 'Realista', 'Pet', 'Empresas', 'Preços'].includes(n));
 
 export function Topo() {
-  const c = usePathname(), claro = c === '/criar', [aberto, abre] = useState(false), [cheio, setCheio] = useState(false), [some, setSome] = useState(false);
+  const c = usePathname(), claro = c === '/criar' || c === '/pagar', [aberto, abre] = useState(false), [cheio, setCheio] = useState(false), [some, setSome] = useState(false);
   useEffect(() => { abre(false); }, [c]);
   useEffect(() => {
     let antes = scrollY;

@@ -19,7 +19,7 @@
     "instagram": null,
     "cidade_uf": null,
     "horario_de_resposta": null,
-    "formas_de_pagamento": null,
+    "parcelas_sem_juros": 3,
     "frete": null,
     "mostrar_precos": true
   }

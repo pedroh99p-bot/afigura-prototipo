@@ -19,11 +19,11 @@ export function Barra({ numero }: { numero: string }) {
     const f = () => { const s = document.querySelectorAll('main section'), alvo = s[1] ?? s[0], fim = document.querySelector('.proposta, .fecho, .rodape'); setSobe(!!alvo && alvo.getBoundingClientRect().bottom < innerHeight * 0.9 && (!fim || fim.getBoundingClientRect().top > innerHeight * 0.8)); };
     f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); return () => { removeEventListener('scroll', f); removeEventListener('resize', f); };
   }, [c]);
-  if (c === '/criar') return null;
+  if (c === '/criar' || c === '/pagar') return null;
   return <div className={`barra ${sobe ? 'sobe' : ''}`} inert={!sobe}><a href={linkWhats(numero, pedido(PEDIDOS[c] ?? [], 'botão fixo'))} target="_blank" rel="noopener" className="botao"><Whats />WhatsApp</a><BotaoAjuda /></div>;
 }
 
-const RAPIDAS: [string, string, string][] = [['preco', 'Preço', 'Quanto custa?'], ['tamanho', 'Tamanho', 'Qual é o tamanho?'], ['prazo', 'Prazo', 'Quanto tempo leva?'], ['foto', 'Foto', 'Que foto eu mando?'], ['aprova', 'Prévia', 'Vejo antes de pagar?'], ['empresa', 'Empresas', 'Faz para empresas?']];
+const RAPIDAS: [string, string, string][] = [['preco', 'Preço', 'Quanto custa?'], ['tamanho', 'Tamanho', 'Qual é o tamanho?'], ['prazo', 'Prazo', 'Quanto tempo leva?'], ['foto', 'Foto', 'Que foto eu mando?'], ['aprova', 'Prévia', 'Vejo antes de ficar pronto?'], ['empresa', 'Empresas', 'Faz para empresas?']];
 type Fala = { eu: string } | Resposta & { pergunta?: string };
 
 /** Tira-dúvidas: responde na hora, com o que está em dados/. Não manda nada para fora. */

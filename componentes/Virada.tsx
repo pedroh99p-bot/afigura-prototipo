@@ -57,7 +57,7 @@ export function Virada({ preco }: { preco: string | null }) {
         <canvas ref={tela} aria-hidden="true" />
       </div>
       <div className="virada-veu" aria-hidden="true" />
-      <div className="cena entra"><h1>A sua foto <span className="pincel veio">vira boneco.</span></h1><p>Você aprova antes de pagar.</p><div className="acoes"><Montar preco={preco} /><a className="liga" href="#modelos" onClick={(ev) => { ev.preventDefault(); document.getElementById('modelos')?.scrollIntoView(); }}>Ver modelos</a><div className="previa" aria-hidden="true"><img src={F('pintada', 480)} alt="" width="480" height="640" /></div></div></div>
+      <div className="cena entra"><h1>A sua foto <span className="pincel veio">vira boneco.</span></h1><p>Você aprova antes de a gente imprimir.</p><div className="acoes"><Montar preco={preco} /><a className="liga" href="#modelos" onClick={(ev) => { ev.preventDefault(); document.getElementById('modelos')?.scrollIntoView(); }}>Ver modelos</a><div className="previa" aria-hidden="true"><img src={F('pintada', 480)} alt="" width="480" height="640" /></div></div></div>
       <div className="cena"><h2>Camada por camada.</h2></div>
       <div className="cena"><h2>Pintado à mão.</h2><div className="acoes"><Montar preco={preco} /></div></div>
       <div className="desce" aria-hidden="true">Desce para ver <Desce /></div>

@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev -p 4310",
-    "build": "next build && node ferramentas/pos-build.mjs",
-    "start": "node ferramentas/servidor.mjs 4311",
+    "build": "next build",
+    "start": "next start -p 4311",
     "test": "node --test \"testes/*.test.mjs\""
   },
   "dependencies": {
