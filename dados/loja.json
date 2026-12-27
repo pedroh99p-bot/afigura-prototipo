@@ -9,8 +9,8 @@
     "razao_social": "Guilherme Luth Lino Oliveira",
     "cnpj_ou_cpf": "CNPJ 70.661.122/0001-04",
     "endereco": "Beco do Ouro, 06, Rio de Janeiro - RJ, CEP\u00a022641\u2011504",
-    "email": null,
-    "precos_confirmados": false,
+    "email": "da.figura@gmail.com",
+    "precos_confirmados": true,
     "prazo_de_producao_dias_uteis": null,
     "alturas_confirmadas": false,
     "base_e_filamento_confirmados": false
