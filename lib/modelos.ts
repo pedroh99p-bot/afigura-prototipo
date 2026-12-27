@@ -13,6 +13,7 @@ export const MODELOS: Modelo[] = [
 export const PEDIDOS: Record<string, string[]> = {
   '/boneco-toy-art-personalizado': ['Modelo: Toy Art'], '/boneco-caricatura-personalizado': ['Modelo: Caricatura'], '/boneco-realista-personalizado': ['Modelo: Realista'],
   '/boneco-pet-personalizado': ['Modelo: Pet'], '/boneco-casal-personalizado': ['Quem vai: casal'], '/boneco-familia-personalizado': ['Quem vai: família'],
+  '/topo-de-bolo-personalizado': ['Ocasião: Casamento', 'Quem vai: casal'], '/boneco-formatura-personalizado': ['Ocasião: Formatura'],
 };
 export const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`;
 /** Preço de partida já escrito, ou null quando não existe. */

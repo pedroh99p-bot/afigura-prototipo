@@ -11,9 +11,9 @@
     "endereco": "Beco do Ouro, 06, Rio de Janeiro - RJ, CEP\u00a022641\u2011504",
     "email": "da.figura@gmail.com",
     "precos_confirmados": true,
-    "prazo_de_producao_dias_uteis": null,
-    "alturas_confirmadas": false,
-    "base_e_filamento_confirmados": false
+    "prazo_de_producao_dias_uteis": "15 a 20",
+    "alturas_confirmadas": true,
+    "base_e_filamento_confirmados": true
   },
   "opcional": {
     "pagar_no_site": true,

@@ -21,6 +21,14 @@ export const CONTEUDO: Record<string, Conteudo> = {
     guia: 'Com os nomes ou a data de vocês.', preco: ['toyart', 2, 0, 'Os dois em Toy Art'], figura: ['casal', 'Casal de mãos dadas em Toy Art, em base preta com os nomes Lia e Theo', 'mostarda'], criar: '/criar?pessoas=2&pets=0', icone: 'casal',
     itens: [['alianca', 'Vai no topo do bolo'], ['base', 'Nomes ou data'], ['foto', 'Uma foto de cada serve'], ['presente', 'Pronto para presente']], extra: { titulo: 'Da foto para a estante', foto: ['casal-foto', 'Foto do casal no calçadão, com a mesma roupa que aparece no boneco'] }, perguntas: ['junto', 'nome', 'prazo'],
   },
+  '/topo-de-bolo-personalizado': {
+    guia: 'De véu, terno ou como vocês forem.', preco: ['toyart', 2, 0, 'Os dois em Toy Art'], figura: ['noivos', 'Noiva de buquê e noivo de terno em Toy Art, em base preta com os nomes Ana e Rui', 'tijolo'], criar: '/criar?ocasiao=casamento&pessoas=2&pets=0', icone: 'alianca',
+    itens: [['alianca', 'Com a roupa da festa'], ['base', 'Nomes ou data'], ['pet', 'O pet pode ir junto'], ['presente', 'Depois fica na estante']], extra: { titulo: 'Você aprova antes', foto: ['p-aprova', 'Prévia do boneco no celular, esperando a aprovação'] }, perguntas: ['prazo', 'previa', 'junto'], fecho: 'Quando é a festa?',
+  },
+  '/boneco-formatura-personalizado': {
+    guia: 'Com o canudo na mão e o nome na base.', preco: ['toyart', 1, 0, 'Uma pessoa em Toy Art'], figura: ['formanda', 'Formanda de tranças em Toy Art, de beca preta, capelo e canudo, em base preta com o nome Dandara', 'mostarda'], criar: '/criar?ocasiao=formatura&pessoas=1&pets=0', icone: 'capelo',
+    itens: [['capelo', 'Beca e capelo'], ['rosto', 'O rosto de quem se formou'], ['base', 'Nome ou curso na base'], ['presente', 'Pronto para presente']], extra: { titulo: 'Pintado à mão', foto: ['p-pintura', 'Mão pintando a jaqueta de uma boneca Toy Art com um pincel fino'] }, perguntas: ['prazo', 'foto', 'nome'], fecho: 'Quem se formou?',
+  },
   '/boneco-familia-personalizado': {
     guia: 'Todo mundo na mesma base.', preco: ['toyart', 3, 0, 'Três pessoas em Toy Art'], foto: ['familia-pintada', 'Família em Toy Art: homem de barba, mulher, avó de óculos e cachorro, na base preta Nossa família'], criar: '/criar?pessoas=3&pets=0', icone: 'familia', aviso: 'Foto de criança, só enviada pelo responsável.',
     itens: [['familia', 'Até 4 pessoas'], ['pet', 'Até 3 pets'], ['foto', 'Uma foto de cada serve'], ['base', 'Nome da família']], extra: { titulo: 'Não tem foto com todos?', texto: 'Manda uma de cada.', foto: ['familia-impressa', 'A mesma família em boneco, impressa em 3D e ainda sem pintura'] }, perguntas: ['junto', 'foto', 'privacidade'], fecho: 'Junta a turma.',

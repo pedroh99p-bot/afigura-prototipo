@@ -12,7 +12,7 @@
    "id": "tamanho",
    "icone": "tamanho",
    "p": "Qual é o tamanho?",
-   "r": "O realista tem 20 cm ou mais, sem contar a base. Toy Art e caricatura são menores e cabem na mão.",
+   "r": "Toy Art e caricatura têm 12 cm. O realista tem 20 cm ou mais. Tudo sem contar a base.",
    "busca": "\\b(tamanhos?|altura|centimetros?|cm|medidas?|mede|quao grande|grande|pequeno)\\b"
   },
   {
@@ -112,16 +112,14 @@
    "icone": "cartao",
    "p": "Como eu pago?",
    "r": "{{pagamento}}",
-   "busca": "\\b(pag\\w+|pix|cartao|parcel\\w+|boleto|credito|debito)\\b",
-   "so_ajuda": true
+   "busca": "\\b(pag\\w+|pix|cartao|parcel\\w+|boleto|credito|debito)\\b"
   },
   {
    "id": "frete",
    "icone": "entrega",
    "p": "Entrega na minha cidade?",
    "r": "Me passa o seu CEP no WhatsApp que a gente vê a entrega e o frete.",
-   "busca": "\\b(frete|entreg\\w+|envi(o|a|am)|correios?|cep|cidade|retirar|motoboy)\\b",
-   "so_ajuda": true
+   "busca": "\\b(frete|entreg\\w+|envi(o|a|am)|correios?|cep|cidade|retirar|motoboy)\\b"
   },
   {
    "id": "desconto",

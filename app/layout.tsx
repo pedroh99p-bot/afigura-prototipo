@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { Passagem } from '@/componentes/Passagem';
 import { Ajudante, Barra } from '@/componentes/Ajudante';
+import { Ld } from '@/componentes/Ficha';
+import { LOJA_LD } from '@/lib/ficha';
 import { Topo } from '@/componentes/Topo';
 import { Rodape } from '@/componentes/Rodape';
 import { AJUDA, EMPRESA, ENDERECO, MOSTRA_PRECO, PRODUTOS, PRONTO, WHATS, zap } from '@/lib/dados';
@@ -21,7 +23,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossOrigin="" /><link rel="preload" href="/fontes/inter.woff2" as="font" type="font/woff2" crossOrigin="" />
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
     </head>
-    <body><a className="pular" href="#conteudo">Ir para o conteúdo</a>
+    <body><Ld dados={LOJA_LD} /><a className="pular" href="#conteudo">Ir para o conteúdo</a>
       <Passagem><Topo /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></Passagem>
     </body></html>;
 }
