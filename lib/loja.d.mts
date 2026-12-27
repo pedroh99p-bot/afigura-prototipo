@@ -7,6 +7,7 @@ export function pedido(linhas?: string[], onde?: string): string;
 export const OCASIOES: Record<string, string>;
 export type Prazo = 'normal' | 'urgente';
 export const PRODUCAO: Record<Prazo, string>;
+export function chegaAte(dias: number, hoje?: Date): string;
 export function diaMinimo(prazo: Prazo, hoje?: Date): string;
 export function porExtenso(dia: string): string;
 export function checaDia(dia: string, prazo: Prazo, hoje?: Date): '' | 'incompleta' | 'cedo' | 'so-urgente' | 'sobra' | 'justa';

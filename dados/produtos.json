@@ -107,6 +107,12 @@
     "Caixa da a.figura"
   ],
   "incluso_status": "a_confirmar",
+  "embalagem": {
+    "_leia": "Caixa fechada, em cm e kg. É estimativa: medir e pesar a primeira caixa pronta e corrigir aqui, porque o frete sai destes números.",
+    "status": "a_confirmar",
+    "pequena": { "altura": 20, "largura": 16, "comprimento": 16, "kg": 0.6, "largura_por_extra": 10, "kg_por_extra": 0.3 },
+    "grande": { "altura": 32, "largura": 20, "comprimento": 20, "kg": 1, "largura_por_extra": 12, "kg_por_extra": 0.6 }
+  },
   "previa": {
     "gratis": true,
     "quando_paga": "só depois de aprovar a prévia",

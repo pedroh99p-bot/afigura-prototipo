@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
-import { ESTILOS, linkWhats, pedido, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
-import { CAMPOS, CAMPOS_CARTAO, codigo, compra, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Falha, type Situacao } from '@/lib/pagar.mjs';
+import { chegaAte, ESTILOS, linkWhats, pedido, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
+import { CAMPOS, CAMPOS_CARTAO, codigo, compra, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Envio, type Falha, type Situacao } from '@/lib/pagar.mjs';
 import { MODELOS } from '@/lib/modelos';
 import { BotaoAjuda } from './Ajudante';
 import { Icone } from './Icone';
@@ -9,7 +9,7 @@ import { Certo, Seta, Voltar, Whats } from './Icones';
 import { Elo } from './Passagem';
 
 type Loja = { frete: number | null; parcelas_sem_juros: number };
-type Guardado = { ref: string; hora: number; tela: Situacao };
+type Guardado = { ref: string; hora: number; tela: Situacao; envio?: Envio | null };
 const VAZIO: Dados = { nome: '', cpf: '', email: '', fone: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '' };
 const SEM_CARTAO: Cartao = { numero: '', validade: '', ccv: '', nome: '', cpf: '' };
 const GAVETA = 'afigura-pedido', DIA = 86_400_000;
@@ -30,21 +30,24 @@ function Dado({ id, rotulo, valor, erro, muda, className = '', ...r }: Opcoes) {
 
 /** Pagamento dentro do site: dados e entrega, depois Pix ou cartão. A cobrança nasce no servidor (app/api/pagar), com o preço calculado lá. */
 export function Pagar({ numero, produtos, loja, teste }: { numero: string; produtos: unknown; loja: Loja; teste: boolean }) {
-  const [c, setC] = useState<Compra | null | undefined>(undefined), [q, setQ] = useState(''), [ref, setRef] = useState(''), [etapa, setEtapa] = useState(1), [volta, setVolta] = useState(false);
+  const [boneco, setBoneco] = useState<Compra | null | undefined>(undefined), [q, setQ] = useState(''), [ref, setRef] = useState(''), [etapa, setEtapa] = useState(1), [volta, setVolta] = useState(false);
   const [d, setD] = useState(VAZIO), [k, setK] = useState(SEM_CARTAO), [vezes, setVezes] = useState(1), [forma, setForma] = useState<'pix' | 'cartao'>('pix');
   const [ruim, setRuim] = useState<Record<string, string>>({}), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false);
-  const titulo = useRef<HTMLHeadingElement>(null), cepVisto = useRef('');
+  const titulo = useRef<HTMLHeadingElement>(null), cepVisto = useRef(''), cotando = useRef<Promise<Envio[] | null> | null>(null);
+  // undefined: falta o CEP; null: não deu para calcular, o frete fica à parte
+  const [envios, setEnvios] = useState<Envio[] | 'busca' | null | undefined>(undefined), [envio, setEnvio] = useState<Envio | null>(null);
+  const c = boneco && envio ? compra(produtos, { ...loja, frete: envio.preco, envio: envio.nome }, Object.fromEntries(new URLSearchParams(q))) ?? boneco : boneco;
 
   useEffect(() => {
     const s = new URLSearchParams(location.search); s.delete('etapa');
     const texto = s.toString(), g = pega(texto);
-    setQ(texto); setC(compra(produtos, loja, Object.fromEntries(s))); setRef(g?.ref ?? crypto.randomUUID()); if (g) setTela(g.tela);
+    setQ(texto); setBoneco(compra(produtos, loja, Object.fromEntries(s))); setRef(g?.ref ?? crypto.randomUUID()); if (g) { setTela(g.tela); setEnvio(g.envio ?? null); }
     const f = () => { setVolta(true); setEtapa(new URLSearchParams(location.search).get('etapa') === '2' ? 2 : 1); };
     if (new URLSearchParams(location.search).has('etapa')) history.replaceState(history.state, '', `/pagar?${texto}`);   // recarregou no meio: os dados não ficam guardados, começa da primeira
     addEventListener('popstate', f); return () => removeEventListener('popstate', f);
   }, []);
   const topo = () => requestAnimationFrame(() => { scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); });
-  const mostra = (s: Situacao | null) => { setTela(s); guarda(q, s && { ref, hora: Date.now(), tela: s }); topo(); };
+  const mostra = (s: Situacao | null) => { setTela(s); guarda(q, s && { ref, hora: Date.now(), tela: s, envio }); topo(); };
 
   // com o Pix na tela (ou o cartão em análise), confere sozinho se o pagamento entrou
   const esperando = tela?.estado === 'aguarda' || tela?.estado === 'analise';
@@ -68,9 +71,15 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
   const sai = (campo: keyof Dados) => () => { if (d[campo]) { const e = erros(CAMPOS, d)[campo]; if (e) setRuim((r) => ({ ...r, [campo]: e })); } };
   const saiK = (campo: keyof Cartao) => () => { if (k[campo]) { const e = erros(CAMPOS_CARTAO, k)[campo]; if (e) setRuim((r) => ({ ...r, [`c-${campo}`]: e })); } };
 
+  function buscaFrete(cep: string) {
+    setEnvios('busca'); setEnvio(null);
+    const eu: Promise<Envio[] | null> = fetch('/api/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep, pedido: Object.fromEntries(new URLSearchParams(q)) }), signal: AbortSignal.timeout(12_000) })
+      .then((r) => r.json()).then((j) => (j.envios as Envio[] | null) ?? null).catch(() => null).then((l) => { if (cotando.current === eu) { setEnvios(l); setEnvio(l?.[0] ?? null); } return l; });
+    return cotando.current = eu;
+  }
   async function buscaCep(v: string) {
     const cep = digitos(v); if (cep.length !== 8 || cep === cepVisto.current) return;
-    cepVisto.current = cep;
+    cepVisto.current = cep; buscaFrete(cep);
     try {
       const j = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: AbortSignal.timeout(5000) })).json();
       if (cepVisto.current !== cep) return;
@@ -81,9 +90,11 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
   }
   const foca = (r: Record<string, string>) => { setRuim(r); if (Object.keys(r).some((x) => ['rua', 'bairro', 'cidade', 'numero'].includes(x))) setCepAchou(true); requestAnimationFrame(() => document.querySelector<HTMLElement>('.pagar [aria-invalid=true]')?.focus()); };
 
-  function continua() {
+  async function continua() {
+    if (ocupado) return;
     const r = erros(CAMPOS, d); if (r.cep && !cepAchou) for (const x of ['rua', 'numero', 'bairro', 'cidade']) delete r[x];   // um passo de cada vez: o endereço abre depois do CEP
     if (Object.keys(r).length) return foca(r);
+    if (envios === 'busca') { setOcupado('Calculando o frete'); const l = await cotando.current; setOcupado(''); if (l) return requestAnimationFrame(() => document.querySelector('.envio')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); }   // mostra o valor antes de seguir
     setK((a) => ({ ...a, cpf: a.cpf || d.cpf })); setRuim({}); setAviso(''); setVolta(false); setEtapa(2); history.pushState(null, '', `/pagar?${q}${q && '&'}etapa=2`); topo();
   }
   async function paga() {
@@ -92,12 +103,12 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     setAviso(''); setOcupado(forma === 'pix' ? 'Gerando o Pix' : 'Falando com o banco');
     let r: Situacao | Falha;
     try {
-      const resp = await fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, forma, total: c.total, pedido: Object.fromEntries(new URLSearchParams(q)), dados: d, ...(forma === 'cartao' && { cartao: k, vezes }) }) });
+      const resp = await fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, forma, total: c.total, envio: envio?.id, pedido: Object.fromEntries(new URLSearchParams(q)), dados: d, ...(forma === 'cartao' && { cartao: k, vezes }) }) });
       r = await resp.json();
     } catch { r = { erro: 'incerto', frase: '' }; }
     if ('erro' in r && r.erro === 'incerto') r = await confere(r);
     setOcupado('');
-    if ('erro' in r) { setAviso(r.frase); requestAnimationFrame(() => document.querySelector('.falha')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); return; }
+    if ('erro' in r) { if (r.erro === 'frete') await buscaFrete(digitos(d.cep)); setAviso(r.frase); requestAnimationFrame(() => document.querySelector('.falha')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); return; }
     setK({ ...SEM_CARTAO, cpf: d.cpf }); mostra(r);
   }
   /** A internet caiu no meio: antes de deixar tentar de novo, pergunta se a cobrança entrou. */
@@ -114,8 +125,8 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
   const figura = c.pessoas ? MODELOS.find((m) => m.id === c.estilo)! : MODELOS[3], montar = `/criar?${q}&passo=4`, zap = linkWhats(numero, tela ? mensagemPago(c, ref) : pedido([`Modelo: ${ESTILOS[c.estilo]}`, `Quem vai: ${quem(c.pessoas, c.pets)}`], 'pagamento'));
   const resumo = <aside className="resumo" aria-label="Seu pedido"><img className={figura.cor} src={`/img/r-${c.estilo === 'toyart' && c.pessoas === 2 && !c.pets ? 'casal' : figura.figura}-480.webp`} alt="" width="104" height="120" />
     <div><p className="t">{ESTILOS[c.estilo]}</p><p>{quem(c.pessoas, c.pets)}</p>{c.nome && <p>Na base: {c.nome}</p>}<p>{c.dia ? `Para ${porExtenso(c.dia)}` : `${PRODUCAO.normal} de produção`}</p></div>
-    <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div><div><dt>Frete</dt><dd>{c.frete === null ? 'à parte' : c.frete ? dinheiro(c.frete) : 'grátis'}</dd></div><div className="soma"><dt>Total agora</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
-    {c.frete === null && <p className="nota">O frete é calculado pelo seu CEP e combinado no WhatsApp.</p>}</aside>;
+    <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div><div><dt>Frete</dt><dd>{c.frete === null ? envios === undefined && !tela ? 'pelo seu CEP' : envios === 'busca' ? 'calculando' : 'à parte' : c.frete ? dinheiro(c.frete) : 'grátis'}</dd></div><div className="soma"><dt>Total agora</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
+    {c.frete === null && (envios === null || !!tela) && <p className="nota">O frete a gente combina no WhatsApp, pelo seu CEP.</p>}</aside>;
   const faixa = teste && <p className="teste">Modo de teste: nenhum valor é cobrado.</p>;
 
   if (tela) return <div className="pagar"><div className="larg pagar-cx">{faixa}<div className="passo" key={tela.estado}>
@@ -143,7 +154,9 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
             <Dado id="rua" rotulo="Rua" valor={d.rua} erro={ruim.rua} muda={mudaD('rua')} autoComplete="address-line1" maxLength={120} className="toda" />
             <Dado id="complemento" rotulo="Complemento (opcional)" valor={d.complemento} muda={mudaD('complemento')} autoComplete="address-line2" maxLength={80} className="toda" />
             <Dado id="bairro" rotulo="Bairro" valor={d.bairro} erro={ruim.bairro} muda={mudaD('bairro')} autoComplete="address-level3" maxLength={80} />
-            <Dado id="cidade" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div></>
+            <Dado id="cidade" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div>
+          <div className="envio" aria-live="polite">{envios === 'busca' ? <p className="nota">Calculando o frete</p> : envios && <><h2 className="t">Entrega</h2><div className={`blocos ${envios.length > 1 ? 'dois' : ''}`} role="group" aria-label="Entrega">{envios.map((x) => <button key={x.id} type="button" aria-pressed={envio?.id === x.id} onClick={() => setEnvio(x)}><Icone n={x.id === 2 ? 'urgente' : 'entrega'} /><strong className="t">{dinheiro(x.preco)}</strong><span>{x.nome}<br />Previsão: {porExtenso(chegaAte(x.dias))}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
+            {!!c.dia && !!envio && chegaAte(envio.dias) > c.dia && <p className="nota">Pode chegar depois de {porExtenso(c.dia)}. Se a data é certa, fale com a gente antes.</p>}</>}</div></>
         : <><h1 ref={titulo} tabIndex={-1}>Como quer pagar?</h1>
           <div className="blocos dois forma" role="group" aria-label="Forma de pagamento">{([['pix', 'urgente', 'Pix', 'Aprova na hora'], ['cartao', 'cartao', 'Cartão de crédito', c.parcelas > 1 ? `Até ${c.parcelas}x sem juros` : 'À vista']] as const).map(([id, i, t, s]) => <button key={id} type="button" aria-pressed={forma === id} disabled={!!ocupado} onClick={() => { setForma(id); setAviso(''); setRuim({}); }}><Icone n={i} /><strong className="t">{t}</strong><span>{s}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
           {forma === 'cartao' && <div className="dados">

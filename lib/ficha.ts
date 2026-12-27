@@ -21,7 +21,7 @@ function endereco() {
 }
 export const LOJA_LD = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'OnlineStore', '@id': LOJA_ID, name: 'a.figura', alternateName: ['a figura', 'afigura'], url: abs('/'), logo: abs('/marca/avatar-1080.png'), image: abs('/marca/og-inicio.jpg'), description: pagina('/').description,
-    legalName: EMPRESA.razao_social ?? undefined, taxID: EMPRESA.cnpj_ou_cpf?.replace(/^\D+/, ''), email: EMPRESA.email ?? undefined, telephone: EMPRESA.whatsapp_e164, address: endereco(),
+    legalName: EMPRESA.razao_social ?? undefined, taxID: EMPRESA.cnpj_ou_cpf?.replace(/^\D+/, ''), email: EMPRESA.email ?? undefined, telephone: EMPRESA.whatsapp_e164, address: endereco(), areaServed: { '@type': 'Country', name: 'Brasil' },
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: EMPRESA.whatsapp_e164, email: EMPRESA.email ?? undefined, availableLanguage: 'pt-BR' }, hasMerchantReturnPolicy: devolucao },
   { '@type': 'WebSite', '@id': `${ENDERECO}/#site`, name: 'a.figura', alternateName: 'afigura', url: abs('/'), inLanguage: 'pt-BR', publisher: { '@id': LOJA_ID } },
 ] };

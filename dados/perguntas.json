@@ -118,7 +118,7 @@
    "id": "frete",
    "icone": "entrega",
    "p": "Entrega na minha cidade?",
-   "r": "Me passa o seu CEP no WhatsApp que a gente vê a entrega e o frete.",
+   "r": "Entregamos em todo o Brasil. O frete é calculado pelo seu CEP.",
    "busca": "\\b(frete|entreg\\w+|envi(o|a|am)|correios?|cep|cidade|retirar|motoboy)\\b"
   },
   {

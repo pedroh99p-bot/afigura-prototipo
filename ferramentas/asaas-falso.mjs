@@ -1,4 +1,5 @@
 // Asaas de mentira para testar a tela sem conta e sem dinheiro: node ferramentas/asaas-falso.mjs  (porta 4399)
+// Também faz o papel do SuperFrete: CEP começando com 0000 finge que ele caiu.
 // Cartões do guia do Asaas: 5184019740373151 e 4916561358240741 recusam; 6011665074930565 cai em análise; 347175696623141 aprova, mas a resposta não chega.
 import http from 'node:http';
 const cli = new Map(), pag = [], log = []; let n = 0;
@@ -10,6 +11,7 @@ http.createServer(async (q, r) => {
   if (p === '/_zera') { cli.clear(); pag.length = log.length = 0; return v({}); }
   if (p === '/_paga') { pag.filter((x) => x.billingType === 'PIX' && !x.deleted).forEach((x) => { x.status = 'RECEIVED'; }); return v({}); }
   if (p === '/_aprova') { pag.forEach((x) => { if (x.status === 'AWAITING_RISK_ANALYSIS') x.status = 'CONFIRMED'; }); return v({}); }
+  if (p === '/api/v0/calculator') { const { height, width, length, weight } = b.package, cep = b.to.postal_code; if (cep.startsWith('0000')) return v({}, 500); log.push(`frete ${cep} ${height}x${width}x${length} ${weight}kg`); return v([{ id: 2, name: 'SEDEX', price: 41.8, delivery_time: 2, has_error: false }, { id: 1, name: 'PAC', price: 21.9, delivery_time: 6, has_error: false }, { id: 3, name: 'Jadlog', price: 1, delivery_time: 1, has_error: true }]); }
   log.push(`${q.method} ${p}`);
   if (!q.headers.access_token?.startsWith('$aact_')) return erro('invalid_access_token', 'A chave de API fornecida é inválida', 401);
   if (!q.headers['user-agent']) return erro('user_agent_not_found', 'Falta o User-Agent');

@@ -22,6 +22,7 @@
     "horario_de_resposta": null,
     "parcelas_sem_juros": 3,
     "frete": null,
+    "cep_de_saida": "22641504",
     "mostrar_precos": true
   }
 }
