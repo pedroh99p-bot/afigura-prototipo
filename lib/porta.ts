@@ -24,12 +24,17 @@ export function limite(maximo: number, janela = 10 * 60_000) {
     return cheio;
   };
 }
-/** Lê o corpo em JSON e larga no meio se for grande ou lento demais. */
+/** Lê o corpo e larga no meio se for grande ou lento demais. Não acredita no tamanho que quem manda diz ter: sem ele, o servidor engoliria tudo. */
+async function bytes(q: Request, maximo: number, ms: number) {
+  const l = q.body?.getReader(), partes: Uint8Array[] = []; let n = 0, largou = !l; const larga = () => { largou = true; l?.cancel().catch(() => {}); }, relogio = setTimeout(larga, ms);
+  try { for (let p; !largou && !(p = await l!.read()).done;) { if ((n += p.value.length) > maximo) larga(); else partes.push(p.value); } return largou ? null : Buffer.concat(partes); }
+  catch { return null; } finally { clearTimeout(relogio); }
+}
 export async function corpo(q: Request, maximo = 8000) {
-  const l = q.body?.getReader(), d = new TextDecoder(), larga = () => { l?.cancel().catch(() => {}); }, relogio = setTimeout(larga, maximo > 8000 ? 30_000 : 10_000);
-  try {
-    let t = '', n = 0;
-    for (let p; l && !(p = await l.read()).done;) { if ((n += p.value.length) > maximo) { larga(); return null; } t += d.decode(p.value, { stream: true }); }
-    const c = JSON.parse(t); return c && typeof c === 'object' ? c : null;
-  } catch { return null; } finally { clearTimeout(relogio); }
+  const b = await bytes(q, maximo, maximo > 8000 ? 30_000 : 10_000); if (!b) return null;
+  try { const c = JSON.parse(b.toString()); return c && typeof c === 'object' ? c : null; } catch { return null; }
+}
+export async function formulario(q: Request, maximo: number, ms = 10_000) {
+  const b = await bytes(q, maximo, ms); if (!b) return null;
+  try { return await new Response(b, { headers: { 'Content-Type': q.headers.get('content-type') ?? '' } }).formData(); } catch { return null; }
 }

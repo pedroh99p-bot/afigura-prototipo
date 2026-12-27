@@ -24,7 +24,7 @@ export function move(id: string, d: -1 | 1) {
 export function entrega(nome: string, faixa: string | null): Response {
   const m = /^([0-9a-f-]{36})\.(jpg|mp4)$/.exec(nome); if (!m || !ID.test(m[1]) || !process.env.DADOS_DIR) return new Response(null, { status: 404 });
   const f = arquivo(m[1], m[2] as 'jpg' | 'mp4'); let t: number; try { t = statSync(f).size; } catch { return new Response(null, { status: 404 }); }
-  const base = { 'Content-Type': m[2] === 'jpg' ? 'image/jpeg' : 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' };
+  const base = { 'Content-Type': m[2] === 'jpg' ? 'image/jpeg' : 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
   const r = /^bytes=(\d*)-(\d*)$/.exec(faixa ?? ''); let a = 0, z = t - 1, parte = false;
   if (r && (r[1] || r[2])) { a = r[1] ? +r[1] : Math.max(0, t - +r[2]); z = r[1] && r[2] ? Math.min(+r[2], t - 1) : t - 1; if (a > z) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${t}` } }); parte = true; }
   const fluxo = createReadStream(f, { start: a, end: z });

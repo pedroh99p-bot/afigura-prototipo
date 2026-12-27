@@ -13,9 +13,9 @@ export async function POST(q: Request) {
   const regras = { ...loja.opcional, cupom: c?.cupom === true ? CUPOM : 0 }, semFrete = certo ? compra(produtos, regras, c.pedido, hojeAqui()) : null;
   if (semFrete) {
     const envio = (await cota(digitos(c.dados.cep), semFrete))?.find((x) => x.id === c.envio), v = await visitante();
-    const feita = envio ? compra(produtos, { ...regras, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete, visita = v.nega ? null : c.visita;
-    anota({ ref: c.ref, compra: feita, dados: c.dados, estado: 'carrinho', visita });
-    contato({ ...c.dados, onde: 'pagar', estilo: feita.estilo, resumo: resumo(feita), valor: feita.total, visita });
+    const feita = envio ? compra(produtos, { ...regras, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete, visita = v.nega ? null : c.visita, aceitou = !!v.id;
+    anota({ ref: c.ref, compra: feita, dados: c.dados, estado: 'carrinho', visita, aceitou });
+    contato({ ...c.dados, onde: 'pagar', estilo: feita.estilo, resumo: resumo(feita), valor: feita.total, visita, aceitou });
   }
   return new Response(null, { status: 204 });
 }

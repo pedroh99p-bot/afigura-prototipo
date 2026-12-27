@@ -2,16 +2,17 @@ import { writeFileSync } from 'node:fs';
 import { revalidatePath } from 'next/cache';
 import { arquivo, poe, preparaPasta } from '@/lib/midias';
 import { dentro } from '@/lib/painel';
-import { mesmoSite, responde } from '@/lib/porta';
+import { formulario, mesmoSite, responde } from '@/lib/porta';
 import { limpaVideo } from '@/lib/video';
 
 const MEGA = 1024 * 1024;
 /** Foto ou vídeo da bancada. A foto já vem reduzida pelo navegador; o vídeo vem inteiro, com a capa junto. */
 export async function POST(q: Request) {
   if (!q.headers.get('origin') || !mesmoSite(q) || !await dentro()) return responde({ erro: 'Entre no painel de novo.' }, 403);
-  if (!(Number(q.headers.get('content-length')) < 62 * MEGA)) return responde({ erro: 'O vídeo passou de 60 MB. Corte um pedaço menor.' }, 413);
+  const f = Number(q.headers.get('content-length')) > 62 * MEGA ? null : await formulario(q, 62 * MEGA, 600_000);
+  if (!f) return responde({ erro: 'O vídeo passou de 60 MB. Corte um pedaço menor.' }, 413);
   try {
-    const f = await q.formData(), foto = f.get('foto'), video = f.get('video'), n = (k: string) => Math.min(8000, Math.max(0, Math.round(Number(f.get(k)) || 0))), nota = f.get('legenda');
+    const foto = f.get('foto'), video = f.get('video'), n = (k: string) => Math.min(8000, Math.max(0, Math.round(Number(f.get(k)) || 0))), nota = f.get('legenda');
     if (!(foto instanceof File) || foto.size > 4 * MEGA) return responde({ erro: 'Não deu para ler essa imagem.' }, 400);
     const jpg = Buffer.from(await foto.arrayBuffer()); if (jpg.readUIntBE(0, 3) !== 0xffd8ff) return responde({ erro: 'Não deu para ler essa imagem.' }, 400);
     let mp4: Buffer | null = null;

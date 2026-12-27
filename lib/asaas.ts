@@ -32,6 +32,13 @@ export async function situacao(ref: string): Promise<Situacao> {
   return { estado: l.some((p) => PAGO.includes(p.status)) ? 'pago' : l.some(emCurso) ? 'analise' : l.some(abertoPix) ? 'aguarda' : 'nada' };
 }
 
+/** O mesmo cliente voltou com outro pedido: o Pix aberto do antigo deixa de valer. Devolve como ficou; 'nada' quer dizer que o antigo não pode mais ser pago. */
+export async function encerra(ref: string): Promise<Situacao['estado']> {
+  const l = await cobrancas(ref); if (l.some((p) => PAGO.includes(p.status))) return 'pago'; if (l.some(emCurso)) return 'analise';
+  for (const x of l.filter(abertoPix)) await chama('DELETE', `/payments/${x.id}`);
+  return 'nada';
+}
+
 const qr = async (id: string): Promise<Situacao> => { const q = await chama<{ encodedImage: string; payload: string }>('GET', `/payments/${id}/pixQrCode`); return { estado: 'aguarda', pix: { imagem: q.encodedImage, codigo: q.payload } }; };
 
 /** Um cadastro por pedido. O endereço de entrega fica nele, dentro do painel do Asaas. */

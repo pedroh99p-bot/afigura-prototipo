@@ -45,10 +45,10 @@ export async function gera(p: Pedido, foto: string): Promise<Saida> {
     const j = await r.json().catch(() => null) as { steps?: { type: string; content?: { type: string; data?: string }[] }[]; error?: { code?: string | number; message?: string } } | null;
     const dado = j?.steps?.filter((s) => s.type === 'model_output').flatMap((s) => s.content ?? []).find((c) => c.type === 'image')?.data;
     if (r.ok && dado) { const imagem = Buffer.from(dado, 'base64'); if (tipoDe(imagem)) return { imagem }; }
-    devolve();
+    if (!r.ok) devolve();   // só devolve a vez quando o Google disse não: resposta sem imagem ou perdida no caminho pode ter sido cobrada
     if (r.ok || (r.status === 400 && /safety|prohibited|jailbreak|blocklist|blocked/i.test(`${j?.error?.code} ${j?.error?.message}`))) return { erro: 'foto' };   // o Google recusou esta foto
     console.error(`[previa] ${r.status} ${String(j?.error?.code ?? '').slice(0, 60)}`); return { erro: 'fora' };   // sem a mensagem inteira: ela pode trazer dado da conta
-  } catch (e) { devolve(); console.error(`[previa] ${e instanceof Error ? e.name : 'erro'}`); return { erro: 'fora' }; }
+  } catch (e) { console.error(`[previa] ${e instanceof Error ? e.name : 'erro'}`); return { erro: 'fora' }; }
 }
 /** Confere pelos primeiros bytes, não pelo nome do arquivo. */
 export const tipoDe = (b: Buffer) => (b.length > 1000 && b.length < 12_000_000 ? b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'image/jpeg' : b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? 'image/png' : '' : '');

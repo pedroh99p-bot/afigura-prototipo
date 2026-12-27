@@ -11,7 +11,7 @@ export async function POST(q: Request) {
   const c = mesmoSite(q) && !demais(quemE(q)) ? await corpo(q) : null;
   if (c) {
     const v = await visitante(), feita = c.pedido && typeof c.pedido === 'object' ? compra(produtos, loja.opcional, { ...c.pedido, prazo: 'normal', dia: '' }, hojeAqui()) : null, empresa = c.onde === 'empresas';
-    contato({ nome: c.nome, fone: c.fone, onde: empresa ? 'empresas' : 'montar', estilo: feita?.estilo, resumo: feita ? resumo(feita) + (c.prazo === 'urgente' ? ' · urgente' : '') : empresa ? c.resumo : '', valor: feita?.boneco, visita: v.nega ? null : c.visita });
+    contato({ nome: c.nome, fone: c.fone, onde: empresa ? 'empresas' : 'montar', estilo: feita?.estilo, resumo: feita ? resumo(feita) + (c.prazo === 'urgente' ? ' · urgente' : '') : empresa ? c.resumo : '', valor: feita?.boneco, visita: v.nega ? null : c.visita, aceitou: !!v.id });
   }
   return new Response(null, { status: 204 });
 }

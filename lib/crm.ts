@@ -2,7 +2,7 @@
 // CPF e cartão não entram no banco: ficam só no Asaas.
 import { avisa } from './avisa';
 import { banco, grava, linha, linhas, registraBanco } from './banco';
-import { devolve, usa } from './cupom';
+import { usa } from './cupom';
 import { varre } from './imagens';
 import { ESTILOS, OCASIOES, quem } from './loja.mjs';
 import { codigo, dadosLimpos, digitos, type Compra, type Dados } from './pagar.mjs';
@@ -26,7 +26,7 @@ export function cliente(d: { nome: string; email?: string; fone?: string; cidade
 const lugar = (t: string) => { const m = /^(.*?)\s*-\s*([A-Za-z]{2})$/.exec(t); return m ? { cidade: m[1], uf: m[2].toUpperCase() } : { cidade: t, uf: '' }; };
 
 /** Anota o pedido. Depois que existe cobrança, o carrinho não mexe mais nele. */
-export function anota(p: { ref: string; compra: Compra; dados: Dados; estado: Estado; forma?: string; vezes?: number; novidades?: unknown; visita?: unknown; visitante?: string | null; talvez?: boolean; ip?: string }) {
+export function anota(p: { ref: string; compra: Compra; dados: Dados; estado: Estado; forma?: string; vezes?: number; novidades?: unknown; visita?: unknown; aceitou?: boolean; visitante?: string | null; talvez?: boolean; ip?: string }) {
   semParar('pedido', () => {
     const d = dadosLimpos(p.dados), c = p.compra, l = lugar(d.cidade), agora = Date.now(), pago = p.estado === 'pago' ? agora : null;
     const ja = linha<{ estado: Estado; cliente: number }>('SELECT estado, cliente FROM pedidos WHERE ref=?', p.ref);
@@ -35,7 +35,7 @@ export function anota(p: { ref: string; compra: Compra; dados: Dados; estado: Es
     const endereco = `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ''}, ${d.bairro}`;
     grava(`INSERT INTO pedidos (ref, cliente, criado, atualizado, pago_em, estado, nome, fone, estilo, descricao, dia, boneco, frete, envio, total, forma, parcelas, cep, endereco, cidade, uf, fonte, campanha, conteudo, visita, desconto) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(ref) DO UPDATE SET cliente=excluded.cliente, atualizado=excluded.atualizado, pago_em=excluded.pago_em, estado=excluded.estado, nome=excluded.nome, fone=excluded.fone, estilo=excluded.estilo, descricao=excluded.descricao, dia=excluded.dia, boneco=excluded.boneco, frete=excluded.frete, envio=excluded.envio, total=excluded.total, forma=excluded.forma, parcelas=excluded.parcelas, cep=excluded.cep, endereco=excluded.endereco, cidade=excluded.cidade, uf=excluded.uf, fonte=excluded.fonte, campanha=excluded.campanha, conteudo=excluded.conteudo, visita=excluded.visita, desconto=excluded.desconto`,
-      p.ref, id, agora, agora, pago, p.estado, d.nome, d.fone, c.estilo, resumo(c), c.dia, c.boneco, c.frete, c.envio, c.total, p.forma ?? '', p.vezes ?? 1, d.cep, endereco, l.cidade, l.uf, v?.fonte ?? '', v?.campanha ?? '', v?.conteudo ?? '', v?.id ?? null, c.desconto);
+      p.ref, id, agora, agora, pago, p.estado, d.nome, d.fone, c.estilo, resumo(c), c.dia, c.boneco, c.frete, c.envio, c.total, p.forma ?? '', p.vezes ?? 1, d.cep, endereco, l.cidade, l.uf, v?.fonte ?? '', v?.campanha ?? '', v?.conteudo ?? '', (p.aceitou && v?.id) || null, c.desconto);
     if (p.estado === 'carrinho') return;
     grava('UPDATE clientes SET novidades=COALESCE(novidades, ?), visitante=COALESCE(?, visitante) WHERE id=?', p.novidades === true ? agora : null, p.visitante ?? null, id);
     if (pago) confirma(p.ref); else if (p.estado === 'aguarda' || p.estado === 'analise') avisa({ tipo: 'cobranca', chave: `cobranca:${p.ref}`, visita: v?.id, pagina: '/pagar', valor: c.total, item: [c.estilo, ESTILOS[c.estilo]], ip: p.ip, pessoa: { ...d, ...l } });
@@ -49,21 +49,21 @@ export function confirma(ref: string) {
 }
 /** Novo estado vindo do Asaas. 'nada' em pedido pago quer dizer que o dinheiro voltou. */
 export function muda(ref: string, estado: Estado) {
-  semParar('estado', () => { const mudou = grava('UPDATE pedidos SET estado=?, atualizado=?, pago_em=CASE WHEN ?=\'pago\' THEN COALESCE(pago_em, ?) ELSE pago_em END WHERE ref=? AND canal=\'site\' AND estado<>? AND estado<>\'carrinho\'', estado, Date.now(), estado, Date.now(), ref, estado); if (mudou && estado === 'pago') confirma(ref); if (mudou && estado === 'nada') devolve(ref); });
+  semParar('estado', () => { const mudou = grava('UPDATE pedidos SET estado=?, atualizado=?, pago_em=CASE WHEN ?=\'pago\' THEN COALESCE(pago_em, ?) ELSE pago_em END WHERE ref=? AND canal=\'site\' AND estado<>? AND (estado<>\'carrinho\' OR ?<>\'nada\')', estado, Date.now(), estado, Date.now(), ref, estado, estado); if (mudou && estado === 'pago') confirma(ref); });
 }
 /** Pedidos que ainda podem mudar sozinhos: Pix aberto e cartão em análise. */
 export const aConferir = (dias = 30) => linhas<{ ref: string }>(`SELECT ref FROM pedidos WHERE canal='site' AND criado>? AND estado IN ('aguarda','analise') ORDER BY criado DESC LIMIT 25`, Date.now() - dias * DIA);
 
 /* ---------- contatos ---------- */
 /** Deixou nome e WhatsApp no site. Uma linha por telefone: voltou, atualiza. Devolve o número da linha, ou null se não há onde guardar. */
-export function contato(p: { nome: unknown; fone: unknown; onde: 'montar' | 'previa' | 'empresas' | 'pagar'; estilo?: string; resumo?: string; valor?: number | null; visita?: unknown }): number | null {
+export function contato(p: { nome: unknown; fone: unknown; onde: 'montar' | 'previa' | 'empresas' | 'pagar'; estilo?: string; resumo?: string; valor?: number | null; visita?: unknown; aceitou?: boolean }): number | null {
   const nome = curto(p.nome, 60), fone = digitos(p.fone).replace(/^55(?=\d{10,11}$)/, ''); let id: number | null = null;
   if (nome.length < 2 || !/^[1-9]\d9?\d{8}$/.test(fone)) return null;
   semParar('contato', () => {
     const agora = Date.now(), v = typeof p.visita === 'string' && UUID.test(p.visita) ? linha<{ id: string; fonte: string; campanha: string; conteudo: string }>('SELECT id, fonte, campanha, conteudo FROM visitas WHERE id=?', p.visita) : undefined;
     grava(`INSERT INTO contatos (fone, criado, atualizado, nome, onde, estilo, resumo, valor, visita, fonte, campanha, conteudo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(fone) DO UPDATE SET atualizado=excluded.atualizado, nome=excluded.nome, onde=excluded.onde, estilo=excluded.estilo, resumo=excluded.resumo, valor=excluded.valor, visita=COALESCE(excluded.visita, visita), fonte=CASE WHEN excluded.fonte IN ('','direto') THEN fonte ELSE excluded.fonte END, campanha=CASE WHEN excluded.fonte IN ('','direto') THEN campanha ELSE excluded.campanha END, conteudo=CASE WHEN excluded.fonte IN ('','direto') THEN conteudo ELSE excluded.conteudo END, estado=CASE estado WHEN 'perdido' THEN 'novo' ELSE estado END`,
-      fone, agora, agora, nome, p.onde, curto(p.estilo, 12), curto(p.resumo, 300), p.valor ?? null, v?.id ?? null, v?.fonte ?? '', v?.campanha ?? '', v?.conteudo ?? '');
+      fone, agora, agora, nome, p.onde, curto(p.estilo, 12), curto(p.resumo, 300), p.valor ?? null, (p.aceitou && v?.id) || null, v?.fonte ?? '', v?.campanha ?? '', v?.conteudo ?? '');
     id = linha<{ id: number }>('SELECT id FROM contatos WHERE fone=?', fone)!.id;
     avisa({ tipo: 'contato', chave: `contato:${id}`, visita: v?.id, pagina: p.onde === 'empresas' ? '/empresas' : '/criar', valor: p.valor ?? undefined, pessoa: { nome, fone } });
   });
@@ -97,10 +97,10 @@ export function visita(c: Record<string, unknown>, visitante: string | null, apa
 }
 /** Só de quem aceitou: os números que o Pixel e o Analytics deram para esta visita. */
 const marca = (id: string, visitante: string | null, m: object) => { if (visitante) grava("UPDATE visitas SET marcas=json_patch(CASE marcas WHEN '' THEN '{}' ELSE marcas END, ?) WHERE id=? AND visitante IS NOT NULL", JSON.stringify(m), id); };
-/** Uma vez por dia: visita some em 13 meses, carrinho largado e contato que não comprou em 90 dias, foto em 60. */
+/** Uma vez por dia: visita some em 13 meses, pedido que nunca foi pago e contato que não comprou em 90 dias, foto em 60. */
 function limpa() {
   const agora = Date.now();
-  grava('DELETE FROM visitas WHERE quando<?', agora - 395 * DIA); grava("DELETE FROM pedidos WHERE estado='carrinho' AND criado<?", agora - 90 * DIA); grava('DELETE FROM sessoes WHERE ate<?', agora);
+  grava('DELETE FROM visitas WHERE quando<?', agora - 395 * DIA); grava("DELETE FROM pedidos WHERE canal='site' AND pago_em IS NULL AND estado<>'pago' AND criado<?", agora - 90 * DIA); grava('DELETE FROM cupons WHERE ate<?', agora - 90 * DIA); grava('DELETE FROM sessoes WHERE ate<?', agora);
   grava("DELETE FROM contatos WHERE atualizado<?", agora - 90 * DIA); grava('DELETE FROM enviados WHERE quando<?', agora - 90 * DIA); grava('DELETE FROM avisos WHERE quando<?', agora - 30 * DIA); varre();
   grava('DELETE FROM clientes WHERE criado<? AND novidades IS NULL AND id NOT IN (SELECT cliente FROM pedidos WHERE cliente IS NOT NULL)', agora - 90 * DIA);
 }
@@ -109,7 +109,7 @@ export function esqueceContato(fone: string) { grava('DELETE FROM contatos WHERE
 /** Pedido de exclusão (LGPD): some quem é, fica só o valor da venda. */
 export function esquece(id: number) {
   const c = linha<{ visitante: string | null; fone: string }>('SELECT visitante, fone FROM clientes WHERE id=?', id), v = c?.visitante;
-  if (c?.fone) esqueceContato(c.fone);
+  for (const f of new Set([c?.fone, ...linhas<{ fone: string }>('SELECT fone FROM pedidos WHERE cliente=?', id).map((p) => p.fone)].map((f) => digitos(f ?? '').replace(/^55(?=\d{10,11}$)/, '')))) if (f) esqueceContato(f);
   if (v) grava('DELETE FROM visitas WHERE visitante=?', v);
   grava("DELETE FROM pedidos WHERE cliente=? AND estado IN ('carrinho','nada')", id);
   grava("UPDATE pedidos SET cliente=NULL, nome='', fone='', endereco='', cep='', descricao='', nota='', rastreio='', visita=NULL WHERE cliente=?", id);
