@@ -5,7 +5,8 @@ import { FASES } from '@/lib/contas';
 import { confere, dentro, entra, ligado, sai } from '@/lib/painel';
 import { limite, mesmoSite, quemE } from '@/lib/porta';
 
-const deUm = limite(8, 15 * 60_000), deTodos = limite(60, 15 * 60_000);
+// Só a senha errada conta, e só para quem errou: um limite geral deixaria um estranho trancar o dono do lado de fora.
+const erros = limite(8, 15 * 60_000);
 const vai = (para: string) => new Response(null, { status: 303, headers: { Location: para, 'Cache-Control': 'no-store' } });
 const nada = (status: number) => new Response(null, { status });
 /** Tudo que muda alguma coisa no painel passa aqui. Origem obrigatória, cookie só do próprio site e sessão conferida. */
@@ -15,8 +16,9 @@ export async function POST(q: Request) {
   let f: FormData; try { f = await q.formData(); } catch { return nada(400); }
   const t = (n: string, max: number) => { const v = f.get(n); return typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, max) : ''; }, acao = t('acao', 20);
   if (acao === 'entrar') {
-    if (deUm(quemE(q)) || deTodos('todos')) return vai('/painel/entrar?erro=espera');
-    if (!confere(f.get('senha'))) return vai('/painel/entrar?erro=1');
+    const quem = quemE(q);
+    if (erros(quem, false)) return vai('/painel/entrar?erro=espera');
+    if (!confere(f.get('senha'))) { erros(quem); return vai('/painel/entrar?erro=1'); }
     await entra(); return vai('/painel');
   }
   if (!await dentro()) return vai('/painel/entrar');

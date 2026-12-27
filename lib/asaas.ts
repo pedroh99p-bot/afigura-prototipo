@@ -1,4 +1,5 @@
 // Conversa com o Asaas. Só roda no servidor. Cartão nunca é gravado nem escrito em log: entra, vai para o Asaas e some.
+import 'server-only';
 import { dadosLimpos, descricao, digitos, type Cartao, type Compra, type Dados, type Falha, type Situacao } from './pagar.mjs';
 
 /** A chave diz sozinha se é de teste ou de verdade. No site publicado só entra a de verdade: com a de teste, qualquer um "pagaria" de mentira. */
@@ -14,7 +15,7 @@ type Cobranca = { id: string; status: string; billingType: string; value: number
 async function chama<T>(metodo: string, caminho: string, corpo?: unknown, ms = 15_000): Promise<T> {
   const c = conta();
   if (!c) throw new Recusa(503, 'sem_conta', '');
-  const r = await fetch(c.base + caminho, { method: metodo, headers: { access_token: c.k, 'User-Agent': 'loja-online', 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined, signal: AbortSignal.timeout(ms), cache: 'no-store' });
+  const r = await fetch(c.base + caminho, { method: metodo, headers: { access_token: c.k, 'User-Agent': 'loja-online', 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined, signal: AbortSignal.timeout(ms), cache: 'no-store', redirect: 'error' });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Recusa(r.status, j.errors?.[0]?.code ?? '', j.errors?.[0]?.description ?? '');
   return j as T;
@@ -51,18 +52,18 @@ export type Pedido = { ref: string; compra: Compra; dados: Dados; ip: string } &
 
 /** Cria a cobrança uma vez só por pedido: antes de cobrar, olha o que já existe com o mesmo número. */
 export async function cobra(p: Pedido): Promise<Situacao> {
-  const d = dadosLimpos(p.dados), texto = descricao(p.compra, p.ref), antes = await cobrancas(p.ref);
+  const d = dadosLimpos(p.dados), texto = descricao(p.compra, p.ref, d.cep), antes = await cobrancas(p.ref);
   if (antes.some((x) => PAGO.includes(x.status))) return { estado: 'pago' };
   if (antes.some(emCurso)) return { estado: 'analise' };
   const aberta = antes.find(abertoPix);
-  if (aberta && p.forma === 'pix' && aberta.status === 'PENDING' && aberta.value === p.compra.total && aberta.description === texto) return qr(aberta.id);
+  if (aberta && p.forma === 'pix' && aberta.status === 'PENDING' && aberta.value === p.compra.total && aberta.description === texto) { await cliente(d, p.ref); return qr(aberta.id); }   // o mesmo Pix, com o endereço de agora
   for (const x of antes.filter(abertoPix)) await chama('DELETE', `/payments/${x.id}`);   // trocou de ideia: o Pix antigo deixa de valer antes de cobrar de novo
   const base = { customer: await cliente(d, p.ref), dueDate: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), description: texto, externalReference: p.ref };
   if (p.forma === 'pix') return qr((await chama<Cobranca>('POST', '/payments', { ...base, billingType: 'PIX', value: p.compra.total })).id);
   const val = digitos(p.cartao.validade), c = await chama<Cobranca>('POST', '/payments', {
     ...base, billingType: 'CREDIT_CARD', ...(p.vezes > 1 ? { installmentCount: p.vezes, totalValue: p.compra.total } : { value: p.compra.total }),
-    creditCard: { holderName: p.cartao.nome.trim(), number: digitos(p.cartao.numero), expiryMonth: val.slice(0, 2), expiryYear: `20${val.slice(2)}`, ccv: digitos(p.cartao.ccv) },
-    creditCardHolderInfo: { name: p.cartao.nome.trim(), email: d.email, cpfCnpj: digitos(p.cartao.cpf), postalCode: d.cep, addressNumber: d.numero, addressComplement: d.complemento || undefined, phone: d.fone, mobilePhone: d.fone }, remoteIp: p.ip,
+    creditCard: { holderName: String(p.cartao.nome).trim(), number: digitos(p.cartao.numero), expiryMonth: val.slice(0, 2), expiryYear: `20${val.slice(2)}`, ccv: digitos(p.cartao.ccv) },
+    creditCardHolderInfo: { name: String(p.cartao.nome).trim(), email: d.email, cpfCnpj: digitos(p.cartao.cpf), postalCode: d.cep, addressNumber: d.numero, addressComplement: d.complemento || undefined, phone: d.fone, mobilePhone: d.fone }, remoteIp: p.ip,
   }, 45_000);
   return { estado: PAGO.includes(c.status) ? 'pago' : 'analise' };
 }

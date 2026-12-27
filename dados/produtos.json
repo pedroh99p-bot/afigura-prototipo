@@ -1,7 +1,5 @@
 {
-  "_leia": "Preço de partida. O Toy Art a partir de R$ 169 foi definido pelo dono em 26/12/2026; os outros seguem a mesma escada e ele ainda vai conferir com o custo. Mostrar sempre como \"a partir de\". Ordem que não muda: Toy Art, depois Caricatura, depois Realista.",
   "moeda": "BRL",
-  "status": "a_confirmar",
   "estilos": [
     {
       "id": "toyart",
@@ -106,13 +104,6 @@
     "Base com o nome",
     "Caixa da a.figura"
   ],
-  "incluso_status": "a_confirmar",
-  "embalagem": {
-    "_leia": "Caixa fechada, em cm e kg. É estimativa: medir e pesar a primeira caixa pronta e corrigir aqui, porque o frete sai destes números.",
-    "status": "a_confirmar",
-    "pequena": { "altura": 20, "largura": 16, "comprimento": 16, "kg": 0.6, "largura_por_extra": 10, "kg_por_extra": 0.3 },
-    "grande": { "altura": 32, "largura": 20, "comprimento": 20, "kg": 1, "largura_por_extra": 12, "kg_por_extra": 0.6 }
-  },
   "previa": {
     "gratis": true,
     "quando_paga": "só depois de aprovar a prévia",

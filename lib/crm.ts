@@ -51,13 +51,14 @@ export const aConferir = (dias = 30) => linhas<{ ref: string }>(`SELECT ref FROM
 export const ETAPAS = { pagina: 1, montar: 2, pagar: 3, dados: 4, cobranca: 5, pago: 6 };
 const LIMITE_DIA = 40_000;   // trava contra robô enchendo o disco
 let contagem = { dia: 0, n: 0 };
-export function visita(c: Record<string, unknown>, visitante: string | null, aparelho: string) {
+export function visita(c: Record<string, unknown>, visitante: string | null, aparelho: string, demais: () => boolean) {
   semParar('visita', () => {
     const id = c.id, tipo = c.tipo, agora = Date.now(), hoje = Math.floor(agora / DIA);
     if (typeof id !== 'string' || !UUID.test(id) || typeof tipo !== 'string') return;
     if (contagem.dia !== hoje) { contagem = { dia: hoje, n: 0 }; limpa(); }
     if (++contagem.n > LIMITE_DIA) return;
     if (tipo === 'pagina') {
+      if (!linha('SELECT 1 FROM visitas WHERE id=?', id) && demais()) return;   // visita inventada em massa pelo mesmo endereço
       const pagina = /^\/[\w/-]{0,80}$/.test(String(c.pagina)) ? String(c.pagina) : '/outra';
       grava('INSERT INTO visitas (id, quando, visitante, fonte, meio, campanha, conteudo, clique, entrada, aparelho) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET visitante=COALESCE(excluded.visitante, visitante), clique=CASE WHEN clique=\'\' THEN excluded.clique ELSE clique END', id, agora, visitante, curto(c.fonte, 40).toLowerCase() || 'direto', curto(c.meio, 40).toLowerCase(), curto(c.campanha, 80), curto(c.conteudo, 80), visitante ? curto(c.clique, 200) : '', pagina, aparelho);
       if (!grava('UPDATE visitas SET paginas=paginas+1, etapa=MAX(etapa, ?) WHERE id=? AND paginas<200', pagina === '/criar' ? 2 : pagina === '/pagar' ? 3 : 1, id)) return;
@@ -73,6 +74,7 @@ function limpa() {
   grava('DELETE FROM visitas WHERE quando<?', agora - 395 * DIA); grava("DELETE FROM pedidos WHERE estado='carrinho' AND criado<?", agora - 90 * DIA); grava('DELETE FROM sessoes WHERE ate<?', agora);
   grava('DELETE FROM clientes WHERE criado<? AND novidades IS NULL AND id NOT IN (SELECT cliente FROM pedidos WHERE cliente IS NOT NULL)', agora - 90 * DIA);
 }
+export const conhece = (ref: string) => { try { return !!linha('SELECT 1 FROM pedidos WHERE ref=?', ref); } catch { return false; } };
 /** Pedido de exclusão (LGPD): some quem é, fica só o valor da venda. */
 export function esquece(id: number) {
   const v = linha<{ visitante: string | null }>('SELECT visitante FROM clientes WHERE id=?', id)?.visitante;
@@ -80,5 +82,6 @@ export function esquece(id: number) {
   grava("DELETE FROM pedidos WHERE cliente=? AND estado IN ('carrinho','nada')", id);
   grava("UPDATE pedidos SET cliente=NULL, nome='', fone='', endereco='', cep='', descricao='', nota='', rastreio='' WHERE cliente=?", id);
   grava('DELETE FROM clientes WHERE id=?', id);
+  banco()?.exec('PRAGMA wal_checkpoint(TRUNCATE)');   // tira do disco também o rascunho do banco
 }
 export { codigo, digitos };

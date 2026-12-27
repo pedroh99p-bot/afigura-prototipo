@@ -70,5 +70,5 @@ test('compra: preço sai da tabela; urgente e data apertada pedem orçamento', (
   const p = json('produtos'), hoje = new Date(2026, 11, 26), c = (x, l = { frete: null, parcelas_sem_juros: 3 }) => compra(p, l, x, hoje);
   assert.equal(c({ estilo: 'caricatura', pessoas: 2, pets: 1 }).total, 469); assert.equal(c({ estilo: 'toyart', pessoas: 1, pets: 0, total: 1 }).total, 169); assert.equal(c({ pessoas: 1 }, { frete: 29.9 }).total, 198.9);
   assert.deepEqual([c({ prazo: 'urgente' }), c({ dia: '2027-01-20' }), c({ dia: 'x' }), c({ dia: '2026-01-01' })], [null, null, null, null]); assert.equal(c({ dia: '2027-02-10' }).dia, '2027-02-10');
-  const ref = '3f9a2c10-0000-4000-8000-000000000000'; assert.equal(descricao(c({ pessoas: 1, nome: 'Bia\n<b>' }), ref), 'Pedido AF-3F9A2C | Modelo: Toy Art | Quem vai: 1 pessoa | Nome na base: Bia b | Frete: à parte');
+  const ref = '3f9a2c10-0000-4000-8000-000000000000'; assert.equal(descricao(c({ pessoas: 1, nome: 'Bia\n<b>' }), ref), 'Pedido AF-3F9A2C | Modelo: Toy Art | Quem vai: 1 pessoa | Nome na base: “Bia b” | Frete: à parte');
 });
