@@ -23,7 +23,9 @@ export function Avisos() {
   }, [c]);
   useEffect(() => {
     setCard(false); if (SEM_CUPOM.includes(c) || !cupom.mostra()) return;
-    const f = () => { const m = document.getElementById('modelos')?.getBoundingClientRect(); if (!escolha() || document.querySelector('.cookies') || !(m ? m.bottom < innerHeight * .4 : scrollY > innerHeight * 1.6)) return; removeEventListener('scroll', f); if (cupom.mostra()) setCard(true); };
+    let y = -1;   // mostrou e a pessoa seguiu rolando: sai da frente sozinho. O bilhete embaixo dos modelos continua lá.
+    const f = () => { if (y >= 0) { if (Math.abs(scrollY - y) > innerHeight * .9) { removeEventListener('scroll', f); cupom.fecha(); setCard(false); } return; }
+      const m = document.getElementById('modelos')?.getBoundingClientRect(); if (!escolha() || document.querySelector('.cookies') || !(m ? m.bottom < innerHeight * .4 : scrollY > innerHeight * 1.6)) return; if (!cupom.mostra()) return removeEventListener('scroll', f); y = scrollY; setCard(true); };
     addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, [c]);
   const dentro = r && <><img src="/img/r-bia-toyart-480.webp" alt="" width="323" height="480" /><span>{r.texto}{r.href && <b> Continuar</b>}</span></>;
