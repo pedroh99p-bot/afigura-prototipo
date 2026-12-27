@@ -14,6 +14,7 @@ export const PEDIDOS: Record<string, string[]> = {
   '/boneco-toy-art-personalizado': ['Modelo: Toy Art'], '/boneco-caricatura-personalizado': ['Modelo: Caricatura'], '/boneco-realista-personalizado': ['Modelo: Realista'],
   '/boneco-pet-personalizado': ['Modelo: Pet'], '/boneco-casal-personalizado': ['Quem vai: casal'], '/boneco-familia-personalizado': ['Quem vai: família'],
   '/topo-de-bolo-personalizado': ['Ocasião: Casamento', 'Quem vai: casal'], '/boneco-formatura-personalizado': ['Ocasião: Formatura'],
+  '/presente-personalizado-com-foto': ['Ocasião: Presente'], '/presente-para-namorado': ['Ocasião: Namorados', 'Quem vai: casal'], '/presente-para-mae': ['Ocasião: Para a mãe'], '/presente-para-pai': ['Ocasião: Para o pai'], '/presente-de-casamento': ['Ocasião: Casamento', 'Quem vai: casal'], '/homenagem-pet': ['Ocasião: Homenagem ao pet', 'Modelo: Pet'],
 };
 /** A foto do modelo com a turma que a pessoa escolheu: pet com pet, casal com casal. */
 export function retrato(estilo: string, pessoas: number, pets: number, bicho = '') {

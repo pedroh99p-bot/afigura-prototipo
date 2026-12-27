@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { acha, responde } from '../lib/ajuda.mjs';
 import { cartaoValido, compra, cpfValido, descricao, MASCARA, validadeBoa } from '../lib/pagar.mjs';
-import { checaDia, diaMinimo, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
+import { chegaAte, checaDia, diaMinimo, ENTREGA_FOLGA, festas, pedirAte, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
 const json = (f) => JSON.parse(readFileSync(new URL(`../dados/${f}.json`, import.meta.url)));
 test('preço bate com todos os casos da semente', () => {
   const p = json('produtos');
@@ -73,4 +73,14 @@ test('compra: preço sai da tabela; urgente e data apertada pedem orçamento', (
   assert.equal(c({ estilo: 'caricatura', pessoas: 2, pets: 1 }).total, 469); assert.equal(c({ estilo: 'toyart', pessoas: 1, pets: 0, total: 1 }).total, 169); assert.equal(c({ pessoas: 1 }, { frete: 29.9 }).total, 198.9);
   assert.deepEqual([c({ prazo: 'urgente' }), c({ dia: '2027-01-20' }), c({ dia: 'x' }), c({ dia: '2026-01-01' })], [null, null, null, null]); assert.equal(c({ dia: '2027-02-10' }).dia, '2027-02-10');
   const ref = '3f9a2c10-0000-4000-8000-000000000000'; assert.equal(descricao(c({ pessoas: 1, nome: 'Bia\n<b>' }), ref), 'Pedido AF-3F9A2C | Modelo: Toy Art | Quem vai: 1 pessoa | Nome na base: “Bia b” | Frete: à parte');
+});
+test('datas de presente: quem pede no último dia recebe a tempo, quem pede depois não', () => {
+  const dia = (s) => new Date(...s.split('-').map((n, i) => n - (i === 1)));
+  assert.deepEqual(festas(undefined, new Date(2026, 11, 27)).map((f) => f.dia), ['2027-05-09', '2027-06-12', '2027-08-08', '2027-12-25']);
+  for (let a = 2027; a < 2040; a++) for (const f of festas(undefined, new Date(a, 0, 2))) {
+    const ate = dia(pedirAte(f.dia)); assert.ok(chegaAte(ENTREGA_FOLGA, ate) <= f.dia, f.dia);
+    ate.setDate(ate.getDate() + 1); assert.ok(chegaAte(ENTREGA_FOLGA, ate) > f.dia, f.dia);
+  }
+  assert.equal(festas(['maes'], new Date(2027, 3, 20))[0].ate, '');                 // já passou o prazo normal: só urgente
+  assert.equal(festas(['pais'], new Date(2027, 7, 1))[0].dia, '2028-08-13');         // em cima da hora: mostra a do ano seguinte
 });

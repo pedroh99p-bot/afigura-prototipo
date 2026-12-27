@@ -16,7 +16,7 @@ import { AJUDA, EMPRESA, ENDERECO, MOSTRA_PRECO, PRODUTOS, PRONTO, WHATS, zap } 
 
 export const metadata: Metadata = {
   metadataBase: new URL(ENDERECO),
-  robots: PRONTO ? undefined : { index: false, follow: false },   // endereço de teste fica fora do Google
+  robots: PRONTO ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } : { index: false, follow: false },   // endereço de teste fica fora do Google
   openGraph: { siteName: 'a.figura', locale: 'pt_BR', type: 'website' },
 };
 export const viewport: Viewport = { themeColor: '#F6E3BF', viewportFit: 'cover' };

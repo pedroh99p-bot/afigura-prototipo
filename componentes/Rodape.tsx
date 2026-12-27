@@ -8,7 +8,8 @@ import { PAGINAS } from './Topo';
 const GRUPOS: [string, string[]][] = [
   ['Modelos', ['/boneco-toy-art-personalizado', '/boneco-caricatura-personalizado', '/boneco-realista-personalizado', '/boneco-pet-personalizado', '/precos']],
   ['Para quem', ['/boneco-casal-personalizado', '/boneco-familia-personalizado', '/topo-de-bolo-personalizado', '/boneco-formatura-personalizado', '/empresas']],
-  ['Ajuda', ['/como-funciona', '/perguntas', '/trocas', '/privacidade']],
+  ['Presentes', ['/presente-personalizado-com-foto', '/presente-para-namorado', '/presente-para-mae', '/presente-para-pai', '/presente-de-casamento', '/homenagem-pet']],
+  ['Ajuda', ['/guia-boneco-personalizado', '/como-funciona', '/perguntas', '/trocas', '/privacidade']],
 ];
 export function Rodape({ empresa, whats }: { empresa: string[]; whats: string }) {
   if (['/criar', '/pagar'].includes(usePathname())) return null;

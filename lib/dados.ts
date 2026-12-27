@@ -33,7 +33,7 @@ const campos: Record<string, string | null> = {
   preco_casal: MOSTRA_PRECO ? desde('toyart', 2) : null, preco_familia: MOSTRA_PRECO ? desde('toyart', 3) : null, preco_pet: MOSTRA_PRECO ? desde('toyart', 0, 1) : null,
 };
 const troca = (t: string) => t.replace(/{{(\w+)}}/g, (_, c) => String(campos[c] ?? 'preço no site'));
-export const PAGINAS = (paginas as { url: string; menu: string; title: string; description: string; h1: string; produto?: string }[]).map((p) => ({ ...p, description: troca(p.description) }));
+export const PAGINAS = (paginas as { url: string; menu: string; title: string; description: string; h1: string; produto?: string; mudou: string }[]).map((p) => ({ ...p, description: troca(p.description) }));
 export const pagina = (url: string) => PAGINAS.find((p) => p.url === url)!;
 /** Pergunta com dado que ainda não existe não vai para a tela. AJUDA alimenta o assistente; PERGUNTAS, a página. */
 export const AJUDA: Pergunta[] = (perguntas.perguntas as Pergunta[])

@@ -1,7 +1,7 @@
 import { CONTEUDO } from './conteudo';
 import { EMPRESA, ENDERECO, MOSTRA_PRECO, pagina, PRODUTOS } from './dados';
 import { PRODUCAO, preco } from './loja.mjs';
-import { MEDIDAS, reais } from './modelos';
+import { reais } from './modelos';
 
 /** O que a tela, o Google e as IAs leem sobre cada boneco. Uma fonte só: nada aqui pode dizer mais do que a página mostra. */
 const estilo = (id: string) => PRODUTOS.estilos.find((e) => e.id === id)!;
@@ -25,12 +25,17 @@ export const LOJA_LD = { '@context': 'https://schema.org', '@graph': [
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: EMPRESA.whatsapp_e164, email: EMPRESA.email ?? undefined, availableLanguage: 'pt-BR' }, hasMerchantReturnPolicy: devolucao },
   { '@type': 'WebSite', '@id': `${ENDERECO}/#site`, name: 'a.figura', alternateName: 'afigura', url: abs('/'), inLanguage: 'pt-BR', publisher: { '@id': LOJA_ID } },
 ] };
+const trilha = (url: string) => ({ '@type': 'BreadcrumbList', itemListElement: [['Início', '/'], [pagina(url).menu, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(item) })) });
+export const trilhaLd = (url: string, ...mais: object[]) => ({ '@context': 'https://schema.org', '@graph': [trilha(url), ...mais] });
+/** As três medidas que o Google pede para mostrar o produto. Saem de ferramentas/produto.py, já marcadas como imagem feita por IA. */
+export const fotosDe = (url: string) => ['1x1', '4x3', '16x9'].map((m) => abs(`/produto${url}-${m}.jpg`));
+export const [PRODUCAO_DE, PRODUCAO_ATE] = PRODUCAO.normal.match(/\d+/g)!.map(Number);
 export function produtoLd(url: string) {
-  const c = CONTEUDO[url], p = pagina(url), trilha = { '@type': 'BreadcrumbList', itemListElement: [['Início', '/'], [p.menu, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(item) })) };
+  const c = CONTEUDO[url], p = pagina(url);
   const v = c.preco && MOSTRA_PRECO ? preco(PRODUTOS, c.preco[0], c.preco[1], c.preco[2]) : null;
-  if (!c.preco || !v) return { '@context': 'https://schema.org', '@graph': [trilha] };
-  const foto = c.figura && MEDIDAS['r-' + c.figura[0]] ? `/img/r-${c.figura[0]}-900.webp` : `/img/${c.foto![0]}-1200.webp`;
-  return { '@context': 'https://schema.org', '@graph': [trilha, { '@type': 'Product', '@id': `${abs(url)}#produto`, name: p.produto, description: p.description, image: [abs(foto)], url: abs(url), brand: { '@type': 'Brand', name: 'a.figura' }, material: ['PLA', 'PETG'], height: altura(c.preco[0]).ld,
-    // sem frete no dado enquanto ele for "à parte", e sem nota enquanto não houver avaliação de verdade
-    offers: { '@type': 'Offer', url: abs(url), price: v, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': LOJA_ID }, hasMerchantReturnPolicy: devolucao } }] };
+  if (!p.produto || !c.preco || !v) return trilhaLd(url);
+  return trilhaLd(url, { '@type': 'Product', '@id': `${abs(url)}#produto`, name: p.produto, description: p.description, image: fotosDe(url), sku: url.slice(1), url: abs(url), brand: { '@type': 'Brand', name: 'a.figura' }, material: ['PLA', 'PETG'], height: altura(c.preco[0]).ld,
+    // o valor do frete muda com o CEP, então fica fora; sem nota enquanto não houver avaliação de verdade
+    offers: { '@type': 'Offer', url: abs(url), price: v, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': LOJA_ID }, hasMerchantReturnPolicy: devolucao,
+      shippingDetails: { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BR' }, deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: PRODUCAO_DE, maxValue: PRODUCAO_ATE, unitCode: 'DAY' }, businessDays: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] } } } } });
 }

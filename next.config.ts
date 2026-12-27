@@ -9,8 +9,9 @@ const config: NextConfig = {
   headers: async () => [{ source: '/:p*', headers: [{ key: 'Content-Security-Policy', value: politica(true) }, { key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'X-Frame-Options', value: 'DENY' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'Strict-Transport-Security', value: 'max-age=31536000' }] },
     { source: '/pagar', headers: [fechada] },   // a mesma chave duas vezes: vale a última
     { source: '/painel/:p*', headers: [fechada, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }, { key: 'Referrer-Policy', value: 'same-origin' }] },
+    { source: '/produtos.xml', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
     { source: '/fontes/:p*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-    { source: '/:pasta(img|marca)/:p*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }] }],
+    { source: '/:pasta(img|marca|produto)/:p*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }] }],
   env: { NEXT_PUBLIC_MEDE: process.env.VERCEL ? '' : '1' },   // a cópia da Vercel não tem onde guardar visita
   poweredByHeader: false, images: { unoptimized: true }, turbopack: { root: __dirname },
 };

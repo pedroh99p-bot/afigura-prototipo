@@ -1,14 +1,16 @@
 import { Borda } from '@/componentes/Borda';
 import { Equipe } from '@/componentes/Equipe';
+import { Ld } from '@/componentes/Ficha';
 import { Figura } from '@/componentes/Figura';
 import { Icone } from '@/componentes/Icone';
 import { Icones } from '@/componentes/Montar';
 import { Proposta } from '@/componentes/Proposta';
 import { pagina, WHATS } from '@/lib/dados';
+import { trilhaLd } from '@/lib/ficha';
 import { meta } from '@/lib/meta';
 export const metadata = meta('/empresas');
 export default function Empresas() {
-  return <>
+  return <><Ld dados={trilhaLd('/empresas')} />
     <section className="abre"><div className="larg">
       <div className="entra"><h1>{pagina('/empresas').h1}</h1><p className="guia">Com o uniforme, o nome e a sua caixinha.</p><div className="acoes"><a className="botao impresso" href="#proposta"><Icone n="empresa" /><span>Pedir proposta</span></a></div></div>
       <div className="entra"><div className="figura mostarda"><Figura nome="empresa" alt="Renata em Toy Art, de uniforme verde, ao lado da caixa com a marca da empresa" ja /><p className="selo">Imagem ilustrativa</p></div></div>
