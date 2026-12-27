@@ -3,13 +3,14 @@
 // Cartões do guia do Asaas: 5184019740373151 e 4916561358240741 recusam; 6011665074930565 cai em análise; 347175696623141 aprova, mas a resposta não chega.
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
-const cli = new Map(), pag = [], log = [], ads = [], BONECO = readFileSync('public/img/ref-toyart.jpg').toString('base64'); let previa = 'certa'; let n = 0;
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const cli = new Map(), pag = [], log = [], ads = [], BONECO = readFileSync('public/img/ref-toyart.jpg').toString('base64'); let previa = 'certa', qr = 'certo', n = 0;
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAMgAAADIAQAAAACFI5MzAAAClklEQVRYw7WYbYocMQxEDb6WwVc36FoGpV55kkBg/4Sagdmd9mtwSy599eifPuNncsaYd56xdvdds+4au1gMk+qus++sumP22X3mmSymyWFXfcdaCzZbt2nxC0R2ytq72X/rlv0l0ndrecmNZdjfIHhUx6YnmC23YmX/9XWMIIb69/NHOzmCuK9cuORHGak1HPs7FnLkjIn2cOJB+w2WWHaaSBxrE1mX4OLori/DhGU0MqWQaXsxVgcYJk+FPIBDSz99vdOEFKT/+mu5k5XkX2kyTPRz8xBVbaMv8pDyd5goltiRb+uaozvcW2lSTyPaVA6V1YtzHHGi/C1JDGSiT7tiEABpcp4gEDpipEJdDnKHCcmUkoErJXb2thgrTJyQlCUcwbZZuVZ/O0x0cLpQLrLiLwdX9WIhS5TsZChe3M+jPAmZL0ucvOVQWacyIa++grErTK4Py4mVBkVGHncqcbIdWwhjki22O6GqNNEh9Uvewofw9aPIo1lSuHI9O51qt0shPUWUIERHFbdgsUuIHidMKOUI3j0Dzd11cJ00Aez3BJyhki3V9pORgoRoYsfxWFsqrrRZoh3376JOK7ScYm+ctHcngCflnGO8HizCxB0WJa/JffeRTy2JEhIRZV3ZT8vH9nKSabLfbOcG0vYyuzgWoqQ+uZVOC7QI6GHFR4lTxLQX6fPncWrCo1kiq9ySNHXPIxE9/3Imj5LxxmOU4c4bvaw88VynFfddBBZyHFZ8lDBsvXzUnsAmT/KpJUnC8EgFpMC+7vv6R4VJueHmHYZr0/qUQjquLDl+X3HfaxjGo/mG5m+Q4Vll0OF7YPFE+QXigl5e4PScDNPkbThtLXEMLffkUWKFeNKrz5FxpeQRJv/xbvAXT1louwIxW88AAAAASUVORK5CYII=';
 http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x'), p = u.pathname.replace('/v3', ''), v = (c, s = 200) => { r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(c)); }, erro = (code, description, s = 400) => v({ errors: [{ code, description }] }, s);
   let t = ''; for await (const x of q) t += x; const b = t ? JSON.parse(t) : {};
   if (p === '/_log') return v({ log, pag, ads, cli: [...cli.values()] });
-  if (p === '/_zera') { cli.clear(); pag.length = log.length = ads.length = 0; previa = 'certa'; return v({}); }
+  if (p === '/_zera') { cli.clear(); pag.length = log.length = ads.length = 0; previa = 'certa'; qr = 'certo'; return v({}); }
+  if (p.startsWith('/_qr/')) { qr = p.slice(5); return v({}); }   // cai: a primeira consulta falha | some: nunca vem | vazio: vem sem nada | prefixo | vence
   if (p.startsWith('/_previa/')) { previa = p.slice(9); return v({}); }
   if (/^\/v27\.0\/\d+\/events$/.test(p)) { ads.push({ para: 'meta', q: u.search, ...b }); return v({ events_received: 1 }); }
   if (p === '/mp/collect') { ads.push({ para: 'ga4', q: u.search, ...b }); r.writeHead(204); return r.end(); }
@@ -38,7 +39,7 @@ http.createServer(async (q, r) => {
   }
   const id = p.split('/')[2], x = pag.find((y) => y.id === id);
   if (!x) return erro('not_found', '', 404);
-  if (p.endsWith('/pixQrCode')) return v({ encodedImage: PNG, payload: `00020126580014br.gov.bcb.pix0136teste-${id}5204000053039865406${x.value}5802BR6304ABCD`, expirationDate: '2027-12-31' });
+  if (p.endsWith('/pixQrCode')) { x.olhou = (x.olhou ?? 0) + 1; if (qr === 'some' || (qr === 'cai' && x.olhou === 1)) return v({}, 500); if (qr === 'vazio' && x.olhou === 1) return v({}); return v({ encodedImage: (qr === 'prefixo' ? 'data:image/png;base64,' : '') + PNG, payload: `00020126580014br.gov.bcb.pix0136teste-${id}5204000053039865406${x.value}5802BR6304ABCD`, expirationDate: qr === 'vence' ? '2026-01-01 23:59:59' : '2099-12-31 23:59:59' }); }
   if (q.method === 'DELETE') { if (x.status === 'RECEIVED') return erro('invalid_action', 'Cobrança já paga.'); x.deleted = true; return v({ deleted: true }); }
   v(x);
 }).listen(+(process.env.PORTA ?? 4399), () => console.log('asaas falso na 4399'));

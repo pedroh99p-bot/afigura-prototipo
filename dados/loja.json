@@ -23,6 +23,7 @@
     "parcelas_sem_juros": 3,
     "frete": null,
     "cep_de_saida": "22641504",
+    "taxa_urgente": 50,
     "mostrar_precos": true
   }
 }

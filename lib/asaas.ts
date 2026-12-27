@@ -1,6 +1,6 @@
 // Conversa com o Asaas. Só roda no servidor. Cartão nunca é gravado nem escrito em log: entra, vai para o Asaas e some.
 import 'server-only';
-import { dadosLimpos, descricao, digitos, type Cartao, type Compra, type Dados, type Falha, type Situacao } from './pagar.mjs';
+import { dadosLimpos, descricao, digitos, pixVenceu, type Cartao, type Compra, type Dados, type Falha, type Situacao } from './pagar.mjs';
 
 /** A chave diz sozinha se é de teste ou de verdade. No site publicado só entra a de verdade: com a de teste, qualquer um "pagaria" de mentira. */
 export function conta() {
@@ -39,7 +39,14 @@ export async function encerra(ref: string): Promise<Situacao['estado']> {
   return 'nada';
 }
 
-const qr = async (id: string): Promise<Situacao> => { const q = await chama<{ encodedImage: string; payload: string }>('GET', `/payments/${id}/pixQrCode`); return { estado: 'aguarda', pix: { imagem: q.encodedImage, codigo: q.payload } }; };
+/** A cobrança já existe: se o código não vier de primeira, tenta de novo antes de incomodar o cliente. */
+async function qr(id: string): Promise<Situacao> {
+  for (let vez = 1; ; vez++) try {
+    const q = await chama<{ encodedImage?: string; payload?: string; expirationDate?: string }>('GET', `/payments/${id}/pixQrCode`, undefined, 6000);
+    if (!q.payload) throw new Recusa(502, 'qr_vazio', '');
+    return { estado: 'aguarda', pix: { imagem: (q.encodedImage ?? '').replace(/^data:[^,]*,/, ''), codigo: q.payload, vence: q.expirationDate } };
+  } catch (e) { if (vez === 3 || (e instanceof Recusa && e.status < 500 && e.status !== 404)) throw e; registra('qr', e); await new Promise((r) => setTimeout(r, vez * 700)); }
+}
 
 /** Um cadastro por pedido. O endereço de entrega fica nele, dentro do painel do Asaas. */
 async function cliente(d: Dados, ref: string) {
@@ -63,7 +70,7 @@ export async function cobra(p: Pedido): Promise<Situacao> {
   if (antes.some((x) => PAGO.includes(x.status))) return { estado: 'pago', antiga: true };
   if (antes.some(emCurso)) return { estado: 'analise', antiga: true };
   const aberta = antes.find(abertoPix);
-  if (aberta && p.forma === 'pix' && aberta.status === 'PENDING' && aberta.value === p.compra.total && aberta.description === texto) { await cliente(d, p.ref); return qr(aberta.id); }   // o mesmo Pix, com o endereço de agora
+  if (aberta && p.forma === 'pix' && aberta.status === 'PENDING' && aberta.value === p.compra.total && aberta.description === texto) { await cliente(d, p.ref); const s = await qr(aberta.id); if (!pixVenceu(s.pix?.vence)) return s; }   // o mesmo Pix, com o endereço de agora
   for (const x of antes.filter(abertoPix)) await chama('DELETE', `/payments/${x.id}`);   // trocou de ideia: o Pix antigo deixa de valer antes de cobrar de novo
   const base = { customer: await cliente(d, p.ref), dueDate: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), description: texto, externalReference: p.ref };
   if (p.forma === 'pix') return qr((await chama<Cobranca>('POST', '/payments', { ...base, billingType: 'PIX', value: p.compra.total })).id);

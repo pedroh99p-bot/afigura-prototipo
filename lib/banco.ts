@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY, dia INTEGER NOT NULL,
 CREATE TABLE IF NOT EXISTS midias (id TEXT PRIMARY KEY, quando INTEGER NOT NULL, tipo TEXT NOT NULL, legenda TEXT NOT NULL DEFAULT '', ordem INTEGER NOT NULL, mostra INTEGER NOT NULL DEFAULT 1, largura INTEGER NOT NULL DEFAULT 0, altura INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ajustes (chave TEXT PRIMARY KEY, valor TEXT NOT NULL);`;
 /** Colunas que vieram depois: o banco do servidor já existe e não pode ser refeito. */
-const COLUNAS: [tabela: string, coluna: string, tipo: string][] = [['pedidos', 'desconto', 'REAL NOT NULL DEFAULT 0'], ['pedidos', 'visita', 'TEXT'], ['pedidos', 'conteudo', "TEXT NOT NULL DEFAULT ''"], ['visitas', 'marcas', "TEXT NOT NULL DEFAULT ''"]];
+const COLUNAS: [tabela: string, coluna: string, tipo: string][] = [['pedidos', 'desconto', 'REAL NOT NULL DEFAULT 0'], ['pedidos', 'urgencia', 'REAL NOT NULL DEFAULT 0'], ['pedidos', 'visita', 'TEXT'], ['pedidos', 'conteudo', "TEXT NOT NULL DEFAULT ''"], ['visitas', 'marcas', "TEXT NOT NULL DEFAULT ''"]];
 
 let aberto: DatabaseSync | undefined;
 export function banco() {

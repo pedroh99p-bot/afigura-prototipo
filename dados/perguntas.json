@@ -33,14 +33,14 @@
    "id": "prazo",
    "icone": "prazo",
    "p": "Quanto tempo leva?",
-   "r": "{{prazo_normal}} de produção, contados do pagamento confirmado, mais a entrega. Precisa antes? Tem o pedido urgente, em {{prazo_urgente}}, com taxa de urgência.",
+   "r": "{{prazo_normal}} de produção, contados do pagamento confirmado, mais a entrega. Precisa antes? Tem o urgente, em {{prazo_urgente}}, por + {{taxa_urgente}}.",
    "busca": "\\b(prazo|demora\\w*|quanto tempo|quantos dias|fica pronto|chega (em|ate|quando)|quando chega|dias uteis)\\b"
   },
   {
    "id": "urgente",
    "icone": "urgente",
    "p": "Dá para fazer urgente?",
-   "r": "Sim. Produção em {{prazo_urgente}}, com taxa de urgência. O valor a gente confirma no WhatsApp.",
+   "r": "Sim. Produção em {{prazo_urgente}}, por + {{taxa_urgente}}. É só escolher Urgente na hora de montar.",
    "busca": "\\b(urgen\\w+|emergencia|pressa|correndo|uma semana|(7|sete) dias|em cima da hora|para (hoje|amanha))\\b",
    "so_ajuda": true
   },

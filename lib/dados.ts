@@ -26,7 +26,7 @@ export const zap = (onde: string, ...linhas: string[]) => linkWhats(WHATS, duvid
 
 const campos: Record<string, string | null> = {
   pagamento: PAGA ? `Aqui no site, com Pix ou cartão de crédito${LOJA.parcelas_sem_juros > 1 ? ` em até ${LOJA.parcelas_sem_juros}x sem juros` : ''}.` : 'A forma de pagamento a gente combina no WhatsApp.',
-  prazo_normal: PRODUCAO.normal, prazo_urgente: PRODUCAO.urgente,
+  prazo_normal: PRODUCAO.normal, prazo_urgente: PRODUCAO.urgente, taxa_urgente: reais(LOJA.taxa_urgente),
   preco_toyart: MOSTRA_PRECO ? reais(produtos.estilos[0].uma_pessoa) : null,
   preco_caricatura: MOSTRA_PRECO ? reais(produtos.estilos[1].uma_pessoa) : null,
   preco_realista: MOSTRA_PRECO ? reais(produtos.estilos[2].uma_pessoa) : null,

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { chegaAte, ESTILOS, linkWhats, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
-import { CAMPOS, CAMPOS_CARTAO, codigo, compra, CUPOM, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Envio, type Falha, type Situacao } from '@/lib/pagar.mjs';
+import { CAMPOS, CAMPOS_CARTAO, codigo, compra, CUPOM, digitos, dinheiro, erros, MASCARA, mensagemPago, pixVenceu, REF, type Cartao, type Compra, type Dados, type Envio, type Falha, type Situacao } from '@/lib/pagar.mjs';
 import { contatoAqui, cupom, useCupom, usePodeCupom } from '@/lib/guardado';
 import { marca, visita } from '@/lib/medir';
 import { ALTURAS, MODELOS, retrato } from '@/lib/modelos';
@@ -15,7 +15,7 @@ import { Certo, Seta, Whats } from './Icones';
 import { Elo } from './Passagem';
 import { Chevron } from './Topo';
 
-type Loja = { frete: number | null; parcelas_sem_juros: number };
+type Loja = { frete: number | null; parcelas_sem_juros: number; taxa_urgente: number };
 type Guardado = { ref: string; hora: number; tela: Situacao; envio?: Envio | null; cupom?: boolean };
 const VAZIO: Dados = { nome: '', cpf: '', email: '', fone: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '' };
 const SEM_CARTAO: Cartao = { numero: '', validade: '', ccv: '', nome: '', cpf: '' };
@@ -69,7 +69,8 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     let vivo = true, n = 0, t: ReturnType<typeof setTimeout>;
     const olha = async () => {
       clearTimeout(t);
-      if (document.visibilityState === 'visible') { const s = await pergunta(ref); n++; if (!vivo) return; if (s && s.estado !== 'aguarda' && s.estado !== tela!.estado) { if (s.estado === 'nada') { novo(); setAviso(tela!.estado === 'analise' ? 'O pagamento não foi aprovado. Tente outro cartão ou Pix.' : 'Esse Pix não vale mais. Gere outro.'); } else mostra(s); return; } }
+      if (document.visibilityState === 'visible') { const s = await pergunta(ref); n++; if (!vivo) return; if (s && s.estado !== 'aguarda' && s.estado !== tela!.estado) { if (s.estado === 'nada') { novo(); setAviso(tela!.estado === 'analise' ? 'O pagamento não foi aprovado. Tente outro cartão ou Pix.' : 'Esse Pix não vale mais. Gere outro.'); } else mostra(s); return; }
+        if (s?.estado === 'aguarda' && pixVenceu(tela!.pix?.vence)) { guarda(q, null); setTela(null); setAviso('Esse Pix venceu, e nada foi cobrado. É só gerar outro.'); return; } }   // o código tem hora para vencer
       if (n < 150) t = setTimeout(olha, n < 60 ? 5000 : 15_000);
     };
     const voltou = () => { if (document.visibilityState === 'visible') { n = Math.min(n, 60); olha(); } };
@@ -145,15 +146,15 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     {c.desconto > 0 && <p className="vale"><Icone n="preco" /><span>Cupom de {CUPOM}%</span><b>− {dinheiro(c.desconto)}</b></p>}
     {!tela && !usa && podeCupom && <button type="button" className="vale oferta" onClick={() => abreCupom({ nome: d.nome, fone: d.fone })}><Icone n="preco" /><span>{CUPOM}% no primeiro pedido</span><b>Resgatar</b></button>}
     <button type="button" className="abre-v" aria-expanded={abre} onClick={() => setAbre(!abre)}><span>{abre ? 'Total agora' : 'Ver os valores'}</span><b className="t">{dinheiro(c.total)}</b><Chevron /></button>
-    <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div><div><dt>Frete</dt><dd>{frete}</dd></div><div><dt>Produção</dt><dd>{PRODUCAO.normal}</dd></div>{c.dia && <div><dt>Para o dia</dt><dd>{porExtenso(c.dia)}</dd></div>}<div className="soma"><dt>Total{tela ? '' : ' agora'}</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
+    <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div>{c.urgencia > 0 && <div><dt>Urgente</dt><dd>+ {dinheiro(c.urgencia)}</dd></div>}<div><dt>Frete</dt><dd>{frete}</dd></div><div><dt>Produção</dt><dd>{PRODUCAO[c.prazo]}</dd></div>{c.dia && <div><dt>Para o dia</dt><dd>{porExtenso(c.dia)}</dd></div>}<div className="soma"><dt>Total{tela ? '' : ' agora'}</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
     {c.frete === null && (envios === null || !!tela) && <p className="nota">O frete a gente combina no WhatsApp, pelo seu CEP.</p>}</aside>;
   const cabeca = <Cabeca para={tela ? 'Início' : etapa === 1 ? 'Pedido' : 'Entrega'} volta={tela ? '/' : etapa === 1 ? montar : () => history.back()} />;
   const faixa = teste && <p className="teste">Modo de teste: nenhum valor é cobrado.</p>;
 
-  const pago = tela?.estado === 'pago', chega = envio ? `Previsão: até ${porExtenso(chegaAte(envio.dias, new Date(feito || Date.now())))}.` : '';
+  const pago = tela?.estado === 'pago', chega = envio ? `Previsão: até ${porExtenso(chegaAte(envio.dias, new Date(feito || Date.now()), c.prazo))}.` : '';
   if (tela) return <div className="pagar">{cabeca}<div className="larg pagar-cx">{faixa}<Trilha n={tela.estado === 'aguarda' ? 1 : 2} /><div className="passo" key={tela.estado}>
     {tela.estado === 'aguarda' ? <><h1 ref={titulo} tabIndex={-1}>Pague com Pix</h1>
-      <div className="pix">{tela.pix && <><img src={`data:image/png;base64,${tela.pix.imagem}`} alt="Código QR do Pix" width="240" height="240" />
+      <div className="pix">{tela.pix && <>{tela.pix.imagem && <img src={`data:image/png;base64,${tela.pix.imagem}`} alt="Código QR do Pix" width="240" height="240" />}
         <div><p className="pix-valor t">{dinheiro(c.total)}</p><label className="sr" htmlFor="pix-codigo">Pix copia e cola</label><textarea id="pix-codigo" readOnly rows={3} value={tela.pix.codigo} onFocus={(e) => e.target.select()} />
           <button type="button" className={`botao ${copiou ? 'ok' : ''}`} onClick={copia}>{copiou ? <><Certo />Copiado</> : 'Copiar código Pix'}</button><p className="espera" role="status"><i aria-hidden="true" />Esperando o pagamento. A tela muda sozinha.</p></div></>}</div>
       <p className="depois"><span className="zap-i"><Whats /></span><span>Assim que o Pix cair, o prazo começa a contar e você manda a foto no WhatsApp.</span></p>
@@ -164,7 +165,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
         <a className="botao zap-b" href={zap} target="_blank" rel="noopener"><Whats />Mandar a foto no WhatsApp</a>
         <ul className="dicas-f">{[['rosto', 'De frente'], ['luz', 'Com luz'], ['foco', 'Nítida']].map(([i, t]) => <li key={t}><Icone n={i} />{t}</li>)}</ul>
         <p className="nota">Seu pedido é o <b>{codigo(ref)}</b>. Ele já vai escrito na mensagem.</p>
-        {pago && <><Caminho feito={1} chega={chega} /><button type="button" className="liga" onClick={() => { novo(); setEtapa(1); topo(); }}>Comprar outro</button></>}</div>}
+        {pago && <><Caminho feito={1} chega={chega} prazo={c.prazo} /><button type="button" className="liga" onClick={() => { novo(); setEtapa(1); topo(); }}>Comprar outro</button></>}</div>}
   </div>{resumo}</div></div>;
 
   const opcoes = Array.from({ length: c.parcelas }, (_, i) => i + 1);
@@ -183,8 +184,8 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
             <Dado id="complemento" rotulo="Complemento (opcional)" valor={d.complemento} muda={mudaD('complemento')} autoComplete="address-line2" maxLength={80} className="toda" />
             <Dado id="bairro" rotulo="Bairro" valor={d.bairro} erro={ruim.bairro} muda={mudaD('bairro')} autoComplete="address-level3" maxLength={80} />
             <Dado id="cidade" enterKeyHint="done" rotulo="Cidade" valor={d.cidade} erro={ruim.cidade} muda={mudaD('cidade')} autoComplete="address-level2" maxLength={80} /></>}</div>{!cepAchou && <p className="nota">Entregamos em todo o Brasil. O endereço e o frete aparecem pelo CEP.</p>}
-          <div className="envio" aria-live="polite">{envios === 'busca' ? <p className="nota">Calculando o frete</p> : envios && <><h2 className="t">Entrega</h2><div className={`blocos ${envios.length > 1 ? 'dois' : ''}`} role="group" aria-label="Entrega">{envios.map((x) => <button key={x.id} type="button" aria-pressed={envio?.id === x.id} onClick={() => setEnvio(x)}><Icone n={x.id === 2 ? 'urgente' : 'entrega'} /><strong className="t">{dinheiro(x.preco)}</strong><span>{x.nome}<br />Previsão: {porExtenso(chegaAte(x.dias))}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
-            {!!c.dia && !!envio && chegaAte(envio.dias) > c.dia && <p className="nota">Pode chegar depois de {porExtenso(c.dia)}. Se a data é certa, fale com a gente antes.</p>}</>}</div></fieldset></>
+          <div className="envio" aria-live="polite">{envios === 'busca' ? <p className="nota">Calculando o frete</p> : envios && <><h2 className="t">Entrega</h2><div className={`blocos ${envios.length > 1 ? 'dois' : ''}`} role="group" aria-label="Entrega">{envios.map((x) => <button key={x.id} type="button" aria-pressed={envio?.id === x.id} onClick={() => setEnvio(x)}><Icone n={x.id === 2 ? 'urgente' : 'entrega'} /><strong className="t">{dinheiro(x.preco)}</strong><span>{x.nome}<br />Previsão: {porExtenso(chegaAte(x.dias, undefined, c.prazo))}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
+            {!!c.dia && !!envio && chegaAte(envio.dias, undefined, c.prazo) > c.dia && <p className="nota">Pode chegar depois de {porExtenso(c.dia)}. Se a data é certa, fale com a gente antes.</p>}</>}</div></fieldset></>
         : <><h1 ref={titulo} tabIndex={-1}>Como quer pagar?</h1>
           <div className="blocos dois forma" role="group" aria-label="Forma de pagamento">{([['pix', 'pix', 'Pix', 'Aprova na hora'], ['cartao', 'cartao', 'Cartão de crédito', c.parcelas > 1 ? `Até ${c.parcelas}x sem juros` : 'À vista']] as const).map(([id, i, t, s]) => <button key={id} type="button" aria-pressed={forma === id} disabled={!!ocupado} onClick={() => { setForma(id); setAviso(''); setRuim({}); }}><Icone n={i} /><strong className="t">{t}</strong><span>{s}</span><i className="marca-v" aria-hidden="true"><Certo /></i></button>)}</div>
           {forma === 'cartao' && <><div className="cartao-v" aria-hidden="true"><i /><Icone n="toyart" /><b>{(k.numero || '•••• •••• •••• ••••')}</b><span>{k.nome.trim() || 'Nome no cartão'}</span><span>{k.validade || 'MM/AA'}</span></div><div className="dados">
@@ -199,7 +200,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
           <p className="seguro"><Icone n="cadeado" />Pagamento processado pelo Asaas. A gente não guarda o seu cartão.</p></>}
         {aviso && <p className="falha" role="alert">{aviso}</p>}
       </div>
-      <section className="depois-p"><h2 className="t">Depois do pagamento</h2><Caminho depois /></section>
+      <section className="depois-p"><h2 className="t">Depois do pagamento</h2><Caminho depois prazo={c.prazo} /></section>
       {etapa === 2 && <p className="nota regras">A gente só imprime depois que você aprova a prévia. <a href="/trocas" target="_blank">Trocas</a> e <a href="/privacidade" target="_blank">privacidade</a>.</p>}
     </div></div>
     <div className="criar-pe"><Falta textos={Object.values(ruim)} vez={vez} leva={leva} /><p className="total">{c.frete === null ? 'mais o frete' : c.frete ? 'com o frete' : 'frete grátis'}<b className="t">{dinheiro(c.total)}</b></p><button className="botao impresso" disabled={!!ocupado} aria-live="polite">{ocupado ? <><i className="roda" aria-hidden="true" />{ocupado}</> : etapa === 1 ? <>Continuar <Seta /></> : forma === 'pix' ? 'Gerar Pix' : 'Pagar'}</button></div>

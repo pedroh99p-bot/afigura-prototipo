@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { acha, responde } from '../lib/ajuda.mjs';
-import { cartaoValido, compra, cpfValido, descricao, MASCARA, validadeBoa } from '../lib/pagar.mjs';
-import { chegaAte, checaDia, diaMinimo, ENTREGA_FOLGA, festas, pedirAte, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
+import { cartaoValido, compra, cpfValido, descricao, MASCARA, mensagemPago, pixVenceu, validadeBoa } from '../lib/pagar.mjs';
+import { cabe, chegaAte, checaDia, diaMinimo, ENTREGA_FOLGA, festas, pedirAte, trava, preco, mensagem, proposta, lerEscolha, linkWhats } from '../lib/loja.mjs';
 const json = (f) => JSON.parse(readFileSync(new URL(`../dados/${f}.json`, import.meta.url)));
 test('preço bate com todos os casos da semente', () => {
   const p = json('produtos');
@@ -41,7 +41,9 @@ test('prazo: 15 dias úteis no normal, 7 corridos no urgente, na virada do ano t
   assert.deepEqual([diaMinimo('normal', hoje), diaMinimo('urgente', hoje)], ['2027-01-18', '2027-01-02']);
   assert.deepEqual([[2027, 2, 24], [2027, 3, 20], [2028, 3, 3]].map((d) => diaMinimo('normal', new Date(...d))), ['2027-04-15', '2027-05-12', '2028-04-26']);   // sexta santa (26/3/27 e 14/4/28), 21/4 e 1/5
   assert.deepEqual([c('', 'normal'), c('2027-01-25', 'normal'), c('2027-01-18', 'normal'), c('2027-01-17', 'normal'), c('2027-01-02', 'normal'), c('2027-01-01', 'normal')], ['', '', 'justa', 'so-urgente', 'so-urgente', 'cedo']);
-  assert.deepEqual([c('2027-01-02', 'urgente'), c('2027-01-17', 'urgente'), c('2027-01-18', 'urgente'), c('2027-01-01', 'urgente'), c('0002-01-01', 'urgente')], ['', '', 'sobra', 'cedo', 'incompleta']);
+  assert.deepEqual([c('2027-01-02', 'urgente'), c('2027-01-18', 'urgente'), c('2027-01-25', 'urgente'), c('2027-01-01', 'urgente'), c('0002-01-01', 'urgente')], ['', '', 'sobra', 'cedo', 'incompleta']);
+  assert.deepEqual([cabe('', 'normal', hoje), cabe('2027-01-18', 'normal', hoje), cabe('2027-01-18', 'urgente', hoje), cabe('2027-01-01', 'urgente', hoje)], [true, false, true, false]);
+  assert.deepEqual([chegaAte(2, hoje), chegaAte(2, hoje, 'urgente')], ['2027-01-27', '2027-01-05']);   // urgente: 7 dias corridos e mais o envio
   assert.deepEqual([trava('2027-01-17', 'normal', hoje), trava('2027-01-18', 'urgente', hoje), trava('', 'normal', hoje)], [true, false, false]);
   assert.match(mensagem({ estilo: 'toyart', pessoas: 1, pets: 0, nome: 'Bia', prazo: 'normal', dia: '' }), /Nome na base: Bia\nPrazo: 15 a 20 dias úteis de produção\n\n\(Vim/);
 });
@@ -68,11 +70,18 @@ test('pagamento: CPF, cartão e validade', () => {
   const fim = new Date(2026, 11, 31); assert.deepEqual(['12/26', '11/26', '13/27', '01/27'].map((v) => validadeBoa(v, fim)), [true, false, false, true]);
   assert.equal(MASCARA.fone('+55 21 99999-9999'), '(21) 99999-9999');
 });
-test('compra: preço sai da tabela; urgente e data apertada pedem orçamento', () => {
+test('compra: preço sai da tabela; urgente soma a taxa; data que não cabe não passa', () => {
   const p = json('produtos'), hoje = new Date(2026, 11, 26), c = (x, l = { frete: null, parcelas_sem_juros: 3 }) => compra(p, l, x, hoje);
   assert.equal(c({ estilo: 'caricatura', pessoas: 2, pets: 1 }).total, 469); assert.equal(c({ estilo: 'toyart', pessoas: 1, pets: 0, total: 1 }).total, 169); assert.equal(c({ pessoas: 1 }, { frete: 29.9 }).total, 198.9);
-  assert.deepEqual([c({ prazo: 'urgente' }), c({ dia: '2027-01-20' }), c({ dia: 'x' }), c({ dia: '2026-01-01' })], [null, null, null, null]); assert.equal(c({ dia: '2027-02-10' }).dia, '2027-02-10');
+  assert.deepEqual([c({ prazo: 'urgente' }), c({ prazo: 'x' }), c({ dia: '2027-01-20' }), c({ dia: 'x' }), c({ dia: '2026-01-01' }), c({ prazo: 'urgente', dia: '2027-01-01' }, { taxa_urgente: 50 })], Array(6).fill(null));
+  const u = c({ pessoas: 1, prazo: 'urgente', dia: '2027-01-20', taxa_urgente: 1 }, { taxa_urgente: 50, frete: 20, cupom: 10 }); assert.deepEqual([u.boneco, u.urgencia, u.desconto, u.total], [169, 50, 16.9, 222.1]);   // o cupom não mexe na taxa
+  const r = '3f9a2c10-0000-4000-8000-000000000000'; assert.match(descricao(u, r), /Prazo: URGENTE, 7 dias de produção .* Taxa do urgente: R\$ 50,00/); assert.match(mensagemPago(u, r), /Prazo: URGENTE/); assert.equal(c({ pessoas: 1 }).urgencia, 0);
+  assert.equal(c({ dia: '2027-02-10' }).dia, '2027-02-10');
   const ref = '3f9a2c10-0000-4000-8000-000000000000'; assert.equal(descricao(c({ pessoas: 1, nome: 'Bia\n<b>' }), ref), 'Pedido AF-3F9A2C | Modelo: Toy Art | Quem vai: 1 pessoa | Nome na base: “Bia b” | Frete: à parte');
+});
+test('o QR Code vence no horário de Brasília', () => {
+  const t = new Date('2026-12-28T02:59:00Z');   // 23h59 do dia 27
+  assert.deepEqual([pixVenceu('2026-12-27 23:59:59', t), pixVenceu('2026-12-27', t), pixVenceu('2026-12-27 23:58:00', t), pixVenceu('2026-12-27 23:59:59', new Date(+t + 90_000)), pixVenceu(undefined, t)], [false, false, true, true, false]);
 });
 test('datas de presente: quem pede no último dia recebe a tempo, quem pede depois não', () => {
   const dia = (s) => new Date(...s.split('-').map((n, i) => n - (i === 1)));
