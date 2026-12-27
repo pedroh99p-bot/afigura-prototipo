@@ -19,6 +19,6 @@ export function compra(produtos: unknown, loja: { frete?: number | null; envio?:
 export function dinheiro(n: number): string;
 export const REF: RegExp;
 export function codigo(ref: string): string;
-export function descricao(c: Compra, ref: string): string;
+export function descricao(c: Compra, ref: string, cep?: string): string;
 export function mensagemPago(c: Compra, ref: string): string;
 export function dadosLimpos(d: Dados): Dados;
