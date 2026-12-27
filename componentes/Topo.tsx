@@ -31,13 +31,13 @@ export function Topo({ numero }: { numero: string }) {
   const c = usePathname(), proprio = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [antes, setAntes] = useState('');
   useEffect(() => { if (pilha.at(-2) === c) pilha.pop(); else if (pilha.at(-1) !== c) pilha.push(c); setAntes(pilha.at(-2) ?? ''); }, [c]);
   const tem = useCupom(), oferta = useOfertaCupom(); useVidro(barra, proprio);
-  useEffect(() => { if (proprio) return; return sobreClaro((claro) => { barra.current?.classList.toggle('no-claro', claro(40)); barra.current?.style.setProperty('--luz', (50 + 38 * Math.sin(scrollY / 420)).toFixed(0)); }); }, [c]);
+  useEffect(() => { if (proprio) return; let luz = ''; return sobreClaro((claro, y) => { const b = barra.current; if (!b) return; b.classList.toggle('no-claro', claro(40)); const n = (50 + 38 * Math.sin(y / 420)).toFixed(0); if (n !== luz && b.dataset.lente !== undefined) b.style.setProperty('--luz', luz = n); }); }, [c]);   // o brilho passeia só onde há lente: no iPhone, redesenhar o aro a cada quadro pesa na rolagem
   if (proprio) return null;   // montador e pagamento têm o cabeçalho deles, com Voltar e Sair
   const daqui = antes && antes !== '/criar' ? antes : '/';
   return <header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
     {c !== '/' && <Elo href={daqui} className="volta" aria-label={`Voltar para ${PAGINAS[daqui] ?? 'Início'}`} onClick={(e) => { if (antes === daqui) { e.preventDefault(); history.back(); } }}><Chevron /><span>{PAGINAS[daqui] ?? 'Início'}</span></Elo>}
     <Logo />
     <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, duvida(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>
-    <span className="topo-d">{(tem || oferta) && <button type="button" key={String(tem)} className={`chip10 ${tem ? '' : 'oferta'}`} data-t={tem ? `-${CUPOM}%` : `${CUPOM}%`} aria-label={tem ? `Seus ${CUPOM}% estão ativos` : `Resgatar ${CUPOM}% no primeiro pedido`} onClick={() => abreCupom()} />}<Tema /></span>
+    <span className="topo-d">{(tem || oferta) && <button type="button" key={String(tem)} className={`chip10 ${tem ? '' : 'oferta'}`} aria-label={tem ? `Seus ${CUPOM}% estão ativos` : `Cupom de ${CUPOM}% disponível: resgatar`} onClick={() => abreCupom()}>{tem ? <span>-{CUPOM}%</span> : <span><small>disponível</small>{CUPOM}% OFF</span>}</button>}<Tema /></span>
   </header>;
 }

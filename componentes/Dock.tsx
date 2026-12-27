@@ -17,7 +17,8 @@ export function Dock({ numero }: { numero: string }) {
   useEffect(() => {
     setVem(false); if (fora) return;
     const casa = !!document.querySelector('.abertura'), form = document.querySelector('.proposta');
-    return sobreClaro((ehClaro) => { const h = innerHeight, f = form?.getBoundingClientRect(); setVem(scrollY > h * (casa ? .95 : .3) && !(f && f.top < h * .75 && f.bottom > h * .3)); setClaro(ehClaro(h - 46)); });
+    let f: [number, number] | null = null;
+    return sobreClaro((ehClaro, y, h) => { setVem(y > h * (casa ? .95 : .3) && !(f && f[0] - y < h * .75 && f[1] - y > h * .3)); setClaro(ehClaro(h - 46)); }, () => { const b = form?.getBoundingClientRect(); f = b ? [b.top + scrollY, b.bottom + scrollY] : null; });
   }, [c]);
   if (fora) return null;
   return <nav className={`dock vidro ${vem ? 'vem' : ''} ${claro ? 'no-claro' : ''}`} ref={barra} inert={!vem} aria-label="Atalhos"><Vidro />
