@@ -36,4 +36,4 @@ http.createServer(async (q, r) => {
   if (p.endsWith('/pixQrCode')) return v({ encodedImage: PNG, payload: `00020126580014br.gov.bcb.pix0136teste-${id}5204000053039865406${x.value}5802BR6304ABCD`, expirationDate: '2027-12-31' });
   if (q.method === 'DELETE') { if (x.status === 'RECEIVED') return erro('invalid_action', 'Cobrança já paga.'); x.deleted = true; return v({ deleted: true }); }
   v(x);
-}).listen(4399, () => console.log('asaas falso na 4399'));
+}).listen(+(process.env.PORTA ?? 4399), () => console.log('asaas falso na 4399'));

@@ -1,6 +1,6 @@
 // Compra de ponta a ponta com o Asaas de mentira ligado (asaas-falso.mjs) e o site em modo de teste (SUPERFRETE_TOKEN=x SUPERFRETE_URL=http://localhost:4399): node ferramentas/pagamento.mjs <pasta das fotos>
 import { chromium } from 'playwright';
-const U = process.env.SITE ?? 'http://localhost:4311', A = 'http://localhost:4399', pasta = process.argv[2] ?? '.'; let ruim = 0;
+const U = process.env.SITE ?? 'http://localhost:4311', A = process.env.FALSO ?? 'http://localhost:4399', pasta = process.argv[2] ?? '.'; let ruim = 0;
 const ok = (n, x) => { if (!x) ruim++; console.log(x ? 'ok  ' : 'ERRO', n); }, log = async () => (await fetch(A + '/_log')).json(), faz = (c) => fetch(`${A}/${c}`);
 const b = await chromium.launch({ channel: 'chrome' });
 const abre = async (o = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'], ...o }), p = await c.newPage(); p.on('pageerror', (e) => ok('sem erro na página: ' + e.message, false)); p.on('console', (m) => /Content Security|Hydration/i.test(m.text()) && ok('console: ' + m.text().slice(0, 160), false));

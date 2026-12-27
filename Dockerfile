@@ -10,6 +10,9 @@ RUN npm run build
 FROM node:24-alpine
 WORKDIR /site
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 PUBLICADO=1
+# clientes, pedidos e visitas moram aqui. No Coolify, ligar um Persistent Storage em /dados: sem ele, tudo some a cada publicação
+RUN mkdir /dados && chown node:node /dados && chmod 700 /dados
+ENV DADOS_DIR=/dados
 COPY --from=monta --chown=node:node /site/.next/standalone ./
 COPY --from=monta --chown=node:node /site/.next/static ./.next/static
 COPY --from=monta --chown=node:node /site/public ./public

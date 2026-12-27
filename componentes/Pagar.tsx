@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { chegaAte, ESTILOS, linkWhats, pedido, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
 import { CAMPOS, CAMPOS_CARTAO, codigo, compra, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Envio, type Falha, type Situacao } from '@/lib/pagar.mjs';
+import { marca, visita } from '@/lib/medir';
 import { MODELOS } from '@/lib/modelos';
 import { BotaoAjuda } from './Ajudante';
 import { Icone } from './Icone';
@@ -32,7 +33,7 @@ function Dado({ id, rotulo, valor, erro, muda, className = '', ...r }: Opcoes) {
 export function Pagar({ numero, produtos, loja, teste }: { numero: string; produtos: unknown; loja: Loja; teste: boolean }) {
   const [boneco, setBoneco] = useState<Compra | null | undefined>(undefined), [q, setQ] = useState(''), [ref, setRef] = useState(''), [etapa, setEtapa] = useState(1), [volta, setVolta] = useState(false);
   const [d, setD] = useState(VAZIO), [k, setK] = useState(SEM_CARTAO), [vezes, setVezes] = useState(1), [forma, setForma] = useState<'pix' | 'cartao'>('pix');
-  const [ruim, setRuim] = useState<Record<string, string>>({}), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false);
+  const [ruim, setRuim] = useState<Record<string, string>>({}), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false), [novidades, setNovidades] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null), cepVisto = useRef(''), cotando = useRef<Promise<Envio[] | null> | null>(null);
   // undefined: falta o CEP; null: não deu para calcular, o frete fica à parte
   const [envios, setEnvios] = useState<Envio[] | 'busca' | null | undefined>(undefined), [envio, setEnvio] = useState<Envio | null>(null);
@@ -47,7 +48,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     addEventListener('popstate', f); return () => removeEventListener('popstate', f);
   }, []);
   const topo = () => requestAnimationFrame(() => { scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); });
-  const mostra = (s: Situacao | null) => { setTela(s); guarda(q, s && { ref, hora: Date.now(), tela: s, envio }); topo(); };
+  const mostra = (s: Situacao | null) => { setTela(s); if (s) marca(s.estado === 'pago' ? 'pago' : 'cobranca'); guarda(q, s && { ref, hora: Date.now(), tela: s, envio }); topo(); };
 
   // com o Pix na tela (ou o cartão em análise), confere sozinho se o pagamento entrou
   const esperando = tela?.estado === 'aguarda' || tela?.estado === 'analise';
@@ -95,6 +96,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     const r = erros(CAMPOS, d); if (r.cep && !cepAchou) for (const x of ['rua', 'numero', 'bairro', 'cidade']) delete r[x];   // um passo de cada vez: o endereço abre depois do CEP
     if (Object.keys(r).length) return foca(r);
     if (envios === 'busca') { setOcupado('Calculando o frete'); const l = await cotando.current; setOcupado(''); if (l) return requestAnimationFrame(() => document.querySelector('.envio')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); }   // mostra o valor antes de seguir
+    marca('dados'); fetch('/api/carrinho', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, envio: envio?.id, visita: visita(), pedido: Object.fromEntries(new URLSearchParams(q)), dados: d }) }).catch(() => {});
     setK((a) => ({ ...a, cpf: a.cpf || d.cpf })); setRuim({}); setAviso(''); setVolta(false); setEtapa(2); history.pushState(null, '', `/pagar?${q}${q && '&'}etapa=2`); topo();
   }
   async function paga() {
@@ -103,7 +105,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     setAviso(''); setOcupado(forma === 'pix' ? 'Gerando o Pix' : 'Falando com o banco');
     let r: Situacao | Falha;
     try {
-      const resp = await fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, forma, total: c.total, envio: envio?.id, pedido: Object.fromEntries(new URLSearchParams(q)), dados: d, ...(forma === 'cartao' && { cartao: k, vezes }) }) });
+      const resp = await fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, forma, total: c.total, envio: envio?.id, novidades, visita: visita(), pedido: Object.fromEntries(new URLSearchParams(q)), dados: d, ...(forma === 'cartao' && { cartao: k, vezes }) }) });
       r = await resp.json();
     } catch { r = { erro: 'incerto', frase: '' }; }
     if ('erro' in r && r.erro === 'incerto') r = await confere(r);
@@ -166,6 +168,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
             <Dado id="c-nome" rotulo="Nome no cartão" valor={k.nome} erro={ruim['c-nome']} muda={mudaK('nome')} onBlur={saiK('nome')} autoComplete="cc-name" autoCapitalize="characters" maxLength={60} className="toda" />
             <Dado id="c-cpf" rotulo="CPF do titular" valor={k.cpf} erro={ruim['c-cpf']} muda={mudaK('cpf')} onBlur={saiK('cpf')} inputMode="numeric" autoComplete="off" className="toda" />
             {c.parcelas > 1 && <div className="dado toda"><label htmlFor="vezes">Parcelas</label><select id="vezes" value={vezes} onChange={(e) => setVezes(+e.target.value)}>{opcoes.map((n) => <option key={n} value={n}>{n}x de {dinheiro(Math.floor((c.total / n) * 100) / 100)}</option>)}</select></div>}</div>}
+          <label className="novidades"><input type="checkbox" checked={novidades} onChange={(e) => setNovidades(e.target.checked)} />Quero receber novidades e ofertas</label>
           <p className="seguro"><Icone n="cadeado" />Pagamento processado pelo Asaas. A gente não guarda o seu cartão.</p></>}
         {aviso && <p className="falha" role="alert">{aviso}</p>}
       </div>

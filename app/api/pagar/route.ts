@@ -1,7 +1,9 @@
 import loja from '@/dados/loja.json';
 import produtos from '@/dados/produtos.json';
 import { cobra, conta, explica, registra, situacao, type Pedido } from '@/lib/asaas';
+import { anota, muda } from '@/lib/crm';
 import { cota } from '@/lib/frete';
+import { visitante } from '@/lib/visitante';
 import { CAMPOS, CAMPOS_CARTAO, compra, digitos, erros, REF, type Falha } from '@/lib/pagar.mjs';
 import { corpo, hojeAqui, limite, mesmoSite, quemE, responde } from '@/lib/porta';
 
@@ -14,7 +16,7 @@ export async function GET(q: Request) {
   const ref = new URL(q.url).searchParams.get('ref') ?? '';
   if (!conta()) return falha('fora', 'O pagamento está fora do ar.', 503);
   if (!REF.test(ref)) return falha('dados', 'Pedido não encontrado.', 400);
-  try { return responde(await situacao(ref)); } catch (e) { registra('situacao', e); return falha('incerto', 'Não deu para conferir agora.', 502); }
+  try { const s = await situacao(ref); muda(ref, s.estado); return responde(s); } catch (e) { registra('situacao', e); return falha('incerto', 'Não deu para conferir agora.', 502); }
 }
 
 export async function POST(q: Request) {
@@ -36,7 +38,9 @@ export async function POST(q: Request) {
     if (envios ? !envio : c.envio) return falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409);
     const feita = envio ? compra(produtos, { ...loja.opcional, frete: envio.preco, envio: envio.nome }, c.pedido, hojeAqui())! : semFrete;
     if (c.total !== feita.total) return envio ? falha('frete', 'O frete mudou. Confira o total e tente de novo.', 409) : falha('dados', 'O preço mudou. Atualize a página.', 409);
-    return responde(await cobra({ ref: c.ref, forma: c.forma, compra: feita, dados: c.dados, cartao: c.cartao, vezes: c.vezes, ip } as Pedido));
+    const s = await cobra({ ref: c.ref, forma: c.forma, compra: feita, dados: c.dados, cartao: c.cartao, vezes: c.vezes, ip } as Pedido), v = await visitante();
+    anota({ ref: c.ref, compra: feita, dados: c.dados, estado: s.estado, forma: c.forma, vezes: c.forma === 'cartao' ? c.vezes : 1, novidades: c.novidades, visita: v.nega ? null : c.visita, visitante: v.id });
+    return responde(s);
   } catch (e) { registra(c.forma, e); const f = explica(e, c.forma); return responde(f, f.erro === 'recusado' ? 402 : f.erro === 'dados' ? 400 : 502); }
   finally { andando.delete(c.ref); }
 }

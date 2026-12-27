@@ -5,6 +5,8 @@ import { Passagem } from '@/componentes/Passagem';
 import { Ajudante, Barra } from '@/componentes/Ajudante';
 import { Ld } from '@/componentes/Ficha';
 import { LOJA_LD } from '@/lib/ficha';
+import { Medidor } from '@/componentes/Medidor';
+import { SoLoja } from '@/componentes/SoLoja';
 import { Topo } from '@/componentes/Topo';
 import { Rodape } from '@/componentes/Rodape';
 import { AJUDA, EMPRESA, ENDERECO, MOSTRA_PRECO, PRODUTOS, PRONTO, WHATS, zap } from '@/lib/dados';
@@ -24,6 +26,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
     </head>
     <body><Ld dados={LOJA_LD} /><a className="pular" href="#conteudo">Ir para o conteúdo</a>
-      <Passagem><Topo /><main id="conteudo">{children}</main><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></Passagem>
+      <Passagem><SoLoja><Topo /></SoLoja><main id="conteudo">{children}</main><SoLoja><Rodape empresa={dados} whats={zap('rodapé')} /><Barra numero={WHATS} /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></SoLoja><Medidor /></Passagem>
     </body></html>;
 }

@@ -1,0 +1,8 @@
+import { pedidos } from '@/lib/contas';
+import { Busca, Cartao, Casca, Tabela, texto, type Busca_ } from '../pecas';
+export default async function Pedidos({ searchParams }: { searchParams: Busca_ }) {
+  const p = await searchParams, ver = texto(p.ver) || 'pagos', busca = texto(p.busca);
+  return Casca({ aqui: '/painel/pedidos', titulo: 'Pedidos', children: () => <><Busca aqui="/painel/pedidos" ver={ver} busca={busca} baixa="pedidos" opcoes={[['pagos', 'Pagos'], ['fazer', 'Para produzir'], ['abertos', 'Esperando pagamento'], ['parados', 'Não terminaram'], ['todos', 'Todos']]} />
+    <Cartao t="Lista" largo><Tabela lista={pedidos(ver, busca)} /></Cartao>
+    <details className="cartao largo novo"><summary>Anotar venda do WhatsApp</summary><form method="post" action="/painel/acao" className="campos"><label>Nome<input name="nome" required maxLength={100} /></label><label>WhatsApp com DDD<input name="fone" required inputMode="tel" maxLength={20} /></label><label>E-mail (opcional)<input name="email" type="email" maxLength={120} /></label><label>Cidade<input name="cidade" maxLength={80} /></label><label>Estado<input name="uf" maxLength={2} /></label><label>Modelo<select name="estilo"><option value="toyart">Toy Art</option><option value="caricatura">Caricatura</option><option value="realista">Realista</option><option value="">Outro</option></select></label><label>O que é<input name="descricao" maxLength={200} /></label><label>Valor recebido (R$)<input name="total" required inputMode="decimal" maxLength={12} /></label><label>De onde veio<input name="fonte" maxLength={40} placeholder="instagram, indicação" /></label><button className="bt cheio" name="acao" value="novo">Guardar</button></form></details></> });
+}
