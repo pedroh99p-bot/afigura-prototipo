@@ -24,13 +24,12 @@ export function limite(maximo: number, janela = 10 * 60_000) {
     return cheio;
   };
 }
-const simples = (v: unknown) => v === null || typeof v !== 'object';
-/** Lê o corpo em JSON e larga no meio se for grande ou lento demais. Só passa texto e número, em até dois andares: é tudo que o site manda. */
+/** Lê o corpo em JSON e larga no meio se for grande ou lento demais. */
 export async function corpo(q: Request) {
   const l = q.body?.getReader(), d = new TextDecoder(), larga = () => { l?.cancel().catch(() => {}); }, relogio = setTimeout(larga, 10_000);
   try {
     let t = '', n = 0;
     for (let p; l && !(p = await l.read()).done;) { if ((n += p.value.length) > 8000) { larga(); return null; } t += d.decode(p.value, { stream: true }); }
-    const c = JSON.parse(t); return c && typeof c === 'object' && Object.values(c).every((v) => simples(v) || (!Array.isArray(v) && Object.values(v as object).every(simples))) ? c : null;
+    const c = JSON.parse(t); return c && typeof c === 'object' ? c : null;
   } catch { return null; } finally { clearTimeout(relogio); }
 }

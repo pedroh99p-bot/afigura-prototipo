@@ -13,10 +13,10 @@ const consultas = limite(150), consultasNoSite = limite(30, 60_000);   // o Asaa
 const andando = new Set<string>();   // dois toques no mesmo pedido, ao mesmo tempo
 
 export async function GET(q: Request) {
+  if (consultas(quemE(q)) || consultasNoSite('')) return falha('limite', 'Não deu para conferir agora.', 429);
   const ref = new URL(q.url).searchParams.get('ref') ?? '';
   if (!conta()) return falha('fora', 'O pagamento está fora do ar.', 503);
   if (!REF.test(ref)) return falha('dados', 'Pedido não encontrado.', 400);
-  if (consultas(quemE(q)) || consultasNoSite('')) return falha('limite', 'Não deu para conferir agora.', 429);
   try { return responde(await situacao(ref)); } catch (e) { registra('situacao', e); return falha('incerto', 'Não deu para conferir agora.', 502); }
 }
 

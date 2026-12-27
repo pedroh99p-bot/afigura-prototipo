@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { corpo, limite, quemE } from '../lib/porta.ts';
-import { compra, descricao } from '../lib/pagar.mjs';
+import { CAMPOS, CAMPOS_CARTAO, compra, descricao, digitos, erros } from '../lib/pagar.mjs';
 import { readFileSync } from 'node:fs';
 const vem = (h) => quemE(new Request('http://x', { headers: h }));
 const manda = (body) => new Request('http://x', { method: 'POST', body, duplex: 'half' });
@@ -18,12 +18,19 @@ test('limite: conta por casa no IPv6, não esquece ninguém quando enche e volta
 });
 test('corpo: larga o gigante no começo e o lento em 10 segundos', async (t) => {
   assert.deepEqual(await corpo(manda('{"a":"ção"}')), { a: 'ção' }); assert.equal(await corpo(manda('{')), null); assert.equal(await corpo(manda('5')), null);
-  for (const x of ['{"a":{"b":{"toString":1}}}', '{"a":[1]}', '{"a":{"b":[]}}']) assert.equal(await corpo(manda(x)), null); assert.deepEqual(await corpo(manda('{"a":{"b":1},"c":null}')), { a: { b: 1 }, c: null });
   let n = 0; assert.equal(await corpo(manda(new ReadableStream({ pull(c) { n++; c.enqueue(new Uint8Array(4000).fill(32)); } }))), null); assert.ok(n < 8, `leu ${n} pedaços`);
   t.mock.timers.enable({ apis: ['setTimeout'] }); const lento = corpo(manda(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"a":')); } }))); t.mock.timers.tick(10_000); assert.equal(await lento, null);
 });
 test('nome na base não escreve outro item no pedido', () => {
   const p = JSON.parse(readFileSync(new URL('../dados/produtos.json', import.meta.url))), c = (x) => compra(p, { frete: 20, envio: 'PAC' }, x, new Date(2026, 11, 26));
   for (const barra of ['|', '｜', '│', '\u202e|']) assert.equal(descricao(c({ nome: `Lia${barra} Modelo: Realista` }), '3f9a2c10', '24020000').split(' | ').filter((x) => /^Modelo/.test(x)).join(), 'Modelo: Toy Art');
+  assert.match(descricao(c({ nome: 'A”: Modelo: Realista' }), '3f9a2c10'), /Nome na base: “A Modelo Realista” \|/);
   assert.match(descricao(c({ nome: 'Lia' }), '3f9a2c10', '24020000'), /Frete: R\$ 20,00 \(PAC\) \| CEP: 24020-000$/); assert.equal(c({ dia: ['2027-02-10'] }), null);
+});
+test('valor torto vira campo errado, nunca erro no servidor', () => {
+  const p = JSON.parse(readFileSync(new URL('../dados/produtos.json', import.meta.url)));
+  for (const x of [{ toString: 1, valueOf: 1 }, ['24971563792'], true, null]) {
+    for (const campos of [CAMPOS, CAMPOS_CARTAO]) assert.equal(Object.keys(erros(campos, Object.fromEntries(Object.keys(campos).map((k) => [k, x])))).length, Object.keys(campos).length);
+    assert.equal(digitos(x), ''); assert.equal(compra(p, {}, { nome: x, estilo: x, pessoas: x }, new Date()).total, 169);
+  }
 });
