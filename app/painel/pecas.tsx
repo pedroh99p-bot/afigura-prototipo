@@ -4,7 +4,7 @@ import { exige } from '@/lib/painel';
 import { ESTADOS, FASES, inteiro, parte, PERIODOS, quando, reais, type Barra, type Pedido } from '@/lib/contas';
 import { codigo } from '@/lib/pagar.mjs';
 
-const MENU = [['/painel', 'Visão geral'], ['/painel/pedidos', 'Pedidos'], ['/painel/clientes', 'Clientes'], ['/painel/trafego', 'Tráfego']];
+const MENU = [['/painel', 'Visão geral'], ['/painel/contatos', 'Contatos'], ['/painel/pedidos', 'Pedidos'], ['/painel/clientes', 'Clientes'], ['/painel/trafego', 'Anúncios'], ['/painel/fotos', 'Fotos']];
 /** Casca de toda página do painel. Confere a entrada antes de qualquer coisa. */
 export async function Casca({ aqui, titulo, dias, children }: { aqui: string; titulo: string; dias?: number; children: () => ReactNode }) {
   await exige(); await confereAbertos();
@@ -16,7 +16,7 @@ export const Numero = ({ t, v, antes, agora }: { t: string; v: string; antes?: n
   return <div className="numero"><p>{t}</p><strong>{v}</strong>{d !== null && <small>{d > 0 ? '▲' : d < 0 ? '▼' : '='} {Math.abs(d)}% contra o período anterior</small>}</div>;
 };
 export const Cartao = ({ t, children, largo }: { t: string; children: ReactNode; largo?: boolean }) => <section className={`cartao ${largo ? 'largo' : ''}`}><h2>{t}</h2>{children}</section>;
-const Vazio = () => <p className="vazio">Nada por aqui ainda.</p>;
+export const Vazio = () => <p className="vazio">Nada por aqui ainda.</p>;
 /** Barras em pé, uma por dia. O valor aparece ao passar o mouse ou tocar; a tabela fica logo abaixo. */
 export function Colunas({ dados, dinheiro }: { dados: Barra[]; dinheiro?: boolean }) {
   const teto = Math.max(...dados.map((d) => d.valor)), f = dinheiro ? reais : inteiro; if (!teto) return <Vazio />;

@@ -39,13 +39,26 @@ export const porEntrada = juntas('SELECT entrada rotulo, COUNT(*) valor FROM vis
 export const porAparelho = juntas("SELECT UPPER(SUBSTR(aparelho,1,1)) || SUBSTR(aparelho,2) rotulo, COUNT(*) valor FROM visitas WHERE quando>=? GROUP BY aparelho ORDER BY valor DESC");
 export const aceite = (de: number) => linha<{ sim: number; n: number }>('SELECT COUNT(visitante) sim, COUNT(*) n FROM visitas WHERE quando>=?', de)!;
 
-export type Origem = { fonte: string; campanha: string; visitas: number; montou: number; whats: number; pedidos: number; vendas: number };
-export const origens = (de: number) => linhas<Origem>(`SELECT fonte, campanha, SUM(visitas) visitas, SUM(montou) montou, SUM(whats) whats, SUM(pedidos) pedidos, SUM(vendas) vendas FROM (
-  SELECT fonte, campanha, COUNT(*) visitas, SUM(etapa>1) montou, SUM(whats) whats, 0 pedidos, 0 vendas FROM visitas WHERE quando>=? GROUP BY fonte, campanha
-  UNION ALL SELECT CASE WHEN canal<>'site' THEN canal WHEN fonte='' THEN 'não sabemos' ELSE fonte END, campanha, 0, 0, 0, COUNT(*), SUM(total) FROM pedidos WHERE estado='pago' AND pago_em>=? GROUP BY 1, campanha)
-  GROUP BY fonte, campanha ORDER BY vendas DESC, visitas DESC LIMIT 60`, de, de);
+export type Origem = { fonte: string; campanha: string; conteudo: string; visitas: number; montou: number; whats: number; contatos: number; pedidos: number; vendas: number; gasto: number };
+/** Uma linha por anúncio. Venda fechada na conversa entra no anúncio de onde a pessoa veio, quando a mensagem trouxe o código. */
+export const origens = (de: number) => linhas<Origem>(`SELECT fonte, campanha, conteudo, SUM(visitas) visitas, SUM(montou) montou, SUM(whats) whats, SUM(contatos) contatos, SUM(pedidos) pedidos, SUM(vendas) vendas, SUM(gasto) gasto FROM (
+  SELECT fonte, campanha, conteudo, COUNT(*) visitas, SUM(etapa>1) montou, SUM(whats) whats, 0 contatos, 0 pedidos, 0 vendas, 0 gasto FROM visitas WHERE quando>=?1 GROUP BY fonte, campanha, conteudo
+  UNION ALL SELECT CASE fonte WHEN '' THEN 'não sabemos' ELSE fonte END, campanha, conteudo, 0, 0, 0, COUNT(*), 0, 0, 0 FROM contatos WHERE criado>=?1 GROUP BY 1, campanha, conteudo
+  UNION ALL SELECT CASE WHEN fonte<>'' THEN fonte WHEN canal<>'site' THEN canal ELSE 'não sabemos' END, campanha, conteudo, 0, 0, 0, 0, COUNT(*), SUM(total), 0 FROM pedidos WHERE estado='pago' AND pago_em>=?1 GROUP BY 1, campanha, conteudo
+  UNION ALL SELECT fonte, campanha, conteudo, 0, 0, 0, 0, 0, 0, SUM(valor) FROM gastos WHERE dia>=?1 GROUP BY fonte, campanha, conteudo)
+  GROUP BY fonte, campanha, conteudo ORDER BY gasto DESC, vendas DESC, visitas DESC LIMIT 80`, de);
+export type Gasto = { id: number; dia: number; fonte: string; campanha: string; conteudo: string; valor: number };
+export const gastos = () => linhas<Gasto>('SELECT * FROM gastos ORDER BY dia DESC, id DESC LIMIT 60');
+/** Nomes já vistos nas visitas dos últimos 90 dias, para o gasto cair na mesma linha do anúncio. */
+export const nomesDe = (coluna: 'campanha' | 'conteudo') => linhas<{ n: string }>(`SELECT ${coluna} n FROM visitas WHERE ${coluna}<>'' AND quando>? GROUP BY n ORDER BY COUNT(*) DESC LIMIT 60`, Date.now() - 90 * DIA).map((x) => x.n);
 
-export type Pedido = { ref: string; cliente: number | null; criado: number; atualizado: number; pago_em: number | null; estado: string; fase: string; canal: string; nome: string; fone: string; estilo: string; descricao: string; dia: string; boneco: number; frete: number | null; envio: string | null; total: number; forma: string; parcelas: number; cep: string; endereco: string; cidade: string; uf: string; fonte: string; campanha: string; rastreio: string; nota: string };
+export type Contato = { id: number; fone: string; criado: number; atualizado: number; nome: string; onde: string; estilo: string; resumo: string; valor: number | null; estado: string; chamado: number | null; fonte: string; campanha: string; conteudo: string; nota: string; comprou: number };
+const LEVA: Record<string, string> = { novos: "comprou=0 AND estado='novo'", chamados: "comprou=0 AND estado='chamado'", compraram: 'comprou=1', perdidos: "comprou=0 AND estado='perdido'" };
+const TELS = "SELECT * FROM (SELECT c.*, EXISTS(SELECT 1 FROM pedidos p WHERE p.fone=c.fone AND p.estado='pago') comprou FROM contatos c)";
+export const contatos = (ver: string, busca: string, limite = 100) => linhas<Contato>(`${TELS} WHERE ${Object.hasOwn(LEVA, ver) ? LEVA[ver] : '1'} AND (?1='' OR instr(LOWER(nome), LOWER(?1)) OR instr(fone, ?1) OR instr(LOWER(resumo), LOWER(?1))) ORDER BY atualizado DESC LIMIT ${Math.floor(limite)}`, busca);
+export const novos = () => linha<{ n: number }>(`SELECT COUNT(*) n FROM (${TELS}) WHERE ${LEVA.novos}`)!.n;
+
+export type Pedido = { ref: string; cliente: number | null; criado: number; atualizado: number; pago_em: number | null; estado: string; fase: string; canal: string; nome: string; fone: string; estilo: string; descricao: string; dia: string; boneco: number; frete: number | null; envio: string | null; total: number; forma: string; parcelas: number; cep: string; endereco: string; cidade: string; uf: string; fonte: string; campanha: string; conteudo: string; desconto: number; rastreio: string; nota: string };
 const VER: Record<string, string> = { pagos: "estado='pago'", fazer: "estado='pago' AND fase IN ('novo','previa','producao')", abertos: "estado IN ('aguarda','analise')", parados: "estado='carrinho'" };
 export const pedidos = (ver: string, busca: string, limite = 200) => linhas<Pedido>(`SELECT * FROM pedidos WHERE ${Object.hasOwn(VER, ver) ? VER[ver] : '1'} AND (?1='' OR instr(LOWER(nome), LOWER(?1)) OR instr(fone, ?1) OR instr('af-' || SUBSTR(ref,1,6), LOWER(?1)) OR instr(LOWER(cidade), LOWER(?1))) ORDER BY criado DESC LIMIT ${Math.floor(limite)}`, busca);
 export const umPedido = (ref: string) => linha<Pedido>('SELECT * FROM pedidos WHERE ref=?', ref);

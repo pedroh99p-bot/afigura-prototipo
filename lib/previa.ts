@@ -10,6 +10,7 @@ export const POR_CONTATO = 3;
 const hoje = () => Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000);
 export const feitas = () => linha<{ n: number }>('SELECT n FROM geradas WHERE dia=?', hoje())?.n ?? 0;
 export const teto = TETO;
+export const ligada = () => !!chave();
 export const temPrevia = () => { try { return !!chave() && !!banco() && feitas() < TETO(); } catch { return false; } };
 /** Guarda a vez antes de gastar. false: o dia já deu. */
 const reserva = () => !!grava('INSERT INTO geradas VALUES (?,1) ON CONFLICT(dia) DO UPDATE SET n=n+1 WHERE n<?', hoje(), TETO());
