@@ -15,7 +15,7 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 /* ---------- pedidos ---------- */
 /** carrinho: preencheu e não gerou cobrança | aguarda | analise | pago | nada: a cobrança caiu ou foi devolvida */
 export type Estado = 'carrinho' | 'aguarda' | 'analise' | 'pago' | 'nada';
-export const resumo = (c: Compra) => [ESTILOS[c.estilo], quem(c.pessoas, c.pets), c.nome && `base: ${c.nome}`, c.ocasiao && OCASIOES[c.ocasiao]].filter(Boolean).join(' · ');
+export const resumo = (c: Compra) => [ESTILOS[c.estilo], quem(c.pessoas, c.pets, c.bicho), c.nome && `base: ${c.nome}`, c.ocasiao && OCASIOES[c.ocasiao]].filter(Boolean).join(' · ');
 
 /** Um cliente por e-mail (ou por telefone, na venda anotada à mão). Quem já comprou só tem nome e contato trocados por outra compra paga ou pelo painel: digitar o e-mail de alguém não muda o cadastro. */
 export function cliente(d: { nome: string; email?: string; fone?: string; cidade?: string; uf?: string }) {
@@ -56,16 +56,16 @@ export const aConferir = (dias = 30) => linhas<{ ref: string }>(`SELECT ref FROM
 
 /* ---------- contatos ---------- */
 /** Deixou nome e WhatsApp no site. Uma linha por telefone: voltou, atualiza. Devolve o número da linha, ou null se não há onde guardar. */
-export function contato(p: { nome: unknown; fone: unknown; onde: 'montar' | 'previa' | 'empresas' | 'pagar'; estilo?: string; resumo?: string; valor?: number | null; visita?: unknown; aceitou?: boolean }): number | null {
+export function contato(p: { nome: unknown; fone: unknown; onde: 'montar' | 'previa' | 'empresas' | 'pagar' | 'cupom'; estilo?: string; resumo?: string; valor?: number | null; visita?: unknown; aceitou?: boolean }): number | null {
   const nome = curto(p.nome, 60), fone = digitos(p.fone).replace(/^55(?=\d{10,11}$)/, ''); let id: number | null = null;
   if (nome.length < 2 || !/^[1-9]\d9?\d{8}$/.test(fone)) return null;
   semParar('contato', () => {
     const agora = Date.now(), v = typeof p.visita === 'string' && UUID.test(p.visita) ? linha<{ id: string; fonte: string; campanha: string; conteudo: string }>('SELECT id, fonte, campanha, conteudo FROM visitas WHERE id=?', p.visita) : undefined;
     grava(`INSERT INTO contatos (fone, criado, atualizado, nome, onde, estilo, resumo, valor, visita, fonte, campanha, conteudo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(fone) DO UPDATE SET atualizado=excluded.atualizado, nome=excluded.nome, onde=excluded.onde, estilo=excluded.estilo, resumo=excluded.resumo, valor=excluded.valor, visita=COALESCE(excluded.visita, visita), fonte=CASE WHEN excluded.fonte IN ('','direto') THEN fonte ELSE excluded.fonte END, campanha=CASE WHEN excluded.fonte IN ('','direto') THEN campanha ELSE excluded.campanha END, conteudo=CASE WHEN excluded.fonte IN ('','direto') THEN conteudo ELSE excluded.conteudo END, estado=CASE estado WHEN 'perdido' THEN 'novo' ELSE estado END`,
+      ON CONFLICT(fone) DO UPDATE SET atualizado=excluded.atualizado, nome=excluded.nome, onde=CASE excluded.onde WHEN 'cupom' THEN contatos.onde ELSE excluded.onde END, estilo=CASE excluded.onde WHEN 'cupom' THEN contatos.estilo ELSE excluded.estilo END, resumo=CASE excluded.onde WHEN 'cupom' THEN contatos.resumo ELSE excluded.resumo END, valor=CASE excluded.onde WHEN 'cupom' THEN contatos.valor ELSE excluded.valor END, visita=COALESCE(excluded.visita, visita), fonte=CASE WHEN excluded.fonte IN ('','direto') THEN fonte ELSE excluded.fonte END, campanha=CASE WHEN excluded.fonte IN ('','direto') THEN campanha ELSE excluded.campanha END, conteudo=CASE WHEN excluded.fonte IN ('','direto') THEN conteudo ELSE excluded.conteudo END, estado=CASE estado WHEN 'perdido' THEN 'novo' ELSE estado END`,
       fone, agora, agora, nome, p.onde, curto(p.estilo, 12), curto(p.resumo, 300), p.valor ?? null, (p.aceitou && v?.id) || null, v?.fonte ?? '', v?.campanha ?? '', v?.conteudo ?? '');
     id = linha<{ id: number }>('SELECT id FROM contatos WHERE fone=?', fone)!.id;
-    avisa({ tipo: 'contato', chave: `contato:${id}`, visita: v?.id, pagina: p.onde === 'empresas' ? '/empresas' : '/criar', valor: p.valor ?? undefined, pessoa: { nome, fone } });
+    avisa({ tipo: 'contato', chave: `contato:${id}`, visita: v?.id, pagina: p.onde === 'empresas' ? '/empresas' : p.onde === 'cupom' ? '/' : '/criar', valor: p.valor ?? undefined, pessoa: { nome, fone } });
   });
   return id;
 }

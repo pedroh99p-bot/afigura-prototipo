@@ -35,7 +35,7 @@ export default function Inicio() {
     <div className="folha">
       <section className="sec" id="modelos"><div className="larg">
         <h2 data-surge>Qual vai ser <span className="pincel">o seu?</span></h2>
-        <Modelos precos={MOSTRA_PRECO} parcelas={PAGA ? LOJA.parcelas_sem_juros : 1} escolhido={maisEscolhido()} /><p className="nota ilus">Imagens ilustrativas</p>
+        <Modelos precos={MOSTRA_PRECO} escolhido={maisEscolhido()} /><p className="nota ilus">{PAGA && MOSTRA_PRECO && `Até ${LOJA.parcelas_sem_juros}x sem juros. `}Imagens ilustrativas.</p>
       </div></section>
     </div>
     <section className="sec barro" id="tamanho"><Borda t="altura" /><Tamanho /></section>
@@ -58,7 +58,7 @@ export default function Inicio() {
       <div><h2 data-surge>O que chega em casa</h2><Icones itens={[['pincel', 'Boneco pintado à mão'], ['base', 'Base com o nome'], ['presente', 'Caixinha de presente']]} /></div>
     </div></section>
 
-    <section className="sec"><Borda t="balao" /><div className="larg"><h2 data-surge>Antes de pedir</h2><Duvidas /><p className="so-largo"><Elo className="liga" href="/perguntas">Ver todas as perguntas</Elo></p></div></section>
+    <section className="sec"><Borda t="balao" /><div className="larg"><h2 data-surge>Principais dúvidas</h2><Duvidas /><p className="so-largo"><Elo className="liga" href="/perguntas">Ver todas as perguntas</Elo></p></div></section>
     <Fecho fila />
   </>;
 }

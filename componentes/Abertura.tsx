@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { Montar } from './Montar';
 
-const F = (n: string) => ({ src: `/img/ab-${n}-1080.webp`, srcSet: `/img/ab-${n}-720.webp 720w, /img/ab-${n}-1080.webp 1080w`, sizes: '(min-width: 900px) 60vw, 100vw', width: 1080, height: 1350 });
+const F = (n: string) => ({ src: `/img/ab-${n}-1080.webp`, srcSet: `/img/ab-${n}-720.webp 720w, /img/ab-${n}-1080.webp 1080w`, sizes: '(min-width: 900px) 60vw, 240px', width: 1080, height: 1350 });
 /** A foto vira boneco. O dedo só escolhe a etapa: cada passagem corre sozinha, no tempo dela, e nunca trava no meio.
     As três imagens são recortadas: o fundo é do CSS e troca com o tema. Por isso a de trás some no mesmo compasso em que a da frente aparece. */
 export function Abertura({ preco }: { preco: string | null }) {

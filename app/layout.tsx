@@ -4,6 +4,7 @@ import './globals.css';
 import { Passagem } from '@/componentes/Passagem';
 import { Ajudante } from '@/componentes/Ajudante';
 import { Avisos } from '@/componentes/Avisos';
+import { Cupom } from '@/componentes/Cupom';
 import { Dock } from '@/componentes/Dock';
 import { Ld } from '@/componentes/Ficha';
 import { LOJA_LD } from '@/lib/ficha';
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#F6E3BF', viewportFit: 'cover' };
 
 /** Antes de desenhar: tema do aparelho (ou o que a pessoa escolheu) e o cupom, para a tela não piscar. O painel fica sempre claro. */
-const INICIO = `(function(d,c){d.classList.add('js');var t='',k=null;try{t=localStorage.getItem('afigura-tema');k=JSON.parse(localStorage.getItem('afigura-cupom'))}catch(e){}if(k&&k.ate>Date.now())d.classList.add('tem10');d.dataset.tema=location.pathname.indexOf('/painel')===0?'claro':t||(c.matches?'escuro':'claro')})(document.documentElement,matchMedia('(prefers-color-scheme: dark)'))`;
+const INICIO = `(function(d,c){d.classList.add('js');var t='',k=null;try{t=localStorage.getItem('afigura-tema');k=JSON.parse(localStorage.getItem('afigura-10'))}catch(e){}if(k&&k.ate>Date.now())d.classList.add('tem10');d.dataset.tema=location.pathname.indexOf('/painel')===0?'claro':t||(c.matches?'escuro':'claro')})(document.documentElement,matchMedia('(prefers-color-scheme: dark)'))`;
 
 export default function Layout({ children }: { children: ReactNode }) {
   const e = EMPRESA, dados = [e.razao_social, e.cnpj_ou_cpf, e.endereco, e.email].filter((x): x is string => !!x);
@@ -31,6 +32,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: INICIO }} />
     </head>
     <body><Ld dados={LOJA_LD} /><a className="pular" href="#conteudo">Ir para o conteúdo</a>
-      <Passagem><SoLoja><Topo numero={WHATS} /></SoLoja><main id="conteudo">{children}</main><SoLoja><Rodape empresa={dados} whats={zap('rodapé')} /><Dock numero={WHATS} /><Avisos /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></SoLoja><Medidor /></Passagem>
+      <Passagem><SoLoja><Topo numero={WHATS} /></SoLoja><main id="conteudo">{children}</main><SoLoja><Rodape empresa={dados} whats={zap('rodapé')} /><Dock numero={WHATS} /><Avisos /><Cupom /><Ajudante numero={WHATS} perguntas={AJUDA} produtos={MOSTRA_PRECO ? PRODUTOS : null} /></SoLoja><Medidor /></Passagem>
     </body></html>;
 }

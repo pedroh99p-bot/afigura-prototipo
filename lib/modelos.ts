@@ -16,8 +16,10 @@ export const PEDIDOS: Record<string, string[]> = {
   '/topo-de-bolo-personalizado': ['Ocasião: Casamento', 'Quem vai: casal'], '/boneco-formatura-personalizado': ['Ocasião: Formatura'],
 };
 /** A foto do modelo com a turma que a pessoa escolheu: pet com pet, casal com casal. */
-export function retrato(estilo: string, pessoas: number, pets: number) {
-  if (!pessoas) return `/img/r-pipoca${estilo === 'toyart' ? '' : '-caricatura'}-480.webp`;
+export function retrato(estilo: string, pessoas: number, pets: number, bicho = '') {
+  const b = bicho.split(',')[0], um = b === 'gato' ? 'gato' : b && b !== 'cachorro' ? 'outro' : '';
+  if (!pessoas) return um ? `/img/g-${estilo}-${um}.webp` : `/img/r-pipoca${estilo === 'toyart' ? '' : '-caricatura'}-480.webp`;
+  if (pessoas === 1 && pets && um) return `/img/g-${estilo}-pessoa${um}.webp`;
   return pessoas === 1 && !pets ? `/img/r-bia-${estilo}-480.webp` : `/img/g-${estilo}-${pessoas === 1 ? 'pessoapet' : pessoas === 2 ? 'casal' : 'familia'}.webp`;
 }
 export const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`;

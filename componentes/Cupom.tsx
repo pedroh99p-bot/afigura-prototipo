@@ -1,24 +1,59 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { cupom, useCupom } from '@/lib/guardado';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { contatoAqui, cupom, type Contato } from '@/lib/guardado';
+import { visita } from '@/lib/medir';
 import { CUPOM } from '@/lib/pagar.mjs';
-import { Icone } from './Icone';
+import { Campos, contatoRuim } from './Campos';
+import { Certo } from './Icones';
+import { Elo } from './Passagem';
 
-const SEM = ['/empresas', '/privacidade', '/trocas'];
-const VIU = 'afigura-fita', viu = () => { try { return !!sessionStorage.getItem(VIU); } catch { return true; } };
-/** O desconto do primeiro boneco entra sozinho. Na página inicial ele desce do menu junto com os preços; nas outras, logo que a página abre. */
-export function useFita(c: string, fora: boolean) {
-  const tem = useCupom(), [desce, setDesce] = useState(false);
-  useEffect(() => {
-    setDesce(false); if (fora) { if (cupom.mostra()) cupom.pega(); return; }   // no montador e no pagamento o desconto só entra na conta
-    if (SEM.includes(c) || !(cupom.mostra() || (cupom.tem() && !viu()))) return;
-    let t: ReturnType<typeof setTimeout>;
-    const abre = () => { removeEventListener('scroll', olha); if (cupom.mostra()) cupom.pega(); if (!cupom.tem()) return; try { sessionStorage.setItem(VIU, '1'); } catch { /* aparece de novo na próxima */ } setDesce(true); t = setTimeout(() => setDesce(false), 6500); };
-    const m = c === '/' ? document.querySelector('.grade') : null, olha = () => { if (m!.getBoundingClientRect().top < innerHeight * .62) abre(); };
-    if (m) { addEventListener('scroll', olha, { passive: true }); olha(); } else t = setTimeout(abre, 1800);
-    return () => { clearTimeout(t); removeEventListener('scroll', olha); };
-  }, [c]);
-  return { tem, desce, troca: () => setDesce(!desce) };
+const SEM = ['/empresas', '/privacidade', '/trocas', '/criar', '/pagar'];
+/** Abre o cupom de qualquer lugar: do menu, do pagamento. */
+export const abreCupom = (c?: Partial<Contato>) => dispatchEvent(new CustomEvent('abre-cupom', { detail: c }));
+/** O selo sai do cupom e pousa no menu. */
+function voa(de: DOMRect) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const chip = document.querySelector('.chip10'); if (!chip || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const p = chip.getBoundingClientRect(), s = document.createElement('i'), x = de.left + de.width / 2 - p.left - p.width / 2, y = de.top + de.height * .3 - p.top - p.height / 2;
+    s.className = 'voa10'; s.textContent = `-${CUPOM}%`; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${p.left + p.width / 2}px;top:${p.top + p.height / 2}px`; document.body.append(s); chip.classList.add('espera');
+    s.animate([{ transform: `translate(-50%,-50%) translate(${x}px,${y}px) scale(3)`, opacity: 1 }, { transform: `translate(-50%,-50%) translate(${x * .45}px,${y * .75}px) scale(2.1) rotate(-8deg)`, offset: .45 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 850, easing: 'cubic-bezier(.5,0,.2,1)' }).finished.finally(() => { s.remove(); chip.classList.remove('espera'); });
+  }));
 }
-export const Fita = ({ desce }: { desce: boolean }) => <><p className="sr" role="status">{desce ? `Cupom de ${CUPOM}% ativo. Já entrou no preço.` : ''}</p>
-  <div className={`cupom-f ${desce ? 'vem' : ''}`} aria-hidden="true"><div><Icone n="preco" /><p><b className="t">Cupom de {CUPOM}% ativo</b><small>Já entrou no preço. Um por CPF.</small></p></div></div></>;
+
+/** Os 10% do primeiro pedido: a pessoa deixa nome e WhatsApp e resgata. Aparece uma vez, quando ela passa da abertura; depois fica no menu. */
+export function Cupom() {
+  const c = usePathname(), caixa = useRef<HTMLDialogElement>(null), [eu, setEu] = useState<Contato>({ nome: '', fone: '' }), [ruim, setRuim] = useState<Partial<Contato>>({}), [fase, setFase] = useState<'pede' | 'pegou' | 'tem'>('pede');
+  const abre = (d?: Partial<Contato>) => { const x = caixa.current; if (!x || x.open) return; const a = contatoAqui.le(); setEu({ nome: d?.nome || a?.nome || '', fone: d?.fone || a?.fone || '' }); setRuim({}); setFase(cupom.tem() ? 'tem' : 'pede'); x.showModal(); x.focus(); };
+  useEffect(() => { const f = (e: Event) => abre((e as CustomEvent<Partial<Contato>>).detail ?? undefined); addEventListener('abre-cupom', f); return () => removeEventListener('abre-cupom', f); }, []);
+  // sozinho, só depois que a pessoa passou da primeira parte da página
+  useEffect(() => {
+    if (caixa.current?.open) caixa.current.close(); if (SEM.includes(c) || !cupom.mostra()) return;
+    const alvo = c === '/' ? document.getElementById('modelos') : null; let t: ReturnType<typeof setTimeout> | undefined;
+    const olha = () => { if (t || (alvo ? alvo.getBoundingClientRect().top > innerHeight * .5 : scrollY < innerHeight * .9)) return; t = setTimeout(() => { removeEventListener('scroll', olha); if (cupom.mostra() && !document.querySelector('dialog[open]')) abre(); }, 700); };
+    addEventListener('scroll', olha, { passive: true }); return () => { clearTimeout(t); removeEventListener('scroll', olha); };
+  }, [c]);
+  // com o teclado aberto, o cupom fica no meio do pedaço de tela que sobrou
+  useEffect(() => {
+    const v = window.visualViewport; if (!v) return;
+    const f = () => { const x = caixa.current; if (!x?.open) return; const teclado = v.height < innerHeight * .8; x.classList.toggle('aperta', teclado); x.style.translate = teclado ? `0 ${Math.round(v.offsetTop + v.height / 2 - innerHeight / 2)}px` : ''; };
+    v.addEventListener('resize', f); v.addEventListener('scroll', f); return () => { v.removeEventListener('resize', f); v.removeEventListener('scroll', f); };
+  }, []);
+  const fecha = () => caixa.current?.close();
+  function resgata(e: FormEvent) {
+    e.preventDefault(); const r = contatoRuim(eu); setRuim(r);
+    if (Object.keys(r).length) return requestAnimationFrame(() => caixa.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+    contatoAqui.guarda(eu); fetch('/api/contato', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...eu, onde: 'cupom', visita: visita() }) }).catch(() => {});
+    (document.activeElement as HTMLElement | null)?.blur(); setFase('pegou');
+    setTimeout(() => { const de = caixa.current?.getBoundingClientRect(); fecha(); cupom.pega(); if (de?.width) voa(de); }, 1500);
+  }
+  return <dialog className="resgate" tabIndex={-1} ref={caixa} aria-labelledby="resgate-t" onClose={() => { if (fase === 'pede') cupom.fecha(); if (fase === 'pegou') cupom.pega(); }} onClick={(e) => { if (e.target === caixa.current) fecha(); }}>
+    <div className="resgate-c"><button type="button" className="resgate-x" aria-label="Fechar" onClick={fecha}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <div className="resgate-a"><p id="resgate-t"><strong className="t">{CUPOM}%</strong><span>no primeiro pedido</span></p><img src="/img/b-t-dandara.webp" alt="" width="230" height="400" loading="lazy" /></div>
+      {fase === 'pede' ? <form className="resgate-b" noValidate onSubmit={resgata}>
+          <Campos c={eu} ruim={ruim} muda={(x) => { setEu(x); setRuim({}); }} base="cp" />
+          <button className="botao impresso">Resgatar {CUPOM}%</button>
+          <p className="nota">A gente pode te chamar no WhatsApp. Um cupom por CPF. <a href="/privacidade" target="_blank">Privacidade</a></p></form>
+        : <div className="resgate-b ok" role="status"><span className="selo-ok"><Certo /></span><p className="t">{fase === 'pegou' ? `É seu, ${eu.nome.trim().split(' ')[0]}!` : 'Os 10% são seus.'}</p><p>Já entrou no preço.</p>{fase === 'tem' && <Elo href="/criar" className="botao impresso" onClick={fecha}>Montar o meu</Elo>}</div>}
+    </div></dialog>;
+}

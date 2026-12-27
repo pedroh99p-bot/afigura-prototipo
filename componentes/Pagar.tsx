@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { chegaAte, ESTILOS, linkWhats, porExtenso, PRODUCAO, quem } from '@/lib/loja.mjs';
 import { CAMPOS, CAMPOS_CARTAO, codigo, compra, CUPOM, digitos, dinheiro, erros, MASCARA, mensagemPago, REF, type Cartao, type Compra, type Dados, type Envio, type Falha, type Situacao } from '@/lib/pagar.mjs';
-import { contatoAqui, cupom, useCupom } from '@/lib/guardado';
+import { contatoAqui, cupom, useCupom, usePodeCupom } from '@/lib/guardado';
 import { marca, visita } from '@/lib/medir';
 import { ALTURAS, MODELOS, retrato } from '@/lib/modelos';
 import { Cabeca } from './Cabeca';
 import { Caminho } from './Caminho';
+import { abreCupom } from './Cupom';
+import { Falta } from './Falta';
 import { Icone } from './Icone';
 import { Certo, Seta, Whats } from './Icones';
 import { Elo } from './Passagem';
@@ -27,9 +29,9 @@ async function pergunta(ref: string): Promise<Situacao | null> {
   try { const r = await fetch(`/api/pagar?ref=${ref}`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
 }
 
-type Opcoes = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { id: string; rotulo: string; valor: string; erro?: string; muda: (v: string) => void };
-function Dado({ id, rotulo, valor, erro, muda, className = '', ...r }: Opcoes) {
-  return <div className={`dado ${className}`}><label htmlFor={id}>{rotulo}</label><input id={id} value={valor} aria-invalid={!!erro} aria-describedby={erro ? `${id}-e` : undefined} onChange={(e) => muda(e.target.value)} {...r} />{erro && <p id={`${id}-e`} className="erro">{erro}</p>}</div>;
+type Opcoes = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & { id: string; rotulo: string; valor: string; erro?: string; dica?: string; muda: (v: string) => void };
+function Dado({ id, rotulo, valor, erro, dica, muda, className = '', ...r }: Opcoes) {
+  return <div className={`dado ${className}`}><label htmlFor={id}>{rotulo}</label><input id={id} value={valor} aria-invalid={!!erro} aria-describedby={erro || dica ? `${id}-e` : undefined} onChange={(e) => muda(e.target.value)} {...r} />{(erro || dica) && <p id={`${id}-e`} className={erro ? 'erro' : 'nota'}>{erro || dica}</p>}</div>;
 }
 
 /** Onde a pessoa está na compra. O WhatsApp é o último passo, depois de pagar. */
@@ -40,11 +42,11 @@ const Trilha = ({ n }: { n: number }) => <ol className="trilha" aria-label="Etap
 export function Pagar({ numero, produtos, loja, teste }: { numero: string; produtos: unknown; loja: Loja; teste: boolean }) {
   const [boneco, setBoneco] = useState<Compra | null | undefined>(undefined), [q, setQ] = useState(''), [ref, setRef] = useState(''), [etapa, setEtapa] = useState(1), [volta, setVolta] = useState(false);
   const [d, setD] = useState(VAZIO), [k, setK] = useState(SEM_CARTAO), [vezes, setVezes] = useState(1), [forma, setForma] = useState<'pix' | 'cartao'>('pix');
-  const [ruim, setRuim] = useState<Record<string, string>>({}), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false), [novidades, setNovidades] = useState(false), [abre, setAbre] = useState(false), [feito, setFeito] = useState(0);
+  const [ruim, setRuim] = useState<Record<string, string>>({}), [vez, setVez] = useState(0), [aviso, setAviso] = useState(''), [ocupado, setOcupado] = useState(''), [tela, setTela] = useState<Situacao | null>(null), [copiou, setCopiou] = useState(false), [cepAchou, setCepAchou] = useState(false), [novidades, setNovidades] = useState(false), [abre, setAbre] = useState(false), [feito, setFeito] = useState(0);
   const titulo = useRef<HTMLHeadingElement>(null), cepVisto = useRef(''), cotando = useRef<Promise<Envio[] | null> | null>(null);
   // undefined: falta o CEP; null: não deu para calcular, o frete fica à parte
   const [envios, setEnvios] = useState<Envio[] | 'busca' | null | undefined>(undefined), [envio, setEnvio] = useState<Envio | null>(null);
-  const temCupom = useCupom(), [selado, setSelado] = useState(false), usa = tela ? selado : temCupom;   // com a cobrança feita, o desconto dela não muda mais
+  const temCupom = useCupom(), podeCupom = usePodeCupom(), [selado, setSelado] = useState(false), usa = tela ? selado : temCupom;   // com a cobrança feita, o desconto dela não muda mais
   const c = boneco && compra(produtos, { ...loja, ...(envio && { frete: envio.preco, envio: envio.nome }), cupom: usa ? CUPOM : 0 }, Object.fromEntries(new URLSearchParams(q))) || boneco;
 
   useEffect(() => {
@@ -98,7 +100,8 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     } catch { /* sem a consulta, a pessoa preenche na mão */ }
     setCepAchou(true);
   }
-  const foca = (r: Record<string, string>) => { setRuim(r); if (Object.keys(r).some((x) => ['rua', 'bairro', 'cidade', 'numero'].includes(x))) setCepAchou(true); requestAnimationFrame(() => document.querySelector<HTMLElement>('.pagar [aria-invalid=true]')?.focus()); };
+  const leva = () => document.querySelector<HTMLElement>('.pagar [aria-invalid=true]')?.focus();
+  const foca = (r: Record<string, string>) => { setRuim(r); setVez((n) => n + 1); if (Object.keys(r).some((x) => ['rua', 'bairro', 'cidade', 'numero'].includes(x))) setCepAchou(true); requestAnimationFrame(leva); };
 
   async function continua() {
     if (ocupado) return;
@@ -133,11 +136,13 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
   if (c === undefined) return <div className="pagar" />;
   if (c === null) return <section className="sec pagar-fim"><div className="larg"><h1>Vamos montar de novo?</h1><p className="guia">Esse pedido não dá para comprar direto.</p><p><Elo className="botao impresso" href="/criar"><Icone n="toyart" />Montar meu boneco</Elo></p></div></section>;
 
-  const cor = (c.pessoas ? MODELOS.find((m) => m.id === c.estilo)! : MODELOS[3]).cor, foto = retrato(c.estilo, c.pessoas, c.pets), montar = `/criar?${q}&passo=fechar`, zap = linkWhats(numero, mensagemPago(c, ref));
+  const cor = (c.pessoas ? MODELOS.find((m) => m.id === c.estilo)! : MODELOS[3]).cor, foto = retrato(c.estilo, c.pessoas, c.pets, c.bicho), montar = `/criar?${q}&passo=fechar`, zap = linkWhats(numero, mensagemPago(c, ref));
   const frete = c.frete !== null ? c.frete ? dinheiro(c.frete) : 'grátis' : envios === undefined && !tela ? 'pelo seu CEP' : envios === 'busca' ? 'calculando' : 'à parte';
   const resumo = <aside className={`resumo ${abre || tela ? 'aberto' : ''}`} aria-label="Seu pedido">
-    <div className="resumo-t"><img className={cor} src={foto} alt="" width="120" height="120" /><div><p className="t">{ESTILOS[c.estilo]}</p><p>{quem(c.pessoas, c.pets)}, {ALTURAS[c.estilo]}</p><p>{c.nome ? `Na base: ${c.nome}` : 'Nome da base: no WhatsApp'}</p></div>{!tela && <Elo href={montar} className="muda">Mudar</Elo>}</div>
+    <div className="resumo-t"><img className={cor} src={foto} alt="" width="120" height="120" /><div><p className="t">{ESTILOS[c.estilo]}</p><p>{quem(c.pessoas, c.pets, c.bicho)}, {ALTURAS[c.estilo]}</p><p>{c.nome ? `Na base: ${c.nome}` : 'Nome da base: no WhatsApp'}</p></div>{!tela && <Elo href={montar} className="muda">Mudar</Elo>}</div>
+    <p className="exemplo-l"><Icone n="foto" />Imagem de exemplo. Você aprova a prévia do seu no WhatsApp.</p>
     {c.desconto > 0 && <p className="vale"><Icone n="preco" /><span>Cupom de {CUPOM}%</span><b>− {dinheiro(c.desconto)}</b></p>}
+    {!tela && !usa && podeCupom && <button type="button" className="vale oferta" onClick={() => abreCupom({ nome: d.nome, fone: d.fone })}><Icone n="preco" /><span>{CUPOM}% no primeiro pedido</span><b>Resgatar</b></button>}
     <button type="button" className="abre-v" aria-expanded={abre} onClick={() => setAbre(!abre)}><span>{abre ? 'Total agora' : 'Ver os valores'}</span><b className="t">{dinheiro(c.total)}</b><Chevron /></button>
     <dl><div><dt>Boneco</dt><dd>{dinheiro(c.boneco)}</dd></div><div><dt>Frete</dt><dd>{frete}</dd></div><div><dt>Produção</dt><dd>{PRODUCAO.normal}</dd></div>{c.dia && <div><dt>Para o dia</dt><dd>{porExtenso(c.dia)}</dd></div>}<div className="soma"><dt>Total{tela ? '' : ' agora'}</dt><dd className="t">{dinheiro(c.total)}</dd></div></dl>
     {c.frete === null && (envios === null || !!tela) && <p className="nota">O frete a gente combina no WhatsApp, pelo seu CEP.</p>}</aside>;
@@ -166,7 +171,7 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
     <div className="pagar-lado">
       <div key={etapa} className={`passo ${volta ? 'recua' : ''}`}>
         {etapa === 1 ? <><h1 ref={titulo} tabIndex={-1}>Quem recebe?</h1><fieldset className="folheto"><legend><Icone n="pessoa" />Seus dados</legend><div className="dados">
-          <Dado id="nome" rotulo="Nome completo" valor={d.nome} erro={ruim.nome} muda={mudaD('nome')} onBlur={sai('nome')} autoComplete="name" maxLength={100} className="toda" />
+          <Dado id="nome" rotulo="Nome completo" valor={d.nome} erro={ruim.nome} muda={mudaD('nome')} dica={d.nome.trim() && erros(CAMPOS, d).nome ? 'Nome e sobrenome.' : ''} onBlur={sai('nome')} autoComplete="name" maxLength={100} className="toda" />
           <Dado id="cpf" rotulo="CPF" valor={d.cpf} erro={ruim.cpf} muda={mudaD('cpf')} onBlur={sai('cpf')} inputMode="numeric" autoComplete="off" className="larga" />
           <Dado id="fone" rotulo="WhatsApp com DDD" valor={d.fone} erro={ruim.fone} muda={mudaD('fone')} onBlur={sai('fone')} type="tel" autoComplete="tel-national" className="larga" />
           <Dado id="email" rotulo="E-mail" valor={d.email} erro={ruim.email} muda={mudaD('email')} onBlur={sai('email')} type="email" autoComplete="email" autoCapitalize="none" maxLength={120} className="toda" />
@@ -196,6 +201,6 @@ export function Pagar({ numero, produtos, loja, teste }: { numero: string; produ
       <section className="depois-p"><h2 className="t">Depois do pagamento</h2><Caminho depois /></section>
       {etapa === 2 && <p className="nota regras">A gente só imprime depois que você aprova a prévia. <a href="/trocas" target="_blank">Trocas</a> e <a href="/privacidade" target="_blank">privacidade</a>.</p>}
     </div></div>
-    <div className="criar-pe"><p className="total">{c.frete === null ? 'mais o frete' : c.frete ? 'com o frete' : 'frete grátis'}<b className="t">{dinheiro(c.total)}</b></p><button className="botao impresso" disabled={!!ocupado} aria-live="polite">{ocupado ? <><i className="roda" aria-hidden="true" />{ocupado}</> : etapa === 1 ? <>Continuar <Seta /></> : forma === 'pix' ? 'Gerar Pix' : 'Pagar'}</button></div>
+    <div className="criar-pe"><Falta textos={Object.values(ruim)} vez={vez} leva={leva} /><p className="total">{c.frete === null ? 'mais o frete' : c.frete ? 'com o frete' : 'frete grátis'}<b className="t">{dinheiro(c.total)}</b></p><button className="botao impresso" disabled={!!ocupado} aria-live="polite">{ocupado ? <><i className="roda" aria-hidden="true" />{ocupado}</> : etapa === 1 ? <>Continuar <Seta /></> : forma === 'pix' ? 'Gerar Pix' : 'Pagar'}</button></div>
   </form>;
 }

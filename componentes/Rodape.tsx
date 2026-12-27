@@ -15,9 +15,9 @@ export function Rodape({ empresa, whats }: { empresa: string[]; whats: string })
   const email = empresa.find((e) => e.includes('@'));
   return <footer className="rodape escuro"><Borda t="chao" /><div className="larg">
     <p className="frase t">Quem você ama, em pé na estante.</p>
-    <div className="pe-links">{GRUPOS.map(([n, l]) => <div key={n}><b>{n}</b><ul>{l.map((h) => <li key={h}><Elo href={h}>{PAGINAS[h]}</Elo></li>)}</ul></div>)}
+    <div className="pe-links">{GRUPOS.map(([n, l]) => <div key={n}><b>{n}</b><ul>{l.map((h) => <li key={h}><Elo href={h} prefetch={false}>{PAGINAS[h]}</Elo></li>)}</ul></div>)}
       <div><b>Fale com a gente</b><ul><li><a className="botao zap-b" href={whats} target="_blank" rel="noopener"><Whats />WhatsApp</a></li>{email && <li><a href={`mailto:${email}`}>E-mail</a></li>}</ul></div></div>
-    <div className="pe-base"><img src="/marca/logo-sobre-escuro.svg" alt="a.figura" width="118" height="27" loading="lazy" /><img className="viela" src="/marca/da-viela.svg" alt="da.viela" width="430" height="84" loading="lazy" /></div>
+    <div className="pe-base"><img src="/marca/logo-sobre-escuro.svg" alt="a.figura" width="118" height="27" loading="lazy" /><p className="viela">Uma marca <img src="/marca/da-viela.svg" alt="da.viela" width="430" height="84" loading="lazy" /></p></div>
     <details><summary>Dados da loja</summary>{empresa.map((e) => <p key={e}>{e}</p>)}</details>
   </div></footer>;
 }

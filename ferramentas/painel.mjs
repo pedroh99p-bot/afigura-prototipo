@@ -4,7 +4,7 @@ const U = process.env.SITE ?? 'http://localhost:4311', A = process.env.FALSO ?? 
 const ok = (n, x) => { if (!x) ruim++; console.log(x ? 'ok  ' : 'ERRO', n); };
 const b = await chromium.launch({ channel: 'chrome' });
 const abre = async (o = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile', ...o }), p = await c.newPage(); p.on('pageerror', (e) => ok('sem erro na página: ' + e.message, false)); p.on('console', (m) => /Content Security|Hydration/i.test(m.text()) && ok('console: ' + m.text().slice(0, 160), false));
-  await p.addInitScript(() => { try { localStorage.setItem('afigura-cupom-visto', String(Date.now())); } catch {} });   // sem o desconto, que entra sozinho
+  await p.addInitScript(() => { try { localStorage.setItem('afigura-10-visto', String(Date.now())); } catch {} });   // sem a janela do cupom
   const ip = `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`; await p.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-real-ip': ip } }));
   await p.route('https://viacep.com.br/**', (r) => r.fulfill({ json: { logradouro: 'Rua do Teste', bairro: 'Centro', localidade: 'Niterói', uf: 'RJ' } })); return p; };
 const preenche = async (p, email, nome) => { for (const [i, v] of [['nome', nome], ['cpf', '24971563792'], ['fone', '21999998888'], ['email', email], ['cep', '24020000']]) await p.fill('#' + i, v); await p.waitForSelector('.envio button'); await p.fill('#numero', '10'); await p.click('.criar-pe button'); await p.waitForSelector('text=Como quer pagar?'); await p.waitForTimeout(500); };

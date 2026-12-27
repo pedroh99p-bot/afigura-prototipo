@@ -20,11 +20,13 @@ test('link do WhatsApp', () => {
 });
 test('endereço estragado vira escolha válida', () => {
   const le = (s) => lerEscolha(new URLSearchParams(s));
-  assert.deepEqual(le(''), { estilo: 'toyart', pessoas: 1, pets: 0, nome: '', ocasiao: '' });
+  assert.deepEqual(le(''), { estilo: 'toyart', pessoas: 1, pets: 0, bicho: '', nome: '', ocasiao: '' });
   assert.equal(le('estilo=realista&pessoas=0&pets=1').estilo, 'toyart');
   assert.equal(le('estilo=cabecao').estilo, 'caricatura'); assert.equal(le('estilo=toString').estilo, 'toyart');
   assert.deepEqual([le('pessoas=99&pets=-4').pessoas, le('pessoas=99&pets=-4').pets], [4, 0]);
   assert.equal(le('pessoas=0&pets=0').pessoas, 1);
+  assert.deepEqual([le('pessoas=1&pets=1&bicho=Gato').bicho, le('pessoas=1&pets=0&bicho=gato').bicho, le('pets=1&bicho=%3Cb%3E').bicho.includes('<')], ['gato', '', false]);
+  assert.match(mensagem({ estilo: 'toyart', pessoas: 1, pets: 1, bicho: 'gato', nome: 'Mia' }), /1 pet \(gato\)/);
   assert.equal(le('nome=' + 'a'.repeat(80)).nome.length, 24);
 });
 

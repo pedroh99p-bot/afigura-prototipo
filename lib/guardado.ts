@@ -14,19 +14,21 @@ export const boneco = {
 export type Contato = { nome: string; fone: string };
 export const contatoAqui = { le: () => { const c = le<Contato>(aba, 'afigura-contato'); return c && typeof c.nome === 'string' && typeof c.fone === 'string' ? c : null; }, guarda: (c: Contato) => poe(aba, 'afigura-contato', c) };
 
-/** Os 10% do primeiro boneco: a pessoa pega e vale por 30 dias neste aparelho. Quem confere de verdade é o servidor, pelo CPF. */
+/** Os 10% do primeiro pedido. Só entra quando a pessoa resgata, com nome e WhatsApp; vale 30 dias neste aparelho. Quem confere de verdade é o servidor, pelo CPF. */
 export const cupom = {
-  tem: () => (le<{ ate: number }>(fica, 'afigura-cupom')?.ate ?? 0) > Date.now(),
-  pega: () => { poe(fica, 'afigura-cupom', { ate: Date.now() + 30 * DIA }); avisaCupom(); },
-  larga: () => { poe(fica, 'afigura-cupom', null); poe(fica, 'afigura-cupom-visto', Date.now()); avisaCupom(); },
-  fecha: () => poe(fica, 'afigura-cupom-visto', Date.now()),
-  mostra: () => process.env.NEXT_PUBLIC_MEDE === '1' && !cupom.tem() && Date.now() - (le<number>(fica, 'afigura-cupom-visto') ?? 0) > 30 * DIA,
+  tem: () => (le<{ ate: number }>(fica, 'afigura-10')?.ate ?? 0) > Date.now(),
+  pega: () => { poe(fica, 'afigura-10', { ate: Date.now() + 30 * DIA }); avisaCupom(); },
+  /** Já foi usado: não oferece mais. */
+  larga: () => { poe(fica, 'afigura-10', null); poe(fica, 'afigura-10-visto', 'usado'); avisaCupom(); },
+  fecha: () => { poe(fica, 'afigura-10-visto', Date.now()); avisaCupom(); },
+  pode: () => process.env.NEXT_PUBLIC_MEDE === '1' && !cupom.tem() && le(fica, 'afigura-10-visto') !== 'usado',
+  /** Aparecer sozinho: uma vez por semana, no máximo. */
+  mostra: () => cupom.pode() && Date.now() - (Number(le(fica, 'afigura-10-visto')) || 0) > 7 * DIA,
 };
 const avisaCupom = () => { document.documentElement.classList.toggle('tem10', cupom.tem()); dispatchEvent(new Event('cupom')); };
-export function useCupom() {
-  const [tem, setTem] = useState(false);
-  useEffect(() => { const f = () => setTem(cupom.tem()); f(); addEventListener('cupom', f); return () => removeEventListener('cupom', f); }, []);
-  return tem;
-}
+const usa = (olha: () => boolean) => function useOlha() { const [v, setV] = useState(false); useEffect(() => { const f = () => setV(olha()); f(); addEventListener('cupom', f); return () => removeEventListener('cupom', f); }, []); return v; };
+export const useCupom = usa(() => cupom.tem()), usePodeCupom = usa(() => cupom.pode());
+/** Fechou sem resgatar: a oferta fica no menu. */
+export const useOfertaCupom = usa(() => cupom.pode() && !cupom.mostra());
 /** Recado curto no pé da tela. Com `href`, o recado é um link. */
 export const recado = (texto: string, href?: string) => dispatchEvent(new CustomEvent('recado', { detail: { texto, href } }));

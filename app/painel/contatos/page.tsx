@@ -10,6 +10,7 @@ function recado(c: Contato, previa: boolean) {
   const oi = `Oi, ${c.nome.split(' ')[0]}! Aqui é da a.figura.`, modelo = ESTILOS[c.estilo as keyof typeof ESTILOS];
   if (c.comprou) return oi;
   if (c.onde === 'empresas') return `${oi} Vi que você começou um pedido para a sua empresa. Quer que eu monte a proposta com você?`;
+  if (c.onde === 'cupom') return `${oi} Seus 10% do primeiro pedido estão guardados. Quer que eu te ajude a montar o boneco?`;
   return `${oi} Vi que você começou a montar um boneco${modelo ? ` ${modelo}` : ''}${previa ? ' e viu a prévia' : ''}. Quer que eu te ajude a terminar?`;
 }
 function Ficha({ c }: { c: Contato }) {

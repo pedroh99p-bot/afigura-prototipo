@@ -3,10 +3,11 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { duvida, linkWhats } from '@/lib/loja.mjs';
 import { CUPOM } from '@/lib/pagar.mjs';
+import { useCupom, useOfertaCupom } from '@/lib/guardado';
 import { PEDIDOS } from '@/lib/modelos';
 import { sobreClaro, useVidro } from '@/lib/vidro';
 import { abreAjuda } from './Ajudante';
-import { Fita, useFita } from './Cupom';
+import { abreCupom } from './Cupom';
 import { Whats } from './Icones';
 import { Elo } from './Passagem';
 import { Vidro } from './Vidro';
@@ -29,14 +30,14 @@ const NAV: [string, string][] = [['/#modelos', 'Modelos'], ['/#tamanho', 'Tamanh
 export function Topo({ numero }: { numero: string }) {
   const c = usePathname(), proprio = c === '/criar' || c === '/pagar', barra = useRef<HTMLElement>(null), [antes, setAntes] = useState('');
   useEffect(() => { if (pilha.at(-2) === c) pilha.pop(); else if (pilha.at(-1) !== c) pilha.push(c); setAntes(pilha.at(-2) ?? ''); }, [c]);
-  const fita = useFita(c, proprio); useVidro(barra, proprio);
+  const tem = useCupom(), oferta = useOfertaCupom(); useVidro(barra, proprio);
   useEffect(() => { if (proprio) return; return sobreClaro((claro) => { barra.current?.classList.toggle('no-claro', claro(40)); barra.current?.style.setProperty('--luz', (50 + 38 * Math.sin(scrollY / 420)).toFixed(0)); }); }, [c]);
   if (proprio) return null;   // montador e pagamento têm o cabeçalho deles, com Voltar e Sair
   const daqui = antes && antes !== '/criar' ? antes : '/';
-  return <><Fita desce={fita.desce} /><header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
+  return <header className={`topo vidro ${c === '/' ? '' : 'interna'}`} ref={barra}><Vidro />
     {c !== '/' && <Elo href={daqui} className="volta" aria-label={`Voltar para ${PAGINAS[daqui] ?? 'Início'}`} onClick={(e) => { if (antes === daqui) { e.preventDefault(); history.back(); } }}><Chevron /><span>{PAGINAS[daqui] ?? 'Início'}</span></Elo>}
     <Logo />
     <nav aria-label="Principal">{NAV.map(([h, n]) => <Elo key={h} href={h} aria-current={c === h ? 'page' : undefined}>{n}</Elo>)}<button type="button" onClick={abreAjuda}>Dúvidas</button><a className="redondo zap-r" href={linkWhats(numero, duvida(PEDIDOS[c] ?? [], 'topo'))} target="_blank" rel="noopener" aria-label="WhatsApp"><Whats /></a><Elo href="/criar" className="botao">Montar o meu</Elo></nav>
-    <span className="topo-d">{fita.tem && <button type="button" className="chip10" aria-expanded={fita.desce} data-t={`-${CUPOM}%`} aria-label={`Cupom de ${CUPOM}% ativo`} onClick={fita.troca} />}<Tema /></span>
-  </header></>;
+    <span className="topo-d">{(tem || oferta) && <button type="button" key={String(tem)} className={`chip10 ${tem ? '' : 'oferta'}`} data-t={tem ? `-${CUPOM}%` : `${CUPOM}%`} aria-label={tem ? `Seus ${CUPOM}% estão ativos` : `Resgatar ${CUPOM}% no primeiro pedido`} onClick={() => abreCupom()} />}<Tema /></span>
+  </header>;
 }
