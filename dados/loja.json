@@ -5,7 +5,7 @@
   "frase": "A pessoa vira peça.",
   "obrigatorio_para_publicar": {
     "whatsapp_e164": "+5521923679482",
-    "dominio": null,
+    "dominio": "afigura.com.br",
     "razao_social": null,
     "cnpj_ou_cpf": null,
     "endereco": null,
@@ -16,7 +16,7 @@
     "base_e_filamento_confirmados": false
   },
   "opcional": {
-    "pagar_no_site": false,
+    "pagar_no_site": true,
     "instagram": null,
     "cidade_uf": null,
     "horario_de_resposta": null,

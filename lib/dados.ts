@@ -14,7 +14,7 @@ export const PRODUTOS = produtos;
 /** O dono pediu para mostrar o preço de partida. `precos_confirmados` continua sendo a trava para sair do modo de teste. */
 export const MOSTRA_PRECO: boolean = loja.opcional.mostrar_precos;
 /** Compra direto no site. `pagar_no_site` só vira true depois que a chave do Asaas está no servidor e responde. A chave é lida na hora, nunca na montagem: assim não fica dentro do pacote. Com chave de teste, liga sozinha. */
-export const TESTE = !!conta()?.teste, LOJA = loja.opcional, PAGA = MOSTRA_PRECO && (LOJA.pagar_no_site || TESTE);
+export const TESTE = !!conta()?.teste, LOJA = loja.opcional, PAGA = MOSTRA_PRECO && ((LOJA.pagar_no_site && !process.env.VERCEL) || TESTE);   // a Vercel não tem a chave: lá o pedido continua no WhatsApp
 /** Endereço completo do site. Sem isso o WhatsApp não acha a imagem do link. Na Vercel vem pronto; em casa vale o endereço local. */
 const v = process.env, casa = loja.obrigatorio_para_publicar.dominio ?? (v.VERCEL_ENV === 'production' ? v.VERCEL_PROJECT_PRODUCTION_URL : v.VERCEL_BRANCH_URL ?? v.VERCEL_URL ?? (v.PACOTE && 'afigura-prototipo.vercel.app'));   // no Coolify, até ter domínio, a imagem do link vem da Vercel
 export const ENDERECO = casa ? `https://${casa}` : 'http://localhost:4311';
