@@ -8,7 +8,7 @@ const responde = (corpo: unknown, status = 200) => Response.json(corpo, { status
 const falha = (erro: Falha['erro'], frase: string, status: number) => responde({ erro, frase }, status);
 const quemE = (q: Request) => q.headers.get('x-real-ip') ?? q.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '127.0.0.1';
 
-// shortcut: contagem na memória de cada servidor, some quando ele reinicia. Se aparecer robô testando cartão, trocar pelo firewall da Vercel.
+// shortcut: contagem na memória de cada servidor, some quando ele reinicia. Se aparecer robô testando cartão, pôr um limite na frente (proxy do Coolify ou Cloudflare).
 const vistos = new Map<string, number[]>(), JANELA = 10 * 60_000, MAXIMO = 12;
 function demais(ip: string) {
   const agora = Date.now(), l = (vistos.get(ip) ?? []).filter((t) => agora - t < JANELA);

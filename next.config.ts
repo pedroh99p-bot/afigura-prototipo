@@ -2,7 +2,10 @@ import type { NextConfig } from 'next';
 // a página de pagamento só fala com o próprio site e com a consulta de CEP; ninguém pode abrir o site dentro de outro
 const regras = ["default-src 'self'", `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "connect-src 'self' https://viacep.com.br", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 const config: NextConfig = {
-  headers: async () => [{ source: '/:p*', headers: [{ key: 'Content-Security-Policy', value: regras }, { key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] }],
+  output: process.env.PACOTE ? 'standalone' : undefined,   // ligado só dentro do Dockerfile
+  headers: async () => [{ source: '/:p*', headers: [{ key: 'Content-Security-Policy', value: regras }, { key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'Strict-Transport-Security', value: 'max-age=31536000' }] },
+    { source: '/fontes/:p*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+    { source: '/:pasta(img|marca)/:p*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] }],
   images: { unoptimized: true }, turbopack: { root: __dirname },
 };
 export default config;

@@ -4,7 +4,7 @@ import { dadosLimpos, descricao, digitos, type Cartao, type Compra, type Dados, 
 /** A chave diz sozinha se é de teste ou de verdade. No site publicado só entra a de verdade: com a de teste, qualquer um "pagaria" de mentira. */
 export function conta() {
   const k = process.env.ASAAS_API_KEY?.trim() ?? '', real = k.startsWith('$aact_prod_');
-  if (!k || (!real && process.env.VERCEL_ENV === 'production')) return null;
+  if (!k || (!real && (process.env.VERCEL_ENV === 'production' || process.env.PUBLICADO === '1'))) return null;
   return { k, teste: !real, base: real ? 'https://api.asaas.com/v3' : process.env.ASAAS_URL ?? 'https://api-sandbox.asaas.com/v3' };
 }
 

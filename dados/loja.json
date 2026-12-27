@@ -16,6 +16,7 @@
     "base_e_filamento_confirmados": false
   },
   "opcional": {
+    "pagar_no_site": false,
     "instagram": null,
     "cidade_uf": null,
     "horario_de_resposta": null,

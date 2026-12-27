@@ -1,7 +1,7 @@
 // Confere o site pronto (npm run build && npm start em outra janela): node ferramentas/confere.mjs <pasta>
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
-const U = 'http://localhost:4311', pasta = process.argv[2] ?? '.', pags = [...JSON.parse(readFileSync('seo/paginas.json', 'utf8')).map((p) => p.url), '/pagar', '/trocas', '/privacidade'];
+const U = process.env.SITE ?? 'http://localhost:4311', pasta = process.argv[2] ?? '.', pags = [...JSON.parse(readFileSync('seo/paginas.json', 'utf8')).map((p) => p.url), '/pagar', '/trocas', '/privacidade'];
 const b = await chromium.launch({ channel: 'chrome' }); let ruim = 0; const diz = (...a) => { ruim++; console.log('  PROBLEMA', ...a); };
 const vigia = (p) => { p.on('response', (r) => r.status() >= 400 && diz(r.status(), r.url())); p.on('pageerror', (e) => diz('erro', e.message)); p.on('console', (m) => m.type() === 'error' && diz('console', m.text().slice(0, 200))); };
 for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1440, 900]]) {
